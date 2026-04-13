@@ -117,13 +117,13 @@ function villageProgress(villageId: string, category: ItemCategory): number {
           class="profile-avatar"
         />
         <div class="profile-header-info">
-          <h1>{{ profile.displayName }}</h1>
+          <h1 class="page-title">{{ profile.displayName }}</h1>
           <span class="profile-slug">@{{ profile.shareSlug }}</span>
         </div>
         <div class="profile-actions" v-if="currentUserId && !isOwnProfile">
           <button
             v-if="friendStatus === 'none'"
-            class="btn-friend"
+            class="ac-btn ac-btn--primary"
             :disabled="friendRequestLoading"
             @click="sendFriendRequest"
           >
@@ -143,13 +143,13 @@ function villageProgress(villageId: string, category: ItemCategory): number {
 
       <!-- Villages -->
       <section v-if="profileVillages.length > 0" class="profile-villages">
-        <h2>Villages</h2>
+        <h2 class="section-title">Villages</h2>
         <div class="profile-village-grid">
           <RouterLink
             v-for="village in profileVillages"
             :key="village.id"
             :to="`/v/${village.id}`"
-            class="profile-village-card"
+            class="profile-village-card card-hover"
           >
             <div class="pvc-header">
               <PatternFlag
@@ -186,8 +186,8 @@ function villageProgress(villageId: string, category: ItemCategory): number {
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  gap: var(--space-7);
+  margin-bottom: var(--space-9);
 }
 
 .profile-avatar {
@@ -201,15 +201,10 @@ function villageProgress(villageId: string, category: ItemCategory): number {
   flex: 1;
 }
 
-.profile-header-info h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
-}
 
 .profile-slug {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
@@ -217,39 +212,15 @@ function villageProgress(villageId: string, category: ItemCategory): number {
   flex-shrink: 0;
 }
 
-.btn-friend {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--accent-primary);
-  color: white;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  cursor: pointer;
-  transition: transform 0.1s, filter 0.15s;
-}
 
-.btn-friend:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
-
-.btn-friend:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .friend-badge {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.4rem 0.75rem;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-sm);
 }
 
@@ -265,41 +236,32 @@ function villageProgress(villageId: string, category: ItemCategory): number {
 
 /* Villages */
 
-.profile-villages h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
-}
 
 .profile-village-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .profile-village-card {
   display: block;
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  padding: 1rem;
+  border-radius: var(--radius-blob-subtle);
+  padding: var(--space-6);
   text-decoration: none;
   transition: background 0.15s, transform 0.1s;
 }
 
-.profile-village-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 6%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .pvc-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .pvc-header h3 {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   margin: 0 0 0.15rem;
   color: var(--accent-text);
 }
@@ -307,9 +269,9 @@ function villageProgress(villageId: string, category: ItemCategory): number {
 .pvc-details {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 </style>

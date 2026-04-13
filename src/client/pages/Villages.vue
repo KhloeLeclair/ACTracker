@@ -107,10 +107,10 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
   <div class="villages">
     <div class="villages-header">
       <div>
-        <h1>Your Villages</h1>
+        <h1 class="page-title">Your Villages</h1>
         <p class="subtitle">Track collections across your islands.</p>
       </div>
-      <button v-if="!formVisible" class="btn-create" @click="openCreate">
+      <button v-if="!formVisible" class="ac-btn ac-btn--primary" @click="openCreate">
         <Plus :size="16" />
         New Village
       </button>
@@ -120,7 +120,7 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
     <Transition name="dropdown">
       <div v-if="formVisible" class="village-form-shadow">
         <div class="village-form">
-          <h2>Create a new village</h2>
+          <h2 class="modal-title">Create a new village</h2>
           <VillageForm
             submit-label="Create"
             :existing-names="existingNames"
@@ -148,7 +148,7 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
               :size="3"
               class="village-flag"
             />
-            <div class="village-card-info">
+            <div class="village-card-info flex-min">
               <h3>{{ vd.village.name }}</h3>
               <div class="village-card-details">
                 <span><MapPin :size="12" /> {{ vd.village.hemisphere === 'north' ? 'Northern' : 'Southern' }}</span>
@@ -193,11 +193,11 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
     <div v-else-if="store.loaded && !loadingCollections" class="placeholder">
       <p>Create your first village to start tracking your collection.</p>
       <div class="placeholder-actions">
-        <button v-if="!formVisible" class="btn-create" @click="openCreate">
+        <button v-if="!formVisible" class="ac-btn ac-btn--primary" @click="openCreate">
           <Plus :size="16" />
           Create Village
         </button>
-        <RouterLink to="/import" class="btn-import">
+        <RouterLink to="/import" class="ac-btn ac-btn--outline">
           Import from Save File
         </RouterLink>
       </div>
@@ -206,70 +206,39 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 </template>
 
 <style scoped>
-.villages h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
-}
-
 .subtitle {
   color: var(--accent-text-muted);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .villages-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
-.btn-create {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--accent-primary);
-  color: white;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  cursor: pointer;
-  transition: transform 0.1s, filter 0.15s;
-}
-
-.btn-create:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
 
 /* Form */
 
 .village-form-shadow {
   filter: drop-shadow(0 8px 24px rgba(107, 79, 46, 0.15));
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
 .village-form {
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
-  padding: 2rem 1.75rem;
+  padding: var(--space-9) var(--space-8);
 }
 
-.village-form h2 {
-  font-size: 1.1rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
-}
 
 /* Village grid */
 
 .village-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
 .village-card-link {
@@ -287,14 +256,14 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 .village-card {
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
-  padding: 1.25rem 1.5rem;
+  padding: var(--space-7) var(--space-8);
 }
 
 .village-card-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 .village-flag {
@@ -303,14 +272,10 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
   overflow: hidden;
 }
 
-.village-card-info {
-  flex: 1;
-  min-width: 0;
-}
 
 .village-card-info h3 {
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
   margin: 0 0 0.15rem;
   color: var(--accent-text);
   overflow: hidden;
@@ -320,16 +285,16 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 
 .village-card-details {
   display: flex;
-  gap: 0.75rem;
-  font-size: 0.75rem;
+  gap: var(--space-5);
+  font-size: var(--text-xs);
   color: var(--accent-text-muted);
-  font-weight: 600;
+  font-weight: var(--weight-normal);
 }
 
 .village-card-details span {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: var(--space-1);
   text-transform: capitalize;
 }
 
@@ -338,8 +303,8 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 .overall-progress {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .overall-bar {
@@ -358,8 +323,8 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 }
 
 .overall-count {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--accent-primary);
   min-width: 2.5rem;
   text-align: right;
@@ -370,19 +335,19 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 .group-rows {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .group-row {
   display: grid;
   grid-template-columns: 5.5rem 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .group-label {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -403,8 +368,8 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 }
 
 .group-count {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   min-width: 3rem;
   text-align: right;
@@ -414,29 +379,9 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 
 .placeholder-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-5);
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.btn-import {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--accent-surface);
-  color: var(--accent-primary);
-  border: 2px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  text-decoration: none;
-  transition: transform 0.1s, border-color 0.15s;
-}
-
-.btn-import:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent-primary);
-}
 </style>

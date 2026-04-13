@@ -252,7 +252,7 @@ async function toggleWishlist() {
               <span class="tier-modifier">{{ tier.modifier }}</span>
               <span class="tier-noun">{{ tier.noun }}</span>
             </div>
-            <span class="tier-requirement">
+            <span class="tier-requirement text-meta">
               {{ tier.requirement }}x required
             </span>
           </div>
@@ -270,45 +270,45 @@ async function toggleWishlist() {
 .achievement-detail {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
 .ach-header h2 {
-  font-size: 1.3rem;
-  font-weight: 900;
-  margin: 0 0 0.35rem;
-  padding-right: 2rem; /* space for modal close button */
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  margin: 0 0 var(--space-2);
+  padding-right: var(--space-9); /* space for modal close button */
 }
 
 .ach-header-meta {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .ach-category-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-gold-500);
   background: color-mix(in srgb, var(--color-gold-400) 15%, transparent);
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .ach-wishlist-btn {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.5rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border: 2px solid color-mix(in srgb, var(--color-rose-400) 25%, transparent);
   background: none;
   color: var(--accent-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -329,16 +329,16 @@ async function toggleWishlist() {
 }
 
 .ach-description {
-  font-size: 0.85rem;
+  font-size: var(--text-base);
   color: var(--accent-text);
   line-height: 1.5;
   margin: 0;
 }
 
 .ach-criteria {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--accent-text-muted);
-  font-weight: 600;
+  font-weight: var(--weight-normal);
   font-style: italic;
   margin: 0;
 }
@@ -348,21 +348,21 @@ async function toggleWishlist() {
 .ach-progress-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .ach-village-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .ach-miles-earned {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--color-gold-500);
   margin-left: auto;
 }
@@ -372,14 +372,14 @@ async function toggleWishlist() {
 .tier-list {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .tier-row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.65rem;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: none;
   background: color-mix(in srgb, var(--accent-text-muted) 5%, transparent);
   border-radius: var(--radius-md);
@@ -447,20 +447,20 @@ async function toggleWishlist() {
 }
 
 .tier-modifier {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.15rem 0.4rem;
+  padding: 0.15rem var(--space-2);
   border-radius: 0.4rem 0 0 0.4rem;
 }
 
 .tier-noun {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-primary) 6%, transparent);
-  padding: 0.15rem 0.4rem;
+  padding: 0.15rem var(--space-2);
   border-radius: 0 0.4rem 0.4rem 0;
 }
 
@@ -472,23 +472,18 @@ async function toggleWishlist() {
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 
-.tier-requirement {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 
 .tier-reward {
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-gold-500);
   flex-shrink: 0;
   text-align: right;
 }
 
 .tier-reward-label {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   display: block;
   color: var(--accent-text-muted);
 }

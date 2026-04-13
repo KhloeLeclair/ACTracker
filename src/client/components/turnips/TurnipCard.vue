@@ -104,11 +104,11 @@ function openPage() {
 </script>
 
 <template>
-  <div v-if="hasData" class="turnip-card" @click="openPage">
+  <div v-if="hasData" class="turnip-card card-hover" @click="openPage">
     <div class="tc-icon">
       <TrendingUp :size="18" />
     </div>
-    <div class="tc-main">
+    <div class="tc-main flex-min">
       <div class="tc-title">
         <span v-if="showVillageName" class="tc-village">{{ village.name }}</span>
         <span v-else class="tc-village">Turnips</span>
@@ -149,18 +149,14 @@ function openPage() {
 .turnip-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 0.95rem;
+  gap: var(--space-5);
+  padding: var(--space-5) 0.95rem;
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 
-.turnip-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .tc-icon {
   display: flex;
@@ -174,47 +170,43 @@ function openPage() {
   flex-shrink: 0;
 }
 
-.tc-main {
-  flex: 1;
-  min-width: 0;
-}
 
 .tc-title {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   margin-bottom: 0.1rem;
 }
 
 .tc-village {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--accent-text);
 }
 
 .tc-source {
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.05rem 0.3rem;
+  padding: 0.05rem var(--space-1);
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .tc-line {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .tc-strong {
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: var(--weight-medium);
 }
 
 .tc-muted {
@@ -224,16 +216,16 @@ function openPage() {
 .tc-right {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
   flex-shrink: 0;
 }
 
 .tc-pill {
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 0.25rem 0.55rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
 }
 

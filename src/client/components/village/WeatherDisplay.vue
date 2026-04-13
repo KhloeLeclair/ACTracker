@@ -128,7 +128,7 @@ function dayKey(d: { year: number; month: number; day: number }) {
 <template>
   <div v-if="hasSeed && forecast" class="weather-display">
     <div class="weather-header">
-      <h2>{{ isSelectedToday ? 'Today' : 'Forecast' }}</h2>
+      <h2 class="subsection-title">{{ isSelectedToday ? 'Today' : 'Forecast' }}</h2>
       <span class="weather-pattern-badge">{{ patternLabel(forecast.pattern) }}</span>
     </div>
 
@@ -138,7 +138,7 @@ function dayKey(d: { year: number; month: number; day: number }) {
         <component :is="weatherIcon(displayWeather)" :size="36" class="current-icon" />
         <div class="current-text">
           <span class="current-label">{{ weatherLabel(displayWeather) }}</span>
-          <span class="current-hour">
+          <span class="current-hour text-meta">
             {{ isSelectedToday ? formatTime(currentHour, 0) : 'noon' }}
           </span>
         </div>
@@ -229,20 +229,19 @@ function dayKey(d: { year: number; month: number; day: number }) {
   background: var(--accent-surface);
   border-radius: 0.9rem 1.1rem 1rem 1.2rem / 1.1rem 0.9rem 1.2rem 1rem;
   filter: drop-shadow(0 2px 8px rgba(107, 79, 46, 0.08));
-  padding: 1.1rem 1.25rem 1rem;
-  margin-bottom: 1.5rem;
+  padding: 1.1rem var(--space-7) var(--space-6);
+  margin-bottom: var(--space-8);
 }
 
 .weather-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
 }
 
 .weather-header h2 {
-  font-size: 1rem;
-  font-weight: 800;
+  /* Decorative uppercase accent heading, sizing from .subsection-title */
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
@@ -250,11 +249,11 @@ function dayKey(d: { year: number; month: number; day: number }) {
 }
 
 .weather-pattern-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   background: color-mix(in srgb, var(--accent-text-muted) 10%, transparent);
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
   border-radius: var(--radius-sm);
 }
 
@@ -263,14 +262,14 @@ function dayKey(d: { year: number; month: number; day: number }) {
 .weather-summary {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 
 .weather-current {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
   flex-shrink: 0;
 }
 
@@ -285,33 +284,28 @@ function dayKey(d: { year: number; month: number; day: number }) {
 }
 
 .current-label {
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
   color: var(--accent-text);
 }
 
-.current-hour {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 
 .weather-events {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: var(--space-2);
   flex: 1;
 }
 
 .event-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.55rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
   background: color-mix(in srgb, var(--accent-text-muted) 8%, transparent);
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
 }
 
@@ -336,7 +330,7 @@ function dayKey(d: { year: number; month: number; day: number }) {
 }
 
 .countdown-inline {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
 }
@@ -346,8 +340,8 @@ function dayKey(d: { year: number; month: number; day: number }) {
 .hourly-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.85rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
 }
 
 .hourly-timeline {
@@ -391,8 +385,8 @@ function dayKey(d: { year: number; month: number; day: number }) {
 .hourly-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   padding: 0 0.1rem;
 }
@@ -402,15 +396,15 @@ function dayKey(d: { year: number; month: number; day: number }) {
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .day-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.5rem 0.35rem 0.45rem;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2) var(--space-2);
   border: 1.5px solid transparent;
   background: color-mix(in srgb, var(--accent-text-muted) 6%, transparent);
   border-radius: var(--radius-md);
@@ -441,12 +435,12 @@ function dayKey(d: { year: number; month: number; day: number }) {
 
 .day-cell.today .day-label {
   color: var(--accent-primary);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .day-label {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;

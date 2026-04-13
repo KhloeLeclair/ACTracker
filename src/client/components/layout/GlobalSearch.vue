@@ -292,16 +292,16 @@ onUnmounted(() => {
 .global-search-trigger {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
-  padding: 0.4rem 0.7rem;
+  padding: var(--space-2) var(--space-5);
   background: var(--accent-surface);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
   border-radius: var(--radius-md);
   color: var(--accent-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
@@ -321,22 +321,22 @@ onUnmounted(() => {
 
 .global-search-kbd {
   font-family: var(--font-sans);
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   background: color-mix(in srgb, var(--accent-text-muted) 12%, transparent);
-  padding: 0.1rem 0.35rem;
+  padding: 0.1rem var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .global-search-box {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   background: var(--accent-surface);
   border: 2px solid var(--accent-primary);
   border-radius: var(--radius-md);
-  padding: 0 0.4rem 0 0.65rem;
+  padding: 0 var(--space-2) 0 var(--space-4);
   position: relative;
 }
 
@@ -351,10 +351,10 @@ onUnmounted(() => {
   background: none;
   outline: none;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
-  padding: 0.4rem 0;
+  padding: var(--space-2) 0;
   min-width: 0;
 }
 
@@ -366,7 +366,7 @@ onUnmounted(() => {
   border: none;
   color: var(--accent-text-muted);
   cursor: pointer;
-  padding: 0.3rem;
+  padding: var(--space-1);
   border-radius: var(--radius-sm);
 }
 
@@ -386,38 +386,38 @@ onUnmounted(() => {
   border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
-  padding: 0.35rem;
+  padding: var(--space-2);
   z-index: 60;
 }
 
 .gs-prompt {
-  padding: 0.75rem;
+  padding: var(--space-5);
   margin: 0;
   color: var(--accent-text-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   text-align: center;
 }
 
 .gs-section + .gs-section {
-  margin-top: 0.35rem;
+  margin-top: var(--space-2);
 }
 
 .gs-heading {
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent-primary);
-  margin: 0.25rem 0.5rem 0.2rem;
+  margin: var(--space-1) var(--space-3) var(--space-1);
 }
 
 .gs-row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
   width: 100%;
-  padding: 0.4rem 0.55rem;
+  padding: var(--space-2) var(--space-3);
   background: none;
   border: none;
   border-radius: var(--radius-sm);
@@ -446,16 +446,16 @@ onUnmounted(() => {
 
 .gs-name {
   flex: 1;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .gs-meta {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   flex-shrink: 0;
 }
@@ -463,17 +463,17 @@ onUnmounted(() => {
 .gs-view-all {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
-  margin-top: 0.35rem;
-  padding: 0.5rem 0.65rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   background: color-mix(in srgb, var(--accent-primary) 6%, transparent);
   border: none;
   border-radius: var(--radius-sm);
   color: var(--accent-primary);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   cursor: pointer;
 }
 
@@ -493,7 +493,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.1rem 0.35rem;
+  padding: 0.1rem var(--space-2);
   background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
   border-radius: var(--radius-sm);
   color: var(--accent-primary);

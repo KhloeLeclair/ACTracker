@@ -152,15 +152,15 @@ const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + 
 <style scoped>
 .weather-summary {
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   overflow: hidden;
 }
 
 .ws-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -175,30 +175,30 @@ const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + 
 }
 
 .ws-village {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .ws-current-label {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   margin-left: auto;
 }
 
 .ws-current-hour {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   opacity: 0.6;
 }
 
 .ws-body {
-  padding: 0 0.75rem 0.6rem;
+  padding: 0 var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 /* Event chips */
@@ -206,18 +206,18 @@ const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + 
 .ws-events {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .ws-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.45rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   background: color-mix(in srgb, var(--accent-text-muted) 8%, transparent);
   border-radius: var(--radius-sm);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
 }
 
@@ -239,7 +239,7 @@ const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + 
 }
 
 .countdown-inline {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
 }

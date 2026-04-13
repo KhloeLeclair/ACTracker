@@ -448,7 +448,7 @@ function openDetail(item: GameItem) {
 <template>
   <div class="dashboard">
     <div class="dashboard-header">
-      <h1>Dashboard</h1>
+      <h1 class="page-title">Dashboard</h1>
       <div class="dashboard-header-actions">
         <button
           v-if="!editMode"
@@ -511,7 +511,7 @@ function openDetail(item: GameItem) {
 
           <!-- Daily Checklists -->
           <template v-if="element.id === 'daily-tasks'">
-            <h2>Daily Tasks</h2>
+            <h2 class="section-title">Daily Tasks</h2>
             <div class="checklists-list">
               <DailyChecklist
                 v-for="vd in villageData"
@@ -523,7 +523,7 @@ function openDetail(item: GameItem) {
 
           <!-- Turnips -->
           <template v-else-if="element.id === 'turnips'">
-            <h2><TrendingUp :size="18" /> Turnips</h2>
+            <h2 class="section-title"><TrendingUp :size="18" /> Turnips</h2>
             <div class="turnips-list">
               <TurnipCard
                 v-for="v in villagesWithTurnips"
@@ -536,7 +536,7 @@ function openDetail(item: GameItem) {
 
           <!-- Weather -->
           <template v-else-if="element.id === 'weather'">
-            <h2>Weather</h2>
+            <h2 class="section-title">Weather</h2>
             <div class="weather-list">
               <WeatherSummary
                 v-for="v in villagesWithWeather"
@@ -548,7 +548,7 @@ function openDetail(item: GameItem) {
 
           <!-- Birthdays -->
           <template v-else-if="element.id === 'birthdays'">
-            <h2><Cake :size="18" /> Birthdays</h2>
+            <h2 class="section-title"><Cake :size="18" /> Birthdays</h2>
             <div class="birthday-groups">
               <div v-if="todayBirthdays.length > 0" class="birthday-group">
                 <span class="birthday-group-label">Today</span>
@@ -579,7 +579,7 @@ function openDetail(item: GameItem) {
                   <div
                     v-for="b in upcomingBirthdays"
                     :key="b.item.id"
-                    class="birthday-card"
+                    class="birthday-card card-hover"
                     @click="openDetail(b.item)"
                   >
                     <img
@@ -601,7 +601,7 @@ function openDetail(item: GameItem) {
 
           <!-- Events -->
           <template v-else-if="element.id === 'events'">
-            <h2><Calendar :size="18" /> Events &amp; Seasons</h2>
+            <h2 class="section-title"><Calendar :size="18" /> Events &amp; Seasons</h2>
             <div class="events-grid">
               <div v-if="activeEvents.current.length > 0" class="events-group">
                 <span class="events-group-label">Active Now</span>
@@ -636,7 +636,7 @@ function openDetail(item: GameItem) {
     <!-- Available Now -->
     <section class="available-now">
       <div class="section-header">
-        <h2>Available in {{ monthName }}</h2>
+        <h2 class="section-title">Available in {{ monthName }}</h2>
         <div class="section-header-right">
           <span v-if="newlyAvailableCount > 0" class="new-badge">
             <Sparkles :size="14" />
@@ -681,7 +681,7 @@ function openDetail(item: GameItem) {
           <div
             v-for="item in items"
             :key="item.id"
-            class="available-card"
+            class="available-card card-hover"
             :class="{
               leaving: leavingSoon.has(item.id),
               'newly-available': newlyAvailable.has(item.id),
@@ -731,13 +731,13 @@ function openDetail(item: GameItem) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
 .dashboard-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .hemisphere-toggle.edit-done {
@@ -755,7 +755,7 @@ function openDetail(item: GameItem) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 1.5rem;
+  gap: var(--space-8);
   margin-bottom: 2.5rem;
 }
 
@@ -766,19 +766,19 @@ function openDetail(item: GameItem) {
 }
 
 .dash-section > h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  margin: 0 0 var(--space-6);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .dash-sections.edit-mode .dash-section {
   outline: 2px dashed color-mix(in srgb, var(--accent-primary) 30%, transparent);
   outline-offset: 0.25rem;
   border-radius: 0.5rem;
-  padding: 0.25rem;
+  padding: var(--space-1);
 }
 
 .dash-section.is-hidden {
@@ -788,13 +788,13 @@ function openDetail(item: GameItem) {
 .dash-section-edit-bar {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.55rem;
-  margin-bottom: 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
   background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
 }
 
@@ -808,17 +808,17 @@ function openDetail(item: GameItem) {
   color: var(--accent-text);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 
 .dash-section-toggle {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   background: transparent;
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   color: var(--accent-text-muted);
-  padding: 0.2rem 0.4rem;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-family: var(--font-sans);
@@ -833,12 +833,6 @@ function openDetail(item: GameItem) {
   opacity: 0.35;
 }
 
-.dashboard h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
-}
-
 /* Available now */
 
 .available-now {
@@ -849,57 +843,57 @@ function openDetail(item: GameItem) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
   flex-wrap: wrap;
 }
 
 .section-header h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
+  /* Override section-title's default bottom margin — the parent
+     .section-header already carries mb to the next section. */
   margin: 0;
 }
 
 .section-header-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .new-badge {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.2rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
 }
 
 .leaving-badge {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: #d4863a;
   background: color-mix(in srgb, #d4863a 12%, transparent);
-  padding: 0.2rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
 }
 
 .hemisphere-toggle {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   background: var(--accent-surface);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-family: var(--font-sans);
@@ -912,22 +906,22 @@ function openDetail(item: GameItem) {
 }
 
 .available-category {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-7);
 }
 
 .available-category h3 {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 
 .available-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .available-card {
@@ -935,19 +929,15 @@ function openDetail(item: GameItem) {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.2rem;
-  padding: 0.75rem 0.4rem 0.5rem;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2) var(--space-3);
   background: var(--accent-surface);
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
   position: relative;
 }
 
-.available-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .available-card.leaving {
   background: color-mix(in srgb, #d4863a 6%, var(--accent-surface));
@@ -984,8 +974,8 @@ function openDetail(item: GameItem) {
 }
 
 .available-card-name {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -997,20 +987,20 @@ function openDetail(item: GameItem) {
 }
 
 .available-card-time {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .hide-collected-select {
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-sm);
   background: var(--accent-surface);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   outline: none;
   cursor: pointer;
 }
@@ -1031,7 +1021,7 @@ function openDetail(item: GameItem) {
   height: 1rem;
   border-radius: var(--radius-full);
   font-size: 0.5rem;
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   border: 1.5px solid var(--dot-color);
   color: var(--dot-color);
   background: transparent;
@@ -1053,48 +1043,44 @@ function openDetail(item: GameItem) {
 .weather-list {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 /* Birthdays */
 
 .birthday-groups {
   display: flex;
-  gap: 2rem;
+  gap: var(--space-9);
   flex-wrap: wrap;
 }
 
 .birthday-group-label {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .birthday-list {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .birthday-card {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.7rem;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 
-.birthday-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .birthday-card.today {
   background: color-mix(in srgb, var(--color-gold-400) 12%, var(--accent-surface));
@@ -1118,20 +1104,20 @@ function openDetail(item: GameItem) {
 }
 
 .birthday-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .birthday-species {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .birthday-date {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
@@ -1139,33 +1125,33 @@ function openDetail(item: GameItem) {
 
 .events-grid {
   display: flex;
-  gap: 2rem;
+  gap: var(--space-9);
   flex-wrap: wrap;
 }
 
 .events-group-label {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .events-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 .event-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.45rem 0.7rem;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-5);
   background: var(--accent-surface);
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  border-radius: var(--radius-blob-xs);
 }
 
 .event-card.active {
@@ -1173,21 +1159,21 @@ function openDetail(item: GameItem) {
 }
 
 .event-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .event-type {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   opacity: 0.7;
 }
 
 .event-date {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-primary);
   margin-left: auto;
 }

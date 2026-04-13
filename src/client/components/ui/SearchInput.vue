@@ -60,11 +60,11 @@ defineExpose({ focus: () => inputEl.value?.focus() })
 .search-input-box {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   background: var(--accent-surface);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
   border-radius: var(--radius-md);
-  padding: 0 0.4rem 0 0.65rem;
+  padding: 0 var(--space-2) 0 var(--space-4);
   flex: 1;
   min-width: 10rem;
   transition: border-color 0.15s;
@@ -86,10 +86,10 @@ defineExpose({ focus: () => inputEl.value?.focus() })
   background: none;
   outline: none;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
-  padding: 0.4rem 0;
+  padding: var(--space-2) 0;
 }
 
 .search-input-field::placeholder {
@@ -107,7 +107,7 @@ defineExpose({ focus: () => inputEl.value?.focus() })
   border: none;
   color: var(--accent-text-muted);
   cursor: pointer;
-  padding: 0 0.4rem;
+  padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   transition: color 0.15s, background 0.15s;
 }

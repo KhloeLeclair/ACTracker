@@ -87,14 +87,14 @@ onMounted(fetchFriends)
 
 <template>
   <div class="friends-page">
-    <h1>Friends</h1>
+    <h1 class="page-title">Friends</h1>
 
     <div v-if="loading" class="placeholder">Loading...</div>
 
     <template v-else>
       <!-- Incoming requests -->
       <section v-if="incomingRequests.length > 0" class="friend-section">
-        <h2><Clock :size="16" /> Friend Requests</h2>
+        <h2 class="subsection-title"><Clock :size="16" /> Friend Requests</h2>
         <div class="friend-list">
           <div v-for="req in incomingRequests" :key="req.friendship.id" class="friend-card request-card">
             <component
@@ -107,14 +107,14 @@ onMounted(fetchFriends)
                 :src="req.user.image"
                 class="friend-avatar"
               />
-              <div class="friend-info">
+              <div class="friend-info flex-min">
                 <span class="friend-name">{{ req.user?.name ?? 'Unknown' }}</span>
                 <span class="friend-meta">Wants to be friends</span>
               </div>
             </component>
             <div class="request-actions">
               <button
-                class="btn-accept"
+                class="ac-btn ac-btn--primary ac-btn--sm"
                 :disabled="actionLoading === req.friendship.id"
                 @click="acceptRequest(req.friendship.id)"
               >
@@ -122,7 +122,7 @@ onMounted(fetchFriends)
                 Accept
               </button>
               <button
-                class="btn-decline"
+                class="ac-btn ac-btn--danger-ghost ac-btn--sm ac-btn--icon"
                 :disabled="actionLoading === req.friendship.id"
                 @click="declineOrRemove(req.friendship.id)"
               >
@@ -135,7 +135,7 @@ onMounted(fetchFriends)
 
       <!-- Friends list -->
       <section class="friend-section">
-        <h2><Users :size="16" /> Friends ({{ friends.length }})</h2>
+        <h2 class="subsection-title"><Users :size="16" /> Friends ({{ friends.length }})</h2>
         <div v-if="friends.length > 0" class="friend-list">
           <div v-for="f in friends" :key="f.friendship.id" class="friend-card">
             <component
@@ -148,13 +148,13 @@ onMounted(fetchFriends)
                 :src="f.user.image"
                 class="friend-avatar"
               />
-              <div class="friend-info">
+              <div class="friend-info flex-min">
                 <span class="friend-name">{{ f.user?.name ?? 'Unknown' }}</span>
               </div>
             </component>
             <div class="friend-actions">
               <button
-                class="btn-remove"
+                class="ac-btn ac-btn--danger-ghost ac-btn--sm"
                 :disabled="actionLoading === f.friendship.id"
                 @click="declineOrRemove(f.friendship.id)"
               >
@@ -171,7 +171,7 @@ onMounted(fetchFriends)
 
       <!-- Outgoing requests -->
       <section v-if="outgoingRequests.length > 0" class="friend-section">
-        <h2>Pending Requests</h2>
+        <h2 class="subsection-title">Pending Requests</h2>
         <div class="friend-list">
           <div v-for="req in outgoingRequests" :key="req.friendship.id" class="friend-card pending-card">
             <component
@@ -184,13 +184,13 @@ onMounted(fetchFriends)
                 :src="req.user.image"
                 class="friend-avatar"
               />
-              <div class="friend-info">
+              <div class="friend-info flex-min">
                 <span class="friend-name">{{ req.user?.name ?? 'Unknown' }}</span>
                 <span class="friend-meta">Request sent</span>
               </div>
             </component>
             <button
-              class="btn-cancel"
+              class="ac-btn ac-btn--ghost ac-btn--sm"
               :disabled="actionLoading === req.friendship.id"
               @click="declineOrRemove(req.friendship.id)"
             >
@@ -200,55 +200,51 @@ onMounted(fetchFriends)
         </div>
       </section>
 
-      <div v-if="error" class="error-msg">{{ error }}</div>
+      <div v-if="error" class="error-msg alert-error">{{ error }}</div>
     </template>
   </div>
 </template>
 
 <style scoped>
 .friends-page h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0 0 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
 .friend-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
 .friend-section h2 {
+  /* Layout for adjacent icon; font styling comes from .subsection-title */
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 1rem;
-  font-weight: 800;
-  margin: 0 0 0.75rem;
+  gap: var(--space-2);
 }
 
 .friend-list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .friend-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.85rem;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
 }
 
 .friend-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-5);
   flex: 1;
   min-width: 0;
   text-decoration: none;
   color: inherit;
-  padding: 0.2rem;
+  padding: var(--space-1);
   margin: -0.2rem;
   border-radius: var(--radius-sm);
   transition: background 0.15s;
@@ -274,110 +270,51 @@ a.friend-link:hover .friend-name {
   flex-shrink: 0;
 }
 
-.friend-info {
-  flex: 1;
-  min-width: 0;
-}
 
 .friend-name {
   display: block;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .friend-meta {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .request-actions {
   display: flex;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
-.btn-accept {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.3rem 0.6rem;
-  background: var(--accent-primary);
-  color: white;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
 
-.btn-decline {
-  display: flex;
-  align-items: center;
-  padding: 0.3rem;
-  background: none;
-  color: var(--accent-text-muted);
-  border: 1.5px solid color-mix(in srgb, var(--accent-text-muted) 25%, transparent);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.btn-decline:hover {
-  color: var(--color-rose-500);
-  border-color: var(--color-rose-500);
-}
-
-.btn-remove, .btn-cancel {
-  padding: 0.25rem 0.5rem;
-  background: none;
-  color: var(--accent-text-muted);
-  border: 1.5px solid color-mix(in srgb, var(--accent-text-muted) 20%, transparent);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.btn-remove:hover {
-  color: var(--color-rose-500);
-  border-color: var(--color-rose-500);
-}
-
-.btn-accept:disabled, .btn-decline:disabled, .btn-remove:disabled, .btn-cancel:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .empty-state {
   text-align: center;
-  padding: 3rem 2rem;
+  padding: var(--space-10) var(--space-9);
   background: var(--accent-surface);
-  border-radius: 1.2rem 1.5rem 1.3rem 1.6rem / 1.5rem 1.1rem 1.6rem 1.3rem;
+  border-radius: var(--radius-blob-wide);
 }
 
 .empty-state p {
-  margin: 0 0 0.5rem;
-  font-weight: 600;
+  margin: 0 0 var(--space-3);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .empty-hint {
-  font-size: 0.85rem;
+  font-size: var(--text-base);
   opacity: 0.7;
 }
 
 .error-msg {
-  padding: 0.5rem 0.75rem;
-  background: color-mix(in srgb, var(--color-rose-500) 10%, transparent);
-  color: var(--color-rose-500);
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   border-radius: var(--radius-md);
-  margin-top: 1rem;
+  margin-top: var(--space-6);
 }
 </style>

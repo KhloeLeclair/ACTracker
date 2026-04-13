@@ -27,7 +27,7 @@ onMounted(async () => {
     </section>
 
     <section class="categories-overview">
-      <h2>Track Everything</h2>
+      <h2 class="section-title">Track Everything</h2>
       <div class="category-groups">
         <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="category-group">
           <h3>{{ group.label }}</h3>
@@ -47,36 +47,36 @@ onMounted(async () => {
 <style scoped>
 .hero {
   text-align: center;
-  padding: 4rem 1rem;
+  padding: 4rem var(--space-6);
 }
 
 .hero h1 {
   font-size: 3rem;
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   color: var(--accent-primary);
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
 }
 
 .hero p {
   font-size: 1.15rem;
   color: var(--accent-text-muted);
   max-width: 36rem;
-  margin: 0 auto 2rem;
+  margin: 0 auto var(--space-9);
   line-height: 1.6;
 }
 
 .hero-actions {
   display: flex;
-  gap: 1rem;
+  gap: var(--space-6);
   justify-content: center;
 }
 
 .btn {
   display: inline-block;
-  padding: 0.75rem 1.75rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  font-weight: 700;
-  font-size: 0.95rem;
+  padding: var(--space-5) var(--space-8);
+  border-radius: var(--radius-blob-subtle);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
   text-decoration: none;
   transition: transform 0.1s, box-shadow 0.15s;
 }
@@ -91,44 +91,36 @@ onMounted(async () => {
   color: white;
 }
 
-.btn-secondary {
-  background: var(--accent-surface);
-  color: var(--accent-text);
-  border: 2px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
-}
-
 .categories-overview {
-  padding: 2rem 0;
+  padding: var(--space-9) 0;
 }
 
 .categories-overview h2 {
-  font-size: 1.75rem;
-  font-weight: 800;
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
 .category-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1.5rem;
+  gap: var(--space-8);
 }
 
 .category-group {
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
   filter: drop-shadow(0 4px 12px rgba(107, 79, 46, 0.1));
-  padding: 1.5rem;
+  padding: var(--space-8);
 }
 
 .category-group h3 {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   color: var(--accent-primary);
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .category-group ul {
@@ -137,15 +129,15 @@ onMounted(async () => {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .category-group a {
   color: var(--accent-text);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.3rem 0.5rem;
+  font-weight: var(--weight-normal);
+  font-size: var(--text-md);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   transition: background-color 0.15s;
 }

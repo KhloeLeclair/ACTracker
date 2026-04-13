@@ -561,7 +561,7 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 <style scoped>
 .checklist-widget {
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   overflow: hidden;
 }
 
@@ -572,8 +572,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 .checklist-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   cursor: pointer;
   transition: background 0.15s;
   color: var(--accent-text-muted);
@@ -584,14 +584,14 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 }
 
 .checklist-village-name {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .checklist-progress {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   margin-left: auto;
 }
@@ -612,7 +612,7 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 }
 
 .checklist-body {
-  padding: 0 0.75rem 0.75rem;
+  padding: 0 var(--space-5) var(--space-5);
   position: relative;
 }
 
@@ -648,16 +648,16 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 }
 
 .section-label {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
-  padding: 0.4rem 0 0.3rem;
+  padding: var(--space-2) 0 var(--space-1);
 }
 
 .edit-section-label {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 /* Normal-mode mixed list — icon buttons and text rows inline */
@@ -665,7 +665,7 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 .icon-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -682,7 +682,7 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
   align-items: center;
   justify-content: center;
   overflow: visible;
-  padding: 0.25rem;
+  padding: var(--space-1);
   box-sizing: border-box;
 }
 
@@ -708,8 +708,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 }
 
 .icon-fallback {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   color: var(--accent-text-muted);
 }
 
@@ -728,8 +728,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 .text-task {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.4rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   cursor: pointer;
   border-radius: var(--radius-sm);
   transition: background 0.15s;
@@ -751,8 +751,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 
 .text-task-label {
   flex: 1;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
 }
 
@@ -765,15 +765,15 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 /* ── Edit mode ── */
 
 .editing {
-  padding-top: 0.25rem;
+  padding-top: var(--space-1);
 }
 
 .edit-task-list {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-1);
   min-height: 2rem;
-  padding: 0.3rem;
+  padding: var(--space-1);
   background: color-mix(in srgb, var(--accent-text-muted) 4%, transparent);
   border-radius: var(--radius-sm);
   border: 1.5px dashed transparent;
@@ -791,8 +791,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 .edit-task-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.4rem;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
   background: var(--accent-surface);
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in srgb, var(--accent-text-muted) 10%, transparent);
@@ -829,8 +829,8 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 
 .edit-task-label {
   flex: 1;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -865,9 +865,9 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 
 .edit-empty-hint {
   text-align: center;
-  padding: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
+  padding: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   opacity: 0.6;
 }
@@ -876,53 +876,49 @@ const allDone = computed(() => totalItems.value > 0 && completedCount.value >= t
 
 .add-row {
   display: flex;
-  gap: 0.3rem;
-  margin-top: 0.75rem;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
 }
 
 .add-select {
-  padding: 0.3rem 0.4rem;
+  padding: var(--space-1) var(--space-2);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-sm);
   background: var(--accent-bg);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   outline: none;
   cursor: pointer;
 }
 
 .add-input {
   flex: 1;
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-sm);
   background: var(--accent-bg);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   outline: none;
 }
 
 .add-btn {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.3rem 0.6rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-4);
   background: var(--accent-primary);
   color: white;
   border: none;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.7rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
-.add-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 </style>

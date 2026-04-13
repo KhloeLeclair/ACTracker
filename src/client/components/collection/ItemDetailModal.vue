@@ -344,7 +344,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
           class="item-image"
           loading="lazy"
         />
-        <div class="item-header-text">
+        <div class="item-header-text flex-min">
           <div class="item-title-row">
             <h2>{{ formatName(item.name) }}</h2>
             <span class="item-category-badge">{{ CATEGORY_LABELS[category!] }}</span>
@@ -685,23 +685,23 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 .item-detail {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-7);
 }
 
 /* Tab bar below the header */
 .item-tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   border-bottom: 1.5px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .item-tab {
   background: none;
   border: none;
-  padding: 0.5rem 0.9rem;
+  padding: var(--space-3) var(--space-6);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   cursor: pointer;
   border-bottom: 2px solid transparent;
@@ -721,13 +721,13 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 .item-tab-panel {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-7);
 }
 
 .item-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
 .item-image {
@@ -737,41 +737,37 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   flex-shrink: 0;
 }
 
-.item-header-text {
-  flex: 1;
-  min-width: 0;
-}
 
 .item-title-row {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
 .item-header-text h2 {
-  font-size: 1.3rem;
-  font-weight: 900;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
   margin: 0;
 }
 
 .item-category-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .item-artist {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
-  margin-top: 0.3rem;
+  margin-top: var(--space-1);
   font-style: italic;
 }
 
@@ -779,7 +775,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 
 .art-comparison {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-5);
   justify-content: center;
 }
 
@@ -793,7 +789,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -804,16 +800,16 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   object-fit: contain;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--accent-text-muted) 6%, transparent);
-  padding: 0.35rem;
+  padding: var(--space-2);
 }
 
 .art-figure figcaption {
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   border-radius: var(--radius-sm);
 }
@@ -828,26 +824,26 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 .item-status-section h3,
 .item-other-villages h3,
 .item-friends-section h3 {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .status-readonly {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .status-tag {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-  padding: 0.2rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
 }
 
@@ -861,7 +857,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   background: color-mix(in srgb, var(--color-rose-400) 10%, transparent);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .wishlisted-tag :deep(svg) {
@@ -874,8 +870,8 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.4rem 0;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
   border-bottom: 1px solid color-mix(in srgb, var(--accent-text-muted) 12%, transparent);
 }
 
@@ -884,22 +880,22 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 }
 
 .other-village-name {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .status-btn-sm {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.2rem 0.4rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   background: none;
   color: var(--accent-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s;
@@ -936,27 +932,27 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 }
 
 .status-buttons.compact {
-  gap: 0.2rem;
+  gap: var(--space-1);
 }
 
 .status-buttons {
   display: flex;
-  gap: 0.3rem;
+  gap: var(--space-1);
   flex-wrap: wrap;
 }
 
 .status-btn {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   background: none;
   color: var(--accent-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -994,19 +990,19 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 /* Friends section */
 
 .friend-group {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .friend-group-header {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.3rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .friend-group-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
@@ -1020,7 +1016,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.35rem 0 0.35rem 1.65rem;
+  padding: var(--space-2) 0 var(--space-2) 1.65rem;
   border-bottom: 1px solid color-mix(in srgb, var(--accent-text-muted) 12%, transparent);
 }
 
@@ -1029,8 +1025,8 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 }
 
 .friend-village-link {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   text-decoration: none;
 }
@@ -1040,8 +1036,8 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 }
 
 .other-village-name {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   text-decoration: none;
 }
@@ -1050,15 +1046,9 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
   color: var(--accent-primary);
 }
 
-.friend-name {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--accent-text);
-}
-
 .friend-status {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   opacity: 0.5;
 }
@@ -1069,7 +1059,7 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 }
 
 .loading-text {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--accent-text-muted);
   margin: 0;
 }
@@ -1077,56 +1067,56 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 /* Availability chart */
 
 .item-availability h3 {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 
 .availability-timeline {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
 }
 
 .timeline-label {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .hemisphere-section {
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 
 .hemisphere-label {
   display: block;
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .availability-meta {
   display: flex;
-  gap: 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  gap: var(--space-6);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 .month-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .month-cell {
   text-align: center;
-  padding: 0.35rem 0.2rem;
+  padding: var(--space-2) var(--space-1);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--accent-text-muted) 8%, transparent);
   opacity: 0.4;
@@ -1144,15 +1134,15 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 
 .month-label {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .month-time {
   display: block;
   font-size: 0.55rem;
-  font-weight: 600;
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   margin-top: 0.1rem;
   line-height: 1.2;
@@ -1161,28 +1151,28 @@ watch([() => props.open, () => props.item?.id], () => { activeTab.value = 'villa
 /* Game data */
 
 .item-data h3 {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 
 .data-grid {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.3rem 0.75rem;
+  gap: var(--space-1) var(--space-5);
   margin: 0;
 }
 
 .data-grid dt {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
 }
 
 .data-grid dd {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
   margin: 0;
 }

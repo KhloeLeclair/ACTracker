@@ -111,11 +111,11 @@ function handleSubmit() {
       </label>
     </div>
     <div class="form-actions">
-      <button type="submit" class="btn-save" :disabled="loading || !valid">
+      <button type="submit" class="ac-btn ac-btn--primary ac-btn--sm" :disabled="loading || !valid">
         <Check :size="14" />
         {{ submitLabel }}
       </button>
-      <button type="button" class="btn-cancel" @click="emit('cancel')">
+      <button type="button" class="ac-btn ac-btn--ghost ac-btn--sm" @click="emit('cancel')">
         <X :size="14" />
         Cancel
       </button>
@@ -125,33 +125,33 @@ function handleSubmit() {
 
 <style scoped>
 .form-row {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
 }
 
 .form-row label span {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
-  margin-bottom: 0.3rem;
+  margin-bottom: var(--space-1);
 }
 
 .form-row-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .form-input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-3) var(--space-5);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-md);
   background: var(--accent-bg);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-normal);
   outline: none;
   transition: border-color 0.15s;
   box-sizing: border-box;
@@ -169,7 +169,7 @@ function handleSubmit() {
   color: var(--color-rose-500) !important;
   font-size: 0.7rem !important;
   font-weight: 600 !important;
-  margin-top: 0.2rem;
+  margin-top: var(--space-1);
 }
 
 .form-hint {
@@ -180,37 +180,8 @@ function handleSubmit() {
 
 .form-actions {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
-.btn-save,
-.btn-cancel {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: filter 0.15s;
-}
-
-.btn-save {
-  background: var(--accent-primary);
-  color: white;
-}
-
-.btn-save:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-cancel {
-  background: color-mix(in srgb, var(--accent-text-muted) 15%, transparent);
-  color: var(--accent-text-muted);
-}
 </style>

@@ -341,7 +341,7 @@ async function onFileSelect(e: Event) {
 
 <template>
   <div class="import-page">
-    <h1>Import Save File</h1>
+    <h1 class="page-title">Import Save File</h1>
     <p class="subtitle">
       Drop your decrypted AC:NH save folder to automatically detect your collection progress.
     </p>
@@ -393,7 +393,7 @@ async function onFileSelect(e: Event) {
     <div v-if="result" class="results">
       <div class="result-header">
         <FileCheck :size="20" />
-        <h2>Save Parsed Successfully</h2>
+        <h2 class="section-title">Save Parsed Successfully</h2>
         <span class="version-badge">{{ result.save.versionString }}</span>
       </div>
 
@@ -420,7 +420,7 @@ async function onFileSelect(e: Event) {
             <Users :size="20" />
             <div class="result-card-info">
               <span class="result-count">{{ mapped.villagers.length }}</span>
-              <span class="result-label">Villagers</span>
+              <span class="result-label text-meta">Villagers</span>
               <span v-if="mapped.villagers.length > 0" class="result-names">
                 {{ mapped.villagers.map(v => v.name).join(', ') }}
               </span>
@@ -430,7 +430,7 @@ async function onFileSelect(e: Event) {
             <Landmark :size="20" />
             <div class="result-card-info">
               <span class="result-count">{{ mapped.museumDonations.length }}</span>
-              <span class="result-label">Museum Donations</span>
+              <span class="result-label text-meta">Museum Donations</span>
               <span v-if="mapped.unmappedMuseum.length > 0" class="result-unmapped">
                 +{{ mapped.unmappedMuseum.length }} unmapped
               </span>
@@ -440,7 +440,7 @@ async function onFileSelect(e: Event) {
             <BookOpen :size="20" />
             <div class="result-card-info">
               <span class="result-count">{{ mapped.recipesKnown.length }}</span>
-              <span class="result-label">Recipes Known</span>
+              <span class="result-label text-meta">Recipes Known</span>
               <span v-if="mapped.unmappedRecipes.length > 0" class="result-unmapped">
                 +{{ mapped.unmappedRecipes.length }} unmapped
               </span>
@@ -450,7 +450,7 @@ async function onFileSelect(e: Event) {
             <Package :size="20" />
             <div class="result-card-info">
               <span class="result-count">{{ mapped.catalogItems.length.toLocaleString() }}</span>
-              <span class="result-label">Catalog Items</span>
+              <span class="result-label text-meta">Catalog Items</span>
               <span v-if="mapped.unmappedCatalog.length > 0" class="result-unmapped">
                 +{{ mapped.unmappedCatalog.length.toLocaleString() }} unmapped
               </span>
@@ -460,13 +460,13 @@ async function onFileSelect(e: Event) {
             <Smile :size="20" />
             <div class="result-card-info">
               <span class="result-count">{{ mapped.reactions.length }}</span>
-              <span class="result-label">Reactions</span>
+              <span class="result-label text-meta">Reactions</span>
             </div>
           </div>
           <div class="result-card">
             <div class="result-card-info">
               <span class="result-count">{{ mapped.achievements.length }}</span>
-              <span class="result-label">Achievements</span>
+              <span class="result-label text-meta">Achievements</span>
             </div>
           </div>
         </div>
@@ -481,7 +481,7 @@ async function onFileSelect(e: Event) {
       <template v-else>
         <div class="result-grid">
           <div class="result-card">
-            <span class="result-label">Processing...</span>
+            <span class="result-label text-meta">Processing...</span>
           </div>
         </div>
       </template>
@@ -521,13 +521,13 @@ async function onFileSelect(e: Event) {
 
         <div class="apply-actions">
           <button
-            class="btn-primary"
+            class="ac-btn ac-btn--primary"
             :disabled="!hasSelection"
             @click="proceedToDiff"
           >
             Next: Review Changes
           </button>
-          <button class="btn-secondary" @click="result = null; mapped = null; error = null; step = 'parse'">
+          <button class="ac-btn ac-btn--outline" @click="result = null; mapped = null; error = null; step = 'parse'">
             Start Over
           </button>
         </div>
@@ -576,13 +576,13 @@ async function onFileSelect(e: Event) {
 
         <div class="apply-actions">
           <button
-            class="btn-primary"
+            class="ac-btn ac-btn--primary"
             :disabled="newEntries.length === 0"
             @click="applyToVillage"
           >
             Apply {{ newEntries.length }} Changes
           </button>
-          <button class="btn-secondary" @click="step = 'select-village'">
+          <button class="ac-btn ac-btn--outline" @click="step = 'select-village'">
             Back
           </button>
         </div>
@@ -604,10 +604,10 @@ async function onFileSelect(e: Event) {
           <p>{{ newEntries.length }} items have been added to your village's collection.</p>
         </div>
         <div class="apply-actions">
-          <button class="btn-primary" @click="router.push(`/v/${selectedVillageId}`)">
+          <button class="ac-btn ac-btn--primary" @click="router.push(`/v/${selectedVillageId}`)">
             View Village
           </button>
-          <button class="btn-secondary" @click="result = null; mapped = null; error = null; step = 'parse'">
+          <button class="ac-btn ac-btn--outline" @click="result = null; mapped = null; error = null; step = 'parse'">
             Import Another Save
           </button>
         </div>
@@ -617,24 +617,19 @@ async function onFileSelect(e: Event) {
 </template>
 
 <style scoped>
-.import-page h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
-}
 
 .subtitle {
   color: var(--accent-text-muted);
-  margin: 0.25rem 0 1.5rem;
+  margin: var(--space-1) 0 var(--space-8);
 }
 
 /* Drop zone */
 
 .drop-zone {
   border: 3px dashed color-mix(in srgb, var(--accent-primary) 30%, transparent);
-  border-radius: 1.2rem 1.5rem 1.3rem 1.6rem / 1.5rem 1.1rem 1.6rem 1.3rem;
+  border-radius: var(--radius-blob-wide);
   background: color-mix(in srgb, var(--accent-primary) 3%, var(--accent-bg));
-  padding: 3rem 2rem;
+  padding: var(--space-10) var(--space-9);
   text-align: center;
   transition: all 0.2s;
   cursor: pointer;
@@ -654,7 +649,7 @@ async function onFileSelect(e: Event) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .drop-icon {
@@ -663,25 +658,25 @@ async function onFileSelect(e: Event) {
 }
 
 .drop-text {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .drop-hint {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   max-width: 24rem;
 }
 
 .browse-btn {
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   cursor: pointer;
-  padding: 0.35rem 0.75rem;
+  padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-md);
   transition: background 0.15s;
 }
@@ -712,86 +707,84 @@ async function onFileSelect(e: Event) {
 .error-card {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  margin-top: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  margin-top: var(--space-6);
   background: color-mix(in srgb, var(--color-rose-500) 10%, var(--accent-surface));
   color: var(--color-rose-500);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   border-radius: var(--radius-md);
 }
 
 /* Results */
 
 .results {
-  margin-top: 1.5rem;
+  margin-top: var(--space-8);
 }
 
 .result-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-7);
   color: var(--accent-primary);
 }
 
 .result-header h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
   margin: 0;
   color: var(--accent-text);
 }
 
 .version-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .island-info-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-6);
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  padding: 0.85rem 1.1rem;
-  margin-bottom: 1.25rem;
+  border-radius: var(--radius-blob-subtle);
+  padding: var(--space-5) 1.1rem;
+  margin-bottom: var(--space-7);
 }
 
 
 .island-info-card h3 {
-  font-size: 1.1rem;
-  font-weight: 900;
-  margin: 0 0 0.3rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  margin: 0 0 var(--space-1);
   color: var(--accent-primary);
 }
 
 .island-details {
   display: flex;
-  gap: 1rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: var(--space-6);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .result-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.6rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
 }
 
 .result-card {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   color: var(--accent-primary);
 }
 
@@ -802,27 +795,22 @@ async function onFileSelect(e: Event) {
 
 .result-count {
   font-size: 1.25rem;
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   color: var(--accent-text);
   line-height: 1;
 }
 
-.result-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 
 .result-names {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   line-height: 1.3;
 }
 
 .result-unmapped {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   opacity: 0.7;
 }
@@ -830,13 +818,13 @@ async function onFileSelect(e: Event) {
 .unmapped-note {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0.85rem;
-  margin-bottom: 1rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
   background: color-mix(in srgb, var(--color-gold-400) 8%, var(--accent-surface));
   color: var(--color-gold-500);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   border-radius: var(--radius-md);
 }
 
@@ -847,19 +835,19 @@ async function onFileSelect(e: Event) {
 /* Apply flow */
 
 .apply-section {
-  margin-top: 1.5rem;
+  margin-top: var(--space-8);
 }
 
 .apply-section h3 {
-  font-size: 1.1rem;
-  font-weight: 800;
-  margin: 0 0 0.5rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  margin: 0 0 var(--space-3);
 }
 
 .apply-note {
-  font-size: 0.85rem;
+  font-size: var(--text-base);
   color: var(--accent-text-muted);
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-6);
   line-height: 1.5;
 }
 
@@ -870,23 +858,23 @@ async function onFileSelect(e: Event) {
 .village-select-list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 0.6rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .village-select-btn {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
-  padding: 0.6rem 0.85rem;
+  padding: var(--space-4) var(--space-5);
   background: var(--accent-surface);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   cursor: pointer;
   transition: all 0.15s;
   text-align: left;
@@ -910,11 +898,11 @@ async function onFileSelect(e: Event) {
 }
 
 .match-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--color-gold-500);
   background: color-mix(in srgb, var(--color-gold-400) 12%, transparent);
-  padding: 0.1rem 0.35rem;
+  padding: 0.1rem var(--space-2);
   border-radius: var(--radius-sm);
 }
 
@@ -925,7 +913,7 @@ async function onFileSelect(e: Event) {
 .create-btn {
   border-style: dashed;
   color: var(--accent-text-muted);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-6);
 }
 
 .create-btn:hover {
@@ -934,19 +922,19 @@ async function onFileSelect(e: Event) {
 
 .apply-actions {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .metadata-toggle {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   cursor: pointer;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-6);
 }
 
 .metadata-toggle input[type="checkbox"] {
@@ -958,21 +946,21 @@ async function onFileSelect(e: Event) {
 .diff-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
 }
 
 .diff-group h4 {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
 }
 
 .diff-count {
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   opacity: 0.7;
 }
@@ -980,23 +968,23 @@ async function onFileSelect(e: Event) {
 .diff-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .diff-item {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
-  padding: 0.2rem 0.45rem;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
 }
 
 .diff-more {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
-  padding: 0.2rem 0.45rem;
+  padding: var(--space-1) var(--space-2);
 }
 
 /* Applying / Done */
@@ -1004,26 +992,26 @@ async function onFileSelect(e: Event) {
 .applying-status {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 2rem;
+  gap: var(--space-5);
+  padding: var(--space-9);
   justify-content: center;
   color: var(--accent-text-muted);
-  font-weight: 600;
+  font-weight: var(--weight-normal);
 }
 
 .done-message {
   text-align: center;
-  padding: 2rem 1rem;
+  padding: var(--space-9) var(--space-6);
 }
 
 .done-message :first-child {
   color: var(--accent-primary);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .done-message h3 {
-  font-size: 1.3rem;
-  margin: 0.5rem 0 0.25rem;
+  font-size: var(--text-2xl);
+  margin: var(--space-3) 0 var(--space-1);
 }
 
 .done-message p {
@@ -1031,47 +1019,4 @@ async function onFileSelect(e: Event) {
   margin: 0;
 }
 
-.result-actions {
-  padding-top: 0.5rem;
-}
-
-.result-note {
-  font-size: 0.85rem;
-  color: var(--accent-text-muted);
-  margin: 0 0 1rem;
-  line-height: 1.5;
-}
-
-.btn-primary, .btn-secondary {
-  display: inline-block;
-  padding: 0.6rem 1.25rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  font-weight: 700;
-  font-size: 0.85rem;
-  font-family: var(--font-sans);
-  border: none;
-  cursor: pointer;
-  transition: transform 0.1s, filter 0.15s;
-  margin-right: 0.5rem;
-}
-
-.btn-primary {
-  background: var(--accent-primary);
-  color: white;
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: var(--accent-surface);
-  color: var(--accent-text);
-  border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
-}
-
-.btn-secondary:hover {
-  transform: translateY(-1px);
-}
 </style>

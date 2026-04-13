@@ -81,7 +81,7 @@ const bottomRow = computed(() => {
 }
 
 .tier-dots > .tier-dot {
-  margin-right: 0.2rem;
+  margin-right: var(--space-1);
 }
 
 .tier-dot {
@@ -104,11 +104,11 @@ const bottomRow = computed(() => {
 }
 
 .large > .tier-dot {
-  margin-right: 0.6rem;
+  margin-right: var(--space-4);
 }
 
 .large .tier-row {
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 .large .tier-row.bottom-row {
@@ -116,7 +116,7 @@ const bottomRow = computed(() => {
 }
 
 .large .tier-stagger {
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 /* Staggered brick layout */
@@ -128,10 +128,10 @@ const bottomRow = computed(() => {
 
 .tier-row {
   display: flex;
-  gap: 0.2rem;
+  gap: var(--space-1);
 }
 
 .tier-row.bottom-row {
-  padding-left: 0.35rem;
+  padding-left: var(--space-2);
 }
 </style>

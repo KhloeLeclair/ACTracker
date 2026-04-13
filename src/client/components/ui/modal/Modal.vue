@@ -59,7 +59,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.4);
-  padding: 2rem;
+  padding: var(--space-9);
 }
 
 .modal-shadow {
@@ -80,7 +80,7 @@ onUnmounted(() => {
 .modal-content {
   background: var(--accent-surface);
   clip-path: url(#blob-modal);
-  padding: 2rem 1.75rem;
+  padding: var(--space-9) var(--space-8);
   overflow-y: auto;
   max-height: calc(100vh - 4rem);
   position: relative;
@@ -94,7 +94,7 @@ onUnmounted(() => {
   border: none;
   color: var(--accent-text-muted);
   cursor: pointer;
-  padding: 0.3rem;
+  padding: var(--space-1);
   border-radius: var(--radius-sm);
   transition: color 0.15s, background 0.15s;
   z-index: 1;

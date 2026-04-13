@@ -115,7 +115,7 @@ const hasResults = computed(() => results.value.length > 0)
 <template>
   <Modal :open="open" @close="emit('close')">
     <div class="icon-picker">
-      <h2>Choose an icon</h2>
+      <h2 class="modal-title">Choose an icon</h2>
       <p class="hint">Search our item database and pick something that fits.</p>
 
       <!-- Search + category filter -->
@@ -158,35 +158,34 @@ const hasResults = computed(() => results.value.length > 0)
 .icon-picker {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .icon-picker h2 {
-  font-size: 1.1rem;
-  font-weight: 800;
+  /* Override .modal-title's mb-6 because the picker uses gap on the parent */
   margin: 0;
 }
 
 .hint {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--accent-text-muted);
   margin: 0;
 }
 
 .picker-search-row {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .picker-category-select {
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-md);
   background: var(--accent-bg);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   outline: none;
   cursor: pointer;
 }
@@ -195,7 +194,7 @@ const hasResults = computed(() => results.value.length > 0)
   min-height: 12rem;
   max-height: 22rem;
   overflow-y: auto;
-  padding: 0.25rem;
+  padding: var(--space-1);
 }
 
 .picker-results.loading {
@@ -205,10 +204,10 @@ const hasResults = computed(() => results.value.length > 0)
 .picker-prompt,
 .picker-error {
   text-align: center;
-  padding: 2rem 1rem;
+  padding: var(--space-9) var(--space-6);
   color: var(--accent-text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   margin: 0;
 }
 
@@ -219,15 +218,15 @@ const hasResults = computed(() => results.value.length > 0)
 .picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 .picker-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.25rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
   background: color-mix(in srgb, var(--accent-text-muted) 6%, transparent);
   border: 1.5px solid transparent;
   border-radius: var(--radius-md);
@@ -254,8 +253,8 @@ const hasResults = computed(() => results.value.length > 0)
 }
 
 .picker-cell-name {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   text-align: center;
   line-height: 1.2;

@@ -297,9 +297,9 @@ async function handleSignOut() {
 .nav-logo {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-1);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   color: var(--accent-primary);
   letter-spacing: -0.025em;
   background: none;
@@ -335,33 +335,33 @@ async function handleSignOut() {
 .mega-dropdown-inner {
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem;
+  padding: var(--space-7) var(--space-8);
 }
 
 .mega-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.6rem;
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 
 .mega-top-links {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .mega-home-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 700;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   text-decoration: none;
-  padding: 0.35rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   transition: background 0.15s, color 0.15s;
 }
@@ -374,7 +374,7 @@ async function handleSignOut() {
 .mega-village-picker {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-2);
   color: var(--accent-text-muted);
 }
 
@@ -383,10 +383,10 @@ async function handleSignOut() {
   border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   color: var(--accent-text-muted);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -405,7 +405,7 @@ async function handleSignOut() {
 .mega-columns {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
+  gap: var(--space-8);
 }
 
 .mega-column {
@@ -415,20 +415,20 @@ async function handleSignOut() {
 }
 
 .mega-group-label {
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent-primary);
-  padding: 0 0.5rem 0.35rem;
+  padding: 0 var(--space-3) var(--space-2);
 }
 
 .mega-item {
   display: block;
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
@@ -464,15 +464,15 @@ async function handleSignOut() {
 .nav-user-button {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   background: none;
   border: none;
   color: var(--accent-text-muted);
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: var(--weight-normal);
+  font-size: var(--text-md);
   cursor: pointer;
   font-family: var(--font-sans);
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   transition: color 0.15s, background-color 0.15s;
 }
@@ -508,7 +508,7 @@ async function handleSignOut() {
   min-width: 13rem;
   background: var(--accent-surface);
   clip-path: url(#blob-modal);
-  padding: 1rem 0.75rem;
+  padding: var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
 }
@@ -516,12 +516,12 @@ async function handleSignOut() {
 .dropdown-item {
   display: block;
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-3) var(--space-5);
   border: none;
   background: none;
   color: var(--accent-text);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: var(--weight-normal);
+  font-size: var(--text-base);
   font-family: var(--font-sans);
   text-decoration: none;
   text-align: left;
@@ -539,8 +539,8 @@ async function handleSignOut() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3rem 0.75rem;
+  gap: var(--space-6);
+  padding: var(--space-1) var(--space-5);
 }
 
 .dropdown-season-select {
@@ -549,9 +549,9 @@ async function handleSignOut() {
   border-radius: var(--radius-sm);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.75rem;
-  padding: 0.25rem 0.4rem;
+  font-weight: var(--weight-normal);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
   cursor: pointer;
   outline: none;
   transition: border-color 0.15s;
@@ -563,8 +563,8 @@ async function handleSignOut() {
 }
 
 .dropdown-item-label {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
 }
 

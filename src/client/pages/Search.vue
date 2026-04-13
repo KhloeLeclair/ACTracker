@@ -115,7 +115,7 @@ const hasAny = computed(() =>
 
 <template>
   <div class="search-page">
-    <h1>Search</h1>
+    <h1 class="page-title">Search</h1>
 
     <form class="search-form" @submit.prevent="submitQuery">
       <SearchInput
@@ -135,13 +135,13 @@ const hasAny = computed(() =>
 
     <template v-else>
       <section v-if="results.items?.length" class="result-section">
-        <h2>Items <span class="count">({{ results.items.length }})</span></h2>
+        <h2 class="subsection-title">Items <span class="count">({{ results.items.length }})</span></h2>
         <div class="item-grid">
           <button
             v-for="item in results.items"
             :key="item.id"
             type="button"
-            class="item-card"
+            class="item-card card-hover"
             @click="openItem(item)"
           >
             <img
@@ -153,14 +153,14 @@ const hasAny = computed(() =>
             />
             <div class="item-card-text">
               <span class="item-card-name">{{ formatName(item.name) }}</span>
-              <span class="item-card-cat">{{ CATEGORY_LABELS[item.category as ItemCategory] ?? item.category }}</span>
+              <span class="item-card-cat text-meta">{{ CATEGORY_LABELS[item.category as ItemCategory] ?? item.category }}</span>
             </div>
           </button>
         </div>
       </section>
 
       <section v-if="results.villages?.length" class="result-section">
-        <h2>Villages <span class="count">({{ results.villages.length }})</span></h2>
+        <h2 class="subsection-title">Villages <span class="count">({{ results.villages.length }})</span></h2>
         <div class="row-list">
           <button
             v-for="v in results.villages"
@@ -172,14 +172,14 @@ const hasAny = computed(() =>
             <img v-if="v.ownerImage" :src="v.ownerImage" :alt="v.ownerName" class="row-avatar" />
             <div class="row-text">
               <span class="row-name">{{ v.name }}</span>
-              <span class="row-meta">{{ v.owned ? 'Your village' : v.ownerName }}</span>
+              <span class="row-meta text-meta">{{ v.owned ? 'Your village' : v.ownerName }}</span>
             </div>
           </button>
         </div>
       </section>
 
       <section v-if="results.friends?.length" class="result-section">
-        <h2>Friends <span class="count">({{ results.friends.length }})</span></h2>
+        <h2 class="subsection-title">Friends <span class="count">({{ results.friends.length }})</span></h2>
         <div class="row-list">
           <button
             v-for="f in results.friends"
@@ -191,7 +191,7 @@ const hasAny = computed(() =>
             <img v-if="f.image" :src="f.image" :alt="f.name" class="row-avatar" />
             <div class="row-text">
               <span class="row-name">{{ f.name }}</span>
-              <span class="row-meta">Friend</span>
+              <span class="row-meta text-meta">Friend</span>
             </div>
           </button>
         </div>
@@ -202,13 +202,11 @@ const hasAny = computed(() =>
 
 <style scoped>
 .search-page h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0 0 1rem;
+  margin-bottom: var(--space-6);
 }
 
 .search-form {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
 /* Larger variant for the dedicated search page — SearchInput's defaults are
@@ -219,13 +217,13 @@ const hasAny = computed(() =>
 }
 
 .search-input-large :deep(.search-input-field) {
-  font-size: 1rem;
-  padding: 0.65rem 0;
+  font-size: var(--text-lg);
+  padding: var(--space-4) 0;
 }
 
 /* Search page uses a slightly less tall placeholder than the default. */
 .placeholder {
-  padding: 3rem 2rem;
+  padding: var(--space-10) var(--space-9);
 }
 
 .placeholder.error {
@@ -233,32 +231,27 @@ const hasAny = computed(() =>
 }
 
 .result-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
-.result-section h2 {
-  font-size: 1rem;
-  font-weight: 800;
-  margin: 0 0 0.75rem;
-}
 
 .count {
   color: var(--accent-text-muted);
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: var(--weight-normal);
+  font-size: var(--text-base);
 }
 
 .item-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .item-card {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   background: var(--accent-surface);
   border: none;
   border-radius: 0.6rem 0.8rem 0.7rem 0.9rem / 0.8rem 0.6rem 0.9rem 0.7rem;
@@ -268,10 +261,6 @@ const hasAny = computed(() =>
   transition: background 0.15s, transform 0.1s;
 }
 
-.item-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .item-card-icon {
   width: 2.5rem;
@@ -288,34 +277,29 @@ const hasAny = computed(() =>
 }
 
 .item-card-name {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.item-card-cat {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 
 .row-list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .row-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.85rem;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   background: var(--accent-surface);
   border: none;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   cursor: pointer;
   text-align: left;
   font-family: var(--font-sans);
@@ -341,14 +325,9 @@ const hasAny = computed(() =>
 }
 
 .row-name {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
-.row-meta {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 </style>

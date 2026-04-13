@@ -209,7 +209,7 @@ function openDetail(item: GameItem) {
           />
           <div class="village-hero-info">
             <div class="village-hero-title-row">
-              <h1>{{ village.name }}</h1>
+              <h1 class="page-title">{{ village.name }}</h1>
               <RouterLink
                 v-if="(village as any).ownerSlug && !isOwner"
                 :to="`/u/${(village as any).ownerSlug}`"
@@ -266,7 +266,7 @@ function openDetail(item: GameItem) {
           </p>
           <div class="form-actions delete-actions">
             <button
-              class="btn-danger"
+              class="ac-btn ac-btn--danger ac-btn--sm"
               :disabled="!deleteReady || deleting"
               @click="confirmDelete"
             >
@@ -290,12 +290,12 @@ function openDetail(item: GameItem) {
 
       <!-- Current villagers -->
       <section v-if="villagerItems.length > 0" class="villagers-section">
-        <h2>Current Residents</h2>
+        <h2 class="section-title">Current Residents</h2>
         <div class="villager-grid">
           <div
             v-for="v in villagerItems"
             :key="v.id"
-            class="villager-card"
+            class="villager-card card-hover"
             @click="openDetail(v)"
           >
             <img
@@ -307,7 +307,7 @@ function openDetail(item: GameItem) {
             />
             <div class="villager-info">
               <span class="villager-name">{{ v.name }}</span>
-              <span class="villager-species">{{ (v.data as any)?.species }} · {{ (v.data as any)?.personality }}</span>
+              <span class="villager-species text-meta">{{ (v.data as any)?.species }} · {{ (v.data as any)?.personality }}</span>
             </div>
           </div>
         </div>
@@ -315,7 +315,7 @@ function openDetail(item: GameItem) {
 
       <!-- Wishlist -->
       <section v-if="wishlistItems.length > 0" class="wishlist-section">
-        <h2><Heart :size="16" /> Wishlist</h2>
+        <h2 class="section-title"><Heart :size="16" /> Wishlist</h2>
         <div class="wishlist-grid">
           <div
             v-for="item in wishlistItems"
@@ -342,7 +342,7 @@ function openDetail(item: GameItem) {
       <section class="progress-sections">
         <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="progress-group">
           <div class="group-header">
-            <h2>{{ group.label }}</h2>
+            <h2 class="subsection-title">{{ group.label }}</h2>
             <span class="group-summary">
               {{ groupProgress(group.categories).collected }}
               / {{ groupProgress(group.categories).total }}
@@ -403,16 +403,16 @@ function openDetail(item: GameItem) {
 
 .village-hero-shadow {
   filter: drop-shadow(0 4px 12px rgba(107, 79, 46, 0.1));
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
 .village-hero {
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
-  padding: 2rem 2rem;
+  padding: var(--space-9) var(--space-9);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
 .village-hero-info {
@@ -420,30 +420,28 @@ function openDetail(item: GameItem) {
 }
 
 .village-hero h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0 0 0.35rem;
+  margin-bottom: var(--space-2);
 }
 
 .village-hero-details {
   display: flex;
-  gap: 1.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
+  gap: var(--space-7);
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .village-hero-details span {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .village-hero-title-row {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.35rem;
+  gap: var(--space-5);
+  margin-bottom: var(--space-2);
 }
 
 .village-hero-title-row h1 {
@@ -460,12 +458,12 @@ function openDetail(item: GameItem) {
 .village-owner-link {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   text-decoration: none;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   transition: background 0.15s, color 0.15s;
   flex-shrink: 0;
@@ -476,13 +474,13 @@ function openDetail(item: GameItem) {
 }
 
 .village-hero-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
@@ -491,7 +489,7 @@ function openDetail(item: GameItem) {
 
 .village-hero-actions {
   display: flex;
-  gap: 0.35rem;
+  gap: var(--space-2);
   align-items: center;
   flex-shrink: 0;
 }
@@ -504,7 +502,7 @@ function openDetail(item: GameItem) {
   border: none;
   color: var(--accent-text-muted);
   cursor: pointer;
-  padding: 0.4rem;
+  padding: var(--space-2);
   border-radius: var(--radius-sm);
   transition: color 0.15s, background 0.15s;
 }
@@ -521,11 +519,6 @@ function openDetail(item: GameItem) {
 
 /* Modal forms */
 
-.modal-title {
-  font-size: 1.1rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
-}
 
 /* Delete confirm */
 
@@ -535,76 +528,48 @@ function openDetail(item: GameItem) {
 
 .delete-icon {
   color: var(--color-rose-500);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .delete-warning {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   line-height: 1.5;
-  margin: 0.5rem 0 0;
+  margin: var(--space-3) 0 0;
 }
 
 .delete-actions {
   justify-content: center;
-  margin-top: 1.25rem;
+  margin-top: var(--space-7);
 }
 
-.btn-danger {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  background: var(--color-rose-500);
-  color: white;
-  transition: filter 0.15s, opacity 0.15s;
-}
 
-.btn-danger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 /* Current villagers */
 
 .villagers-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
-.villagers-section h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
-}
 
 .villager-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 .villager-card {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.7rem;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 
-.villager-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 6%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .villager-avatar {
   width: 2.5rem;
@@ -622,56 +587,48 @@ function openDetail(item: GameItem) {
 }
 
 .villager-name {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.villager-species {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-text-muted);
-}
 
 /* Turnip row wrapper — matches the bottom spacing of the other sections on
    this page. The shared TurnipCard doesn't bake in its own margin because on
    the dashboard the `.turnips-list` wrapper manages spacing with `gap`. */
 .turnip-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
 /* Wishlist */
 
 .wishlist-section {
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
 }
 
 .wishlist-section h2 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  margin: 0 0 1rem;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   color: var(--color-rose-400);
 }
 
 .wishlist-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .wishlist-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.6rem;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
   background: var(--accent-surface);
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
@@ -695,8 +652,8 @@ function openDetail(item: GameItem) {
 }
 
 .wishlist-item-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -704,8 +661,8 @@ function openDetail(item: GameItem) {
 }
 
 .wishlist-item-category {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
@@ -714,19 +671,18 @@ function openDetail(item: GameItem) {
 .progress-sections {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: var(--space-9);
 }
 
 .group-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
 .group-header h2 {
-  font-size: 1rem;
-  font-weight: 800;
+  /* Upper-case + accent-color decoration on top of .subsection-title */
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
@@ -734,8 +690,8 @@ function openDetail(item: GameItem) {
 }
 
 .group-summary {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
 }
 
@@ -743,7 +699,7 @@ function openDetail(item: GameItem) {
   height: 0.4rem;
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   border-radius: var(--radius-full);
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-5);
   overflow: hidden;
 }
 
@@ -757,7 +713,7 @@ function openDetail(item: GameItem) {
 .progress-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .progress-card {
@@ -765,7 +721,7 @@ function openDetail(item: GameItem) {
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
   filter: drop-shadow(0 2px 6px rgba(107, 79, 46, 0.08));
-  padding: 1rem;
+  padding: var(--space-6);
   text-decoration: none;
   transition: transform 0.15s, filter 0.15s;
 }
@@ -776,16 +732,16 @@ function openDetail(item: GameItem) {
 }
 
 .card-label {
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .progress-bar {
   height: 0.5rem;
   background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
   border-radius: var(--radius-full);
-  margin: 0.5rem 0 0.4rem;
+  margin: var(--space-3) 0 var(--space-2);
   overflow: hidden;
 }
 
@@ -797,8 +753,8 @@ function openDetail(item: GameItem) {
 }
 
 .card-count {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 </style>

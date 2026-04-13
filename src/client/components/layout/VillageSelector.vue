@@ -72,15 +72,15 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .village-pill {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-2);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
   color: var(--accent-primary);
   border: none;
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: background 0.15s;
   text-decoration: none;
@@ -91,7 +91,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 }
 
 .village-pill-create {
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .village-chevron {
@@ -114,7 +114,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   min-width: 12rem;
   background: var(--accent-surface);
   clip-path: url(#blob-modal);
-  padding: 1rem 0.75rem;
+  padding: var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -125,12 +125,12 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0.45rem 0.65rem;
+  padding: var(--space-2) var(--space-4);
   border: none;
   background: none;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
   text-decoration: none;
   text-align: left;
@@ -154,17 +154,17 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 }
 
 .village-option-info {
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--accent-text-muted);
-  margin-left: 0.75rem;
+  margin-left: var(--space-5);
 }
 
 .village-option-manage {
-  margin-top: 0.25rem;
-  padding-top: 0.5rem;
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
   border-top: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--accent-text-muted);
 }
 </style>

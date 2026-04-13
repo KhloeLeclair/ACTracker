@@ -106,7 +106,7 @@ async function confirmDelete() {
 
 <template>
   <div class="profile-page">
-    <h1>Profile Settings</h1>
+    <h1 class="page-title">Profile Settings</h1>
 
     <div v-if="loading" class="placeholder">Loading...</div>
 
@@ -174,10 +174,10 @@ async function confirmDelete() {
         </div>
 
         <!-- Messages -->
-        <div v-if="error" class="message error-message">{{ error }}</div>
-        <div v-if="success" class="message success-message">{{ success }}</div>
+        <div v-if="error" class="message alert-error">{{ error }}</div>
+        <div v-if="success" class="message alert-success">{{ success }}</div>
 
-        <button class="btn-save" :disabled="saving" @click="saveProfile">
+        <button class="btn-save ac-btn ac-btn--primary" :disabled="saving" @click="saveProfile">
           <Save :size="14" />
           {{ saving ? 'Saving...' : 'Save Changes' }}
         </button>
@@ -185,14 +185,14 @@ async function confirmDelete() {
 
       <!-- Danger zone -->
       <div class="danger-zone">
-        <h2>Danger Zone</h2>
+        <h2 class="subsection-title">Danger Zone</h2>
 
         <div v-if="!showDeleteConfirm" class="danger-action">
           <div>
             <span class="danger-title">Delete Account</span>
             <span class="danger-desc">Permanently delete your account, villages, and all collection data. This cannot be undone.</span>
           </div>
-          <button class="btn-danger" @click="startDeleteConfirm">
+          <button class="ac-btn ac-btn--danger-outline" @click="startDeleteConfirm">
             <Trash2 :size="14" />
             Delete Account
           </button>
@@ -208,7 +208,7 @@ async function confirmDelete() {
           </ul>
           <div class="delete-actions">
             <button
-              class="btn-danger-confirm"
+              class="ac-btn ac-btn--danger"
               :disabled="!deleteReady || deleting"
               @click="confirmDelete"
             >
@@ -217,7 +217,7 @@ async function confirmDelete() {
               <template v-else-if="!deleteReady">Delete ({{ deleteCountdown }}s)</template>
               <template v-else>Delete My Account</template>
             </button>
-            <button class="btn-cancel" @click="cancelDelete">Cancel</button>
+            <button class="ac-btn ac-btn--ghost" @click="cancelDelete">Cancel</button>
           </div>
         </div>
       </div>
@@ -227,54 +227,52 @@ async function confirmDelete() {
 
 <style scoped>
 .profile-page h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0 0 1.5rem;
+  margin-bottom: var(--space-8);
 }
 
 /* Settings */
 
 .settings-section {
   background: var(--accent-surface);
-  border-radius: 1.2rem 1.5rem 1.3rem 1.6rem / 1.5rem 1.1rem 1.6rem 1.3rem;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
+  border-radius: var(--radius-blob-wide);
+  padding: var(--space-8);
+  margin-bottom: var(--space-9);
   box-shadow: var(--shadow-sm);
 }
 
 .setting-group {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-7);
 }
 
 .setting-name {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-  font-weight: 700;
+  gap: var(--space-1);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .setting-hint {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
 .setting-input {
   width: 100%;
   max-width: 24rem;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-3) var(--space-5);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
   border-radius: var(--radius-md);
   background: var(--accent-bg);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-normal);
   outline: none;
   transition: border-color 0.15s;
   box-sizing: border-box;
@@ -289,15 +287,15 @@ async function confirmDelete() {
 .privacy-options {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
   max-width: 24rem;
 }
 
 .privacy-option {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.85rem;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -321,62 +319,32 @@ async function confirmDelete() {
 
 .privacy-label {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .privacy-desc {
   display: block;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 /* Messages */
 
 .message {
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.5rem 0.75rem;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-6);
 }
 
-.error-message {
-  background: color-mix(in srgb, var(--color-rose-500) 10%, transparent);
-  color: var(--color-rose-500);
-}
-
-.success-message {
-  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-  color: var(--accent-primary);
-}
-
-.btn-save {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--accent-primary);
-  color: white;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.5rem 1rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  cursor: pointer;
-  transition: transform 0.1s, filter 0.15s;
-}
-
-.btn-save:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
-
+/* Keep the no-lift override for the disabled state since the global
+   `button:disabled` rule handles cursor/opacity but the .ac-btn hover
+   lift still applies — this flattens it. */
 .btn-save:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
   transform: none;
 }
 
@@ -384,60 +352,37 @@ async function confirmDelete() {
 
 .danger-zone {
   border: 2px solid color-mix(in srgb, var(--color-rose-500) 25%, transparent);
-  border-radius: 1.2rem 1.5rem 1.3rem 1.6rem / 1.5rem 1.1rem 1.6rem 1.3rem;
-  padding: 1.5rem;
+  border-radius: var(--radius-blob-wide);
+  padding: var(--space-8);
 }
 
 .danger-zone h2 {
-  font-size: 1rem;
-  font-weight: 800;
   color: var(--color-rose-500);
-  margin: 0 0 1rem;
+  margin-bottom: var(--space-6);
 }
 
 .danger-action {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-6);
 }
 
 .danger-title {
   display: block;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
 }
 
 .danger-desc {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   margin-top: 0.15rem;
 }
 
-.btn-danger {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: none;
-  color: var(--color-rose-500);
-  border: 2px solid var(--color-rose-500);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-
-.btn-danger:hover {
-  background: var(--color-rose-500);
-  color: white;
-}
 
 /* Delete confirmation */
 
@@ -446,59 +391,27 @@ async function confirmDelete() {
 }
 
 .delete-confirm p {
-  font-size: 0.9rem;
-  font-weight: 700;
-  margin: 0.75rem 0 0.5rem;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  margin: var(--space-5) 0 var(--space-3);
   color: var(--accent-text);
 }
 
 .delete-confirm ul {
-  margin: 0 0 1rem;
-  padding-left: 1.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin: 0 0 var(--space-6);
+  padding-left: var(--space-8);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
 }
 
 .delete-confirm li {
-  margin-bottom: 0.2rem;
+  margin-bottom: var(--space-1);
 }
 
 .delete-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
-.btn-danger-confirm {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--color-rose-500);
-  color: white;
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: filter 0.15s;
-}
-
-.btn-danger-confirm:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-cancel {
-  background: color-mix(in srgb, var(--accent-text-muted) 15%, transparent);
-  color: var(--accent-text-muted);
-  border: none;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
 </style>

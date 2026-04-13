@@ -47,14 +47,14 @@ const nowPercent = computed(() => {
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-1);
 }
 
 .timeline-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   padding: 0 0.1rem;
 }

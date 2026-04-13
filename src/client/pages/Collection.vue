@@ -286,7 +286,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
         <PatternFlag :pattern="villageFlagPattern" :size="4" />
       </RouterLink>
       <div>
-        <h1>
+        <h1 class="page-title">
           <RouterLink v-if="villageName" :to="`/v/${villageId}`" class="village-name-link">{{ villageName }}'s</RouterLink>
           {{ label }}
         </h1>
@@ -365,7 +365,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
         <!-- Achievement card -->
         <div
           v-if="isAchievementCategory"
-          class="achievement-card"
+          class="achievement-card card-hover"
           :class="{ completed: storeIsCollected(category, item.id) }"
           @click="openDetail(item)"
         >
@@ -389,7 +389,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
         <!-- Normal item card -->
         <div
           v-else
-          class="item-card"
+          class="item-card card-hover"
           :class="{
             collected: storeIsCollected(category, item.id),
             'available-now': isAvailableNow(item),
@@ -493,20 +493,15 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 </template>
 
 <style scoped>
-.collection h1 {
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
-}
 
 .btn-back {
   display: inline-block;
-  padding: 0.5rem 1rem;
+  padding: var(--space-3) var(--space-6);
   background: var(--accent-primary);
   color: white;
-  font-weight: 700;
-  font-size: 0.85rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-base);
+  border-radius: var(--radius-blob-subtle);
   text-decoration: none;
 }
 
@@ -521,15 +516,15 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 
 .subtitle {
   color: var(--accent-text-muted);
-  margin: 0.25rem 0 0;
-  font-weight: 600;
+  margin: var(--space-1) 0 0;
+  font-weight: var(--weight-normal);
 }
 
 .collection-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-7);
 }
 
 .collection-header-flag {
@@ -548,15 +543,15 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 
 .collection-controls {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-5);
   align-items: center;
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-7);
   flex-wrap: wrap;
 }
 
 .control-buttons {
   display: flex;
-  gap: 0.35rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -580,14 +575,14 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .control-select {
-  padding: 0.35rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
   border-radius: var(--radius-sm);
   background: var(--accent-surface);
   color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   outline: none;
   cursor: pointer;
 }
@@ -598,7 +593,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   display: flex;
   flex-direction: column;
   background: var(--accent-surface);
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
+  border-radius: var(--radius-blob-subtle);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
   position: relative;
@@ -607,10 +602,6 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   overflow: hidden;
 }
 
-.achievement-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 6%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .achievement-card.completed {
   background: color-mix(in srgb, var(--accent-primary) 8%, var(--accent-surface));
@@ -620,14 +611,14 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.6rem 0.75rem 0.4rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-2);
   border-bottom: 1px solid color-mix(in srgb, var(--accent-primary) 10%, transparent);
 }
 
 .ach-card-name {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -636,8 +627,8 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .ach-card-progress {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-primary);
   flex-shrink: 0;
 }
@@ -652,7 +643,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   align-items: center;
   justify-content: center;
   flex: 1;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-3) var(--space-5);
 }
 
 /* Grid view */
@@ -664,10 +655,10 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.35rem;
-  padding: 1.2rem 0.6rem 0.7rem;
+  gap: var(--space-2);
+  padding: 1.2rem var(--space-4) var(--space-5);
   background: var(--accent-surface);
-  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  border-radius: var(--radius-blob-xs);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
   position: relative;
@@ -675,10 +666,6 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   box-sizing: border-box;
 }
 
-.item-card:hover {
-  background: color-mix(in srgb, var(--accent-primary) 6%, var(--accent-surface));
-  transform: translateY(-1px);
-}
 
 .item-card:not(.collected) {
   opacity: 0.6;
@@ -703,8 +690,8 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .item-card-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   color: var(--accent-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -717,8 +704,8 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .item-card-status {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-primary);
 }
 
@@ -754,12 +741,12 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   top: 0.3rem;
   right: 0.3rem;
   font-size: 0.55rem;
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.1rem 0.3rem;
+  padding: 0.1rem var(--space-1);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
@@ -778,19 +765,19 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .table-header {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
-  padding: 0.35rem 0.5rem;
-  margin-bottom: 0.25rem;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
 }
 
 .table-row {
   cursor: pointer;
   transition: background 0.15s;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   background: var(--accent-surface);
   border-radius: var(--radius-sm);
 }
@@ -808,8 +795,8 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .table-row > span {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--accent-text);
 }
 
@@ -820,7 +807,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 }
 
 .td-status {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--accent-primary);
 }
 </style>

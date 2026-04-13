@@ -96,6 +96,6 @@ watch(() => props.items.length, () => {
 <style scoped>
 .virtual-grid-row {
   display: grid;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 </style>

@@ -284,7 +284,7 @@ const patternConfidence = computed(() => {
   <div class="turnips-page">
     <header class="page-header">
       <div>
-        <h1>
+        <h1 class="page-title">
           <TrendingUp :size="22" />
           <template v-if="village">
             <RouterLink :to="`/v/${village.id}`" class="village-link">{{ village.name }}</RouterLink>'s Stalk Market
@@ -460,18 +460,15 @@ const patternConfidence = computed(() => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
   flex-wrap: wrap;
 }
 
 .page-header h1 {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 2rem;
-  font-weight: 900;
-  margin: 0;
+  gap: var(--space-2);
 }
 
 .village-link {
@@ -487,11 +484,11 @@ const patternConfidence = computed(() => {
 
 .subtitle {
   color: var(--accent-text-muted);
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .empty {
-  padding: 2rem;
+  padding: var(--space-9);
   text-align: center;
   color: var(--accent-text-muted);
   background: var(--accent-surface);
@@ -502,8 +499,8 @@ const patternConfidence = computed(() => {
 .week-bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
 }
 
 .week-nav {
@@ -511,7 +508,7 @@ const patternConfidence = computed(() => {
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
   color: var(--accent-text);
   border-radius: var(--radius-md);
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -523,19 +520,19 @@ const patternConfidence = computed(() => {
 
 .week-label {
   flex: 1;
-  font-weight: 800;
-  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .this-week-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  padding: 0.1rem 0.4rem;
+  padding: 0.1rem var(--space-2);
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -545,16 +542,16 @@ const patternConfidence = computed(() => {
   background: transparent;
   border: none;
   color: var(--accent-primary);
-  font-weight: 700;
-  font-size: 0.8rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
 /* Meta + recommendation */
 .meta-bar {
   display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
 
@@ -562,10 +559,10 @@ const patternConfidence = computed(() => {
 .pattern-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.2rem 0.5rem;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--accent-surface);
   color: var(--accent-text-muted);
@@ -582,10 +579,10 @@ const patternConfidence = computed(() => {
 .pattern-badge[data-pattern="3"] { color: var(--accent-primary); }
 
 .reco {
-  padding: 0.75rem 1rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  margin-bottom: 0.75rem;
-  font-size: 0.9rem;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-blob-subtle);
+  margin-bottom: var(--space-5);
+  font-size: var(--text-md);
   background: var(--accent-surface);
   color: var(--accent-text);
   /* Reserve space so the div doesn't collapse when the predictor briefly
@@ -597,7 +594,7 @@ const patternConfidence = computed(() => {
 
 .reco-muted {
   color: var(--accent-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-base);
 }
 
 .reco.sell {
@@ -617,36 +614,36 @@ const patternConfidence = computed(() => {
 /* Grid card */
 .grid-card {
   background: var(--accent-surface);
-  border-radius: 1rem 1.2rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
+  border-radius: var(--radius-blob-md);
+  padding: var(--space-7);
+  margin-bottom: var(--space-6);
 }
 
 .buy-row {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
   border-bottom: 1px dashed color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .buy-row label {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .buy-row-right {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-5);
   margin-left: auto;
 }
 
 .save-status {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
@@ -661,11 +658,11 @@ const patternConfidence = computed(() => {
   background: transparent;
   color: var(--accent-text-muted);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
-  padding: 0.35rem 0.75rem;
+  padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.75rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -676,17 +673,17 @@ const patternConfidence = computed(() => {
 }
 
 .buy-row .label {
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
   color: var(--accent-text);
 }
 
 .buy-row input {
   width: 5rem;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   text-align: center;
   background: var(--accent-bg);
   color: var(--accent-text);
@@ -697,19 +694,19 @@ const patternConfidence = computed(() => {
 .day-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 
 .day-col {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .day-label {
   text-align: center;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   color: var(--accent-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -719,8 +716,8 @@ const patternConfidence = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.4rem 0.3rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
   background: var(--accent-bg);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 10%, transparent);
   border-radius: var(--radius-md);
@@ -741,13 +738,13 @@ const patternConfidence = computed(() => {
   position: absolute;
   top: -0.3rem;
   right: -0.2rem;
-  font-size: 0.85rem;
+  font-size: var(--text-base);
   color: var(--color-gold-500);
 }
 
 .ampm {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
   color: var(--accent-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -755,10 +752,10 @@ const patternConfidence = computed(() => {
 
 .slot-cell input {
   width: 100%;
-  padding: 0.25rem;
+  padding: var(--space-1);
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   text-align: center;
   background: transparent;
   color: var(--accent-text);
@@ -773,8 +770,8 @@ const patternConfidence = computed(() => {
 }
 
 .prediction-label {
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
   min-height: 0.85rem;
 }
@@ -782,36 +779,36 @@ const patternConfidence = computed(() => {
 /* Confidence card */
 .confidence-card {
   background: var(--accent-surface);
-  padding: 1rem 1.25rem;
-  border-radius: 1rem 1.2rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
-  margin-bottom: 1rem;
+  padding: var(--space-6) var(--space-7);
+  border-radius: var(--radius-blob-md);
+  margin-bottom: var(--space-6);
 }
 
 .confidence-card h3 {
-  margin: 0 0 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 800;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
 }
 
 .confidence-card .hint {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xs);
   color: var(--accent-text-muted);
 }
 
 .confidence-bars {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .confidence-row {
   display: grid;
   grid-template-columns: 7rem 1fr 3rem;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
 .conf-label[data-pattern="0"] { color: var(--color-gold-500); }
@@ -846,15 +843,15 @@ const patternConfidence = computed(() => {
 .summary-card {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: var(--space-5);
   background: var(--accent-surface);
-  padding: 1rem 1.25rem;
-  border-radius: 1rem 1.2rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
+  padding: var(--space-6) var(--space-7);
+  border-radius: var(--radius-blob-md);
 }
 
 .sum-label {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-text-muted);
@@ -862,7 +859,7 @@ const patternConfidence = computed(() => {
 
 .sum-value {
   font-size: 1.4rem;
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   color: var(--accent-primary);
 }
 

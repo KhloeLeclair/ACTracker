@@ -34,7 +34,7 @@ import { authClient } from '@/lib/auth'
   background: var(--accent-surface);
   clip-path: url(#blob-panel);
   filter: drop-shadow(0 4px 12px rgba(107, 79, 46, 0.1));
-  padding: 3rem;
+  padding: var(--space-10);
   text-align: center;
   max-width: 24rem;
   width: 100%;
@@ -43,29 +43,29 @@ import { authClient } from '@/lib/auth'
 
 .login-card h1 {
   font-size: 1.5rem;
-  font-weight: 900;
-  margin-bottom: 0.5rem;
+  font-weight: var(--weight-heavy);
+  margin-bottom: var(--space-3);
 }
 
 .login-card p {
   color: var(--accent-text-muted);
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-9);
   line-height: 1.5;
 }
 
 .login-buttons {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-5);
 }
 
 .btn {
   display: block;
   width: 100%;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.7rem 0.9rem 0.8rem 1rem / 0.9rem 0.7rem 1rem 0.8rem;
-  font-weight: 700;
-  font-size: 0.95rem;
+  padding: var(--space-5) var(--space-8);
+  border-radius: var(--radius-blob-subtle);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
   border: none;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -89,8 +89,6 @@ import { authClient } from '@/lib/auth'
 }
 
 .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
