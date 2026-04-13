@@ -1,0 +1,587 @@
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { useRouter } from 'vue-router'
+import { useTheme } from '@/composables/useTheme'
+import type { SeasonPreference } from '@/composables/useTheme'
+import { useVillageStore } from '@/stores/village'
+import { useItemStore } from '@/stores/items'
+import { useItemDetailStore } from '@/stores/itemDetail'
+import { useLiveUpdates } from '@/composables/useLiveUpdates'
+import { authClient, signOut } from '@/lib/auth'
+import { profile as profileApi } from '@/lib/api'
+import { ChevronDown, Home, MapPin, TrendingUp } from 'lucide-vue-next'
+import { CATEGORY_GROUPS, CATEGORY_LABELS } from '@shared/constants'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import BlobDefs from '@/components/layout/BlobDefs.vue'
+import GlobalSearch from '@/components/layout/GlobalSearch.vue'
+import ItemDetailModal from '@/components/collection/ItemDetailModal.vue'
+import AchievementDetailModal from '@/components/collection/AchievementDetailModal.vue'
+
+const router = useRouter()
+
+// Initialize theme (sets data-theme and season-* class on <html>)
+const { seasonPreference, setSeason } = useTheme()
+
+// Auth state
+const session = ref<{ user: { name: string; image: string | null } } | null>(null)
+const userSlug = ref<string | null>(null)
+const loading = ref(true)
+const villageStore = useVillageStore()
+const itemStore = useItemStore()
+const itemDetail = useItemDetailStore()
+
+// Live updates — started after auth, stopped on sign-out
+const liveUpdates = useLiveUpdates()
+
+onMounted(async () => {
+  try {
+    const res = await authClient.getSession()
+    session.value = res.data as any
+    if (session.value) {
+      await villageStore.fetchVillages()
+      // Warm the category summary once per session. Resolves from localStorage
+      // instantly on reload thanks to the persistent-cache layer in the store.
+      itemStore.fetchCategorySummary().catch(() => { /* non-critical */ })
+      // Fetch profile to get slug, and sync timezone if needed so the server
+      // can compute the 5AM game-date rollover in the user's local time.
+      try {
+        const prof = await profileApi.get()
+        userSlug.value = prof.shareSlug
+
+        const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone
+        if (browserTz && browserTz !== prof.timezone) {
+          profileApi.update({ timezone: browserTz }).catch(() => { /* non-critical */ })
+        }
+      } catch { /* non-critical */ }
+      liveUpdates.start()
+    }
+  } catch {
+    session.value = null
+  } finally {
+    loading.value = false
+  }
+})
+
+onUnmounted(() => liveUpdates.stop())
+
+// Logo dropdown
+const logoOpen = ref(false)
+const logoRef = ref<HTMLElement | null>(null)
+const megaRef = ref<HTMLElement | null>(null)
+// Persisted preferred village for the mega dropdown; falls back to first village.
+// Cleared if the saved village no longer exists so the fallback kicks in.
+const selectedMegaVillage = useLocalStorage<string | null>('actracker-mega-village', null)
+const megaVillageId = computed(() => {
+  const saved = selectedMegaVillage.value
+  if (saved && villageStore.villages.some(v => v.id === saved)) return saved
+  return villageStore.villages[0]?.id ?? null
+})
+
+const megaVillageName = computed(() => {
+  if (!megaVillageId.value) return null
+  return villageStore.villages.find(v => v.id === megaVillageId.value)?.name ?? null
+})
+
+function collectionPath(cat: string): string {
+  if (megaVillageId.value) return `/v/${megaVillageId.value}/collection/${cat}`
+  return `/collection/${cat}`
+}
+
+const turnipPath = computed(() =>
+  megaVillageId.value ? `/v/${megaVillageId.value}/turnips` : null,
+)
+
+function toggleLogo() {
+  logoOpen.value = !logoOpen.value
+}
+
+function closeLogo() {
+  logoOpen.value = false
+}
+
+// User dropdown
+const dropdownOpen = ref(false)
+const dropdownRef = ref<HTMLElement | null>(null)
+
+function toggleDropdown() {
+  dropdownOpen.value = !dropdownOpen.value
+}
+
+function closeDropdown() {
+  dropdownOpen.value = false
+}
+
+function handleClickOutside(e: MouseEvent) {
+  // Use composedPath() rather than contains(e.target) — the path is captured
+  // synchronously at event dispatch, so it still reflects the original DOM
+  // even if Vue has since swapped the clicked element (e.g. ThemeToggle
+  // replacing its icon after a click, which would otherwise make the handler
+  // think the click happened "outside").
+  const path = e.composedPath()
+  if (dropdownRef.value && !path.includes(dropdownRef.value)) {
+    closeDropdown()
+  }
+  // Mega dropdown stays open only if the click was on the logo button itself
+  // or inside the mega panel. Clicks on other nav items (Dashboard, user menu)
+  // should close it.
+  const clickedLogo = logoRef.value && path.includes(logoRef.value)
+  const clickedMega = megaRef.value && path.includes(megaRef.value)
+  if (!clickedLogo && !clickedMega) {
+    closeLogo()
+  }
+}
+
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+
+async function handleSignOut() {
+  closeDropdown()
+  liveUpdates.stop()
+  await signOut()
+  session.value = null
+  window.location.href = '/'
+}
+</script>
+
+<template>
+  <div class="app">
+    <BlobDefs />
+    <header class="app-header">
+      <nav class="app-nav">
+        <button ref="logoRef" class="nav-logo" @click="toggleLogo">
+          ACTracker
+          <ChevronDown :size="14" class="logo-chevron" :class="{ open: logoOpen }" />
+        </button>
+        <GlobalSearch v-if="!loading && session?.user" class="nav-search" />
+        <div class="nav-links">
+          <template v-if="!loading">
+            <template v-if="session?.user">
+              <RouterLink to="/dashboard">Dashboard</RouterLink>
+              <RouterLink to="/villages">Villages</RouterLink>
+              <div ref="dropdownRef" class="nav-user-menu">
+                <button class="nav-user-button" @click="toggleDropdown">
+                  <img
+                    v-if="session.user.image"
+                    :src="session.user.image"
+                    :alt="session.user.name"
+                    class="nav-avatar"
+                  />
+                  <span>{{ session.user.name }}</span>
+                  <ChevronDown :size="14" class="nav-chevron" :class="{ open: dropdownOpen }" />
+                </button>
+                <Transition name="dropdown">
+                  <div v-if="dropdownOpen" class="nav-dropdown-shadow">
+                    <div class="nav-dropdown">
+                      <RouterLink v-if="userSlug" :to="`/u/${userSlug}`" class="dropdown-item" @click="closeDropdown">
+                        Profile
+                      </RouterLink>
+                      <RouterLink to="/profile" class="dropdown-item" @click="closeDropdown">
+                        Settings
+                      </RouterLink>
+                      <RouterLink to="/friends" class="dropdown-item" @click="closeDropdown">
+                        Friends
+                      </RouterLink>
+                      <RouterLink to="/import" class="dropdown-item" @click="closeDropdown">
+                        Import Save
+                      </RouterLink>
+                      <div class="dropdown-theme-row">
+                        <span class="dropdown-item-label">Theme</span>
+                        <ThemeToggle />
+                      </div>
+                      <div class="dropdown-theme-row">
+                        <span class="dropdown-item-label">Season</span>
+                        <select
+                          :value="seasonPreference"
+                          class="dropdown-season-select"
+                          @change="setSeason(($event.target as HTMLSelectElement).value as SeasonPreference)"
+                        >
+                          <option value="auto">Auto</option>
+                          <option value="spring">Spring</option>
+                          <option value="summer">Summer</option>
+                          <option value="autumn">Autumn</option>
+                          <option value="winter">Winter</option>
+                        </select>
+                      </div>
+                      <button class="dropdown-item dropdown-sign-out" @click="handleSignOut">
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
+                </Transition>
+              </div>
+            </template>
+            <template v-else>
+              <RouterLink to="/login">Sign in</RouterLink>
+              <ThemeToggle />
+            </template>
+          </template>
+        </div>
+      </nav>
+      <Transition name="mega">
+        <div v-if="logoOpen" ref="megaRef" class="mega-dropdown">
+          <div class="mega-dropdown-inner">
+            <div class="mega-top-row">
+              <div class="mega-top-links">
+                <RouterLink to="/" class="mega-home-link" @click="closeLogo">
+                  <Home :size="16" />
+                  Home
+                </RouterLink>
+                <RouterLink
+                  v-if="turnipPath"
+                  :to="turnipPath"
+                  class="mega-home-link"
+                  @click="closeLogo"
+                >
+                  <TrendingUp :size="16" />
+                  Turnips
+                </RouterLink>
+              </div>
+              <div v-if="villageStore.villages.length > 0" class="mega-village-picker">
+                <MapPin :size="12" />
+                <button
+                  v-for="village in villageStore.villages"
+                  :key="village.id"
+                  class="mega-village-btn"
+                  :class="{ active: megaVillageId === village.id }"
+                  @click="selectedMegaVillage = village.id"
+                >
+                  {{ village.name }}
+                </button>
+              </div>
+            </div>
+            <div class="mega-columns">
+              <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="mega-column">
+                <span class="mega-group-label">{{ group.label }}</span>
+                <RouterLink
+                  v-for="cat in group.categories"
+                  :key="cat"
+                  :to="collectionPath(cat)"
+                  class="mega-item"
+                  @click="closeLogo"
+                >
+                  {{ CATEGORY_LABELS[cat] }}
+                </RouterLink>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </header>
+    <main class="app-main">
+      <RouterView />
+    </main>
+
+    <!-- Globally-mounted detail modals. Opened via useItemDetailStore from
+         anywhere in the app (header search, dashboard cards, etc). -->
+    <AchievementDetailModal
+      v-if="itemDetail.isAchievement"
+      :item="itemDetail.item"
+      :open="itemDetail.isOpen"
+      :context-village-id="itemDetail.contextVillageId ?? undefined"
+      @close="itemDetail.close()"
+    />
+    <ItemDetailModal
+      v-else
+      :item="itemDetail.item"
+      :open="itemDetail.isOpen"
+      :context-village-id="itemDetail.contextVillageId ?? undefined"
+      @close="itemDetail.close()"
+    />
+  </div>
+</template>
+
+<style>
+/* Logo + mega dropdown */
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  letter-spacing: -0.025em;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  padding: 0;
+}
+
+.nav-logo:hover {
+  opacity: 0.85;
+}
+
+.logo-chevron {
+  transition: transform 0.2s ease;
+}
+
+.logo-chevron.open {
+  transform: rotate(180deg);
+}
+
+.mega-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--accent-surface);
+  border-top: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  border-bottom: 2px solid var(--accent-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.mega-dropdown-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.mega-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
+.mega-top-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mega-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-decoration: none;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s, color 0.15s;
+}
+
+.mega-home-link:hover {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
+}
+
+.mega-village-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent-text-muted);
+}
+
+.mega-village-btn {
+  background: none;
+  border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  color: var(--accent-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.5rem 0.6rem 0.55rem 0.65rem / 0.6rem 0.5rem 0.65rem 0.55rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.mega-village-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.mega-village-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: white;
+}
+
+.mega-columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.mega-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.mega-group-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  padding: 0 0.5rem 0.35rem;
+}
+
+.mega-item {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.mega-item:hover {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
+}
+
+/* Mega dropdown transition — slide down, no scale */
+.mega-enter-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mega-leave-active {
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.mega-enter-from {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+.mega-leave-to {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+}
+
+/* User dropdown */
+
+.nav-user-menu {
+  position: relative;
+}
+
+.nav-user-button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  color: var(--accent-text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.nav-user-button:hover {
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+}
+
+.nav-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+}
+
+.nav-chevron {
+  transition: transform 0.2s ease;
+}
+
+.nav-chevron.open {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-shadow {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 50;
+  filter: drop-shadow(0 8px 24px rgba(107, 79, 46, 0.15));
+}
+
+.nav-dropdown {
+  min-width: 13rem;
+  background: var(--accent-surface);
+  clip-path: url(#blob-modal);
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.dropdown-item:hover {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
+}
+
+.dropdown-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0.75rem;
+}
+
+.dropdown-season-select {
+  background: var(--accent-bg);
+  border: 1.5px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.dropdown-season-select:hover,
+.dropdown-season-select:focus {
+  border-color: var(--accent-primary);
+}
+
+.dropdown-item-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.dropdown-sign-out:hover {
+  background: color-mix(in srgb, var(--color-rose-500) 10%, transparent);
+  color: var(--color-rose-500);
+}
+
+/* Dropdown transition */
+.dropdown-enter-active {
+  animation: ac-pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.dropdown-leave-active {
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.dropdown-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+</style>

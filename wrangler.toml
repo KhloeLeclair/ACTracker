@@ -1,0 +1,41 @@
+name = "actracker"
+main = "src/server/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "actracker.khloeleclair.dev", custom_domain = true }]
+
+# Static assets (built Vue SPA)
+[assets]
+directory = "dist/client"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+# Route /api/*, /u/*, /v/* through the Worker first.
+# - /api/*: API routes (and OAuth callbacks that would otherwise get hijacked
+#   by not_found_handling serving index.html on navigation requests).
+# - /u/*, /v/*: SPA routes that get OG/meta tag injection for bot crawlers
+#   (Discord, Slack, Twitter link previews). Real users fall through to the
+#   static index.html served by the assets handler.
+run_worker_first = ["/api/*", "/u/*", "/v/*"]
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "actracker-db"
+database_id = "9842e274-6ab9-436b-b573-34e24af5e80e"
+migrations_dir = "migrations"
+
+# Environment variables (non-secret)
+[vars]
+BASE_URL = "https://actracker.khloeleclair.dev"
+ENVIRONMENT = "production"
+# Secrets (set via `wrangler secret put`): BETTER_AUTH_SECRET, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET
+
+# Durable Objects for live updates
+[durable_objects]
+bindings = [
+  { name = "LIVE_SESSION", class_name = "LiveSession" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["LiveSession"]
