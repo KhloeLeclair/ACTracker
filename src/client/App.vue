@@ -1,146 +1,170 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
-import { useRouter } from 'vue-router'
-import { useTheme } from '@/composables/useTheme'
-import type { SeasonPreference } from '@/composables/useTheme'
-import { useVillageStore } from '@/stores/village'
-import { useItemStore } from '@/stores/items'
-import { useItemDetailStore } from '@/stores/itemDetail'
-import { useLiveUpdates } from '@/composables/useLiveUpdates'
-import { authClient, signOut } from '@/lib/auth'
-import { profile as profileApi } from '@/lib/api'
-import { ChevronDown, Home, MapPin, TrendingUp } from 'lucide-vue-next'
-import { CATEGORY_GROUPS, CATEGORY_LABELS } from '@shared/constants'
-import ThemeToggle from '@/components/layout/ThemeToggle.vue'
-import BlobDefs from '@/components/layout/BlobDefs.vue'
-import GlobalSearch from '@/components/layout/GlobalSearch.vue'
-import ItemDetailModal from '@/components/collection/ItemDetailModal.vue'
-import AchievementDetailModal from '@/components/collection/AchievementDetailModal.vue'
+import {
+	type CategoryNode,
+	getCollectionGroups,
+	pathForNode,
+} from "@/lib/collection-tree";
+import { useLocalStorage } from "@vueuse/core";
+import { ChevronDown, Home, MapPin, TrendingUp } from "lucide-vue-next";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import AchievementDetailModal from "@/components/collection/AchievementDetailModal.vue";
+import ItemDetailModal from "@/components/collection/ItemDetailModal.vue";
+import BlobDefs from "@/components/layout/BlobDefs.vue";
+import GlobalSearch from "@/components/layout/GlobalSearch.vue";
+import ThemeToggle from "@/components/layout/ThemeToggle.vue";
+import { useLiveUpdates } from "@/composables/useLiveUpdates";
+import { type SeasonPreference, useTheme } from "@/composables/useTheme";
+import { profile as profileApi } from "@/lib/api";
+import { getCachedSession, signOut } from "@/lib/auth";
+import { useItemDetailStore } from "@/stores/itemDetail";
+import { useItemStore } from "@/stores/items";
+import { useVillageStore } from "@/stores/village";
 
-const router = useRouter()
+const router = useRouter();
 
 // Initialize theme (sets data-theme and season-* class on <html>)
-const { seasonPreference, setSeason } = useTheme()
+const { seasonPreference, setSeason } = useTheme();
 
 // Auth state
-const session = ref<{ user: { name: string; image: string | null } } | null>(null)
-const userSlug = ref<string | null>(null)
-const loading = ref(true)
-const villageStore = useVillageStore()
-const itemStore = useItemStore()
-const itemDetail = useItemDetailStore()
+const session = ref<{ user: { name: string; image: string | null } } | null>(null);
+const userSlug = ref<string | null>(null);
+const loading = ref(true);
+const villageStore = useVillageStore();
+const itemStore = useItemStore();
+const itemDetail = useItemDetailStore();
 
 // Live updates — started after auth, stopped on sign-out
-const liveUpdates = useLiveUpdates()
+const liveUpdates = useLiveUpdates();
 
 onMounted(async () => {
-  try {
-    const res = await authClient.getSession()
-    session.value = res.data as any
-    if (session.value) {
-      await villageStore.fetchVillages()
-      // Warm the category summary once per session. Resolves from localStorage
-      // instantly on reload thanks to the persistent-cache layer in the store.
-      itemStore.fetchCategorySummary().catch(() => { /* non-critical */ })
-      // Fetch profile to get slug, and sync timezone if needed so the server
-      // can compute the 5AM game-date rollover in the user's local time.
-      try {
-        const prof = await profileApi.get()
-        userSlug.value = prof.shareSlug
+	try {
+		const res = await getCachedSession();
+		if (res.data) {
+			// Session + profile + villages came in one round-trip via /api/me.
+			// Seed the reactive stores directly — no separate fetches needed.
+			session.value = { user: res.data.user };
+			userSlug.value = res.data.profile.shareSlug;
+			villageStore.hydrate(res.data.villages);
 
-        const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone
-        if (browserTz && browserTz !== prof.timezone) {
-          profileApi.update({ timezone: browserTz }).catch(() => { /* non-critical */ })
-        }
-      } catch { /* non-critical */ }
-      liveUpdates.start()
-    }
-  } catch {
-    session.value = null
-  } finally {
-    loading.value = false
-  }
-})
+			// Warm the category summary once per session. The store derives
+			// it from the static catalog manifest (one tiny JSON fetch),
+			// served with HTTP caching so reloads are effectively free.
+			itemStore.fetchCategorySummary().catch(() => {
+				/* non-critical */
+			});
 
-onUnmounted(() => liveUpdates.stop())
+			// Sync timezone if it drifted since last visit, so the server can
+			// compute the 5AM game-date rollover in the user's local time.
+			const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+			if (browserTz && browserTz !== res.data.profile.timezone) {
+				profileApi.update({ timezone: browserTz }).catch(() => {
+					/* non-critical */
+				});
+			}
+
+			liveUpdates.start();
+		} else {
+			session.value = null;
+		}
+	} catch {
+		session.value = null;
+	} finally {
+		loading.value = false;
+	}
+});
+
+onUnmounted(() => liveUpdates.stop());
 
 // Logo dropdown
-const logoOpen = ref(false)
-const logoRef = ref<HTMLElement | null>(null)
-const megaRef = ref<HTMLElement | null>(null)
+const logoOpen = ref(false);
+const logoRef = ref<HTMLElement | null>(null);
+const megaRef = ref<HTMLElement | null>(null);
 // Persisted preferred village for the mega dropdown; falls back to first village.
 // Cleared if the saved village no longer exists so the fallback kicks in.
-const selectedMegaVillage = useLocalStorage<string | null>('actracker-mega-village', null)
+const selectedMegaVillage = useLocalStorage<string | null>("actracker-mega-village", null);
 const megaVillageId = computed(() => {
-  const saved = selectedMegaVillage.value
-  if (saved && villageStore.villages.some(v => v.id === saved)) return saved
-  return villageStore.villages[0]?.id ?? null
-})
+	const saved = selectedMegaVillage.value;
+	if (saved && villageStore.villages.some((v) => v.id === saved)) return saved;
+	return villageStore.villages[0]?.id ?? null;
+});
 
 const megaVillageName = computed(() => {
-  if (!megaVillageId.value) return null
-  return villageStore.villages.find(v => v.id === megaVillageId.value)?.name ?? null
-})
+	if (!megaVillageId.value) return null;
+	return villageStore.villages.find((v) => v.id === megaVillageId.value)?.name ?? null;
+});
 
-function collectionPath(cat: string): string {
-  if (megaVillageId.value) return `/v/${megaVillageId.value}/collection/${cat}`
-  return `/collection/${cat}`
+/** Build a tree-structured link for the mega menu. Prefers the
+ *  village-scoped route when a mega village is selected; falls back
+ *  to the unscoped shortcut which redirects to `_first`. */
+function collectionRouteForNode(node: CategoryNode) {
+	const segs = pathForNode(node);
+	const params: Record<string, string> = {
+		top: segs[0] ?? "",
+		mid: segs[1] ?? "",
+		leaf: segs[2] ?? "",
+	};
+	if (megaVillageId.value) {
+		return { name: "collection" as const, params: { ...params, villageId: megaVillageId.value } };
+	}
+	return { name: "collection-shortcut" as const, params };
 }
 
+const collectionGroups = computed(() => getCollectionGroups());
+
 const turnipPath = computed(() =>
-  megaVillageId.value ? `/v/${megaVillageId.value}/turnips` : null,
-)
+	megaVillageId.value ? `/v/${megaVillageId.value}/turnips` : null,
+);
 
 function toggleLogo() {
-  logoOpen.value = !logoOpen.value
+	logoOpen.value = !logoOpen.value;
 }
 
 function closeLogo() {
-  logoOpen.value = false
+	logoOpen.value = false;
 }
 
 // User dropdown
-const dropdownOpen = ref(false)
-const dropdownRef = ref<HTMLElement | null>(null)
+const dropdownOpen = ref(false);
+const dropdownRef = ref<HTMLElement | null>(null);
 
 function toggleDropdown() {
-  dropdownOpen.value = !dropdownOpen.value
+	dropdownOpen.value = !dropdownOpen.value;
 }
 
 function closeDropdown() {
-  dropdownOpen.value = false
+	dropdownOpen.value = false;
 }
 
 function handleClickOutside(e: MouseEvent) {
-  // Use composedPath() rather than contains(e.target) — the path is captured
-  // synchronously at event dispatch, so it still reflects the original DOM
-  // even if Vue has since swapped the clicked element (e.g. ThemeToggle
-  // replacing its icon after a click, which would otherwise make the handler
-  // think the click happened "outside").
-  const path = e.composedPath()
-  if (dropdownRef.value && !path.includes(dropdownRef.value)) {
-    closeDropdown()
-  }
-  // Mega dropdown stays open only if the click was on the logo button itself
-  // or inside the mega panel. Clicks on other nav items (Dashboard, user menu)
-  // should close it.
-  const clickedLogo = logoRef.value && path.includes(logoRef.value)
-  const clickedMega = megaRef.value && path.includes(megaRef.value)
-  if (!clickedLogo && !clickedMega) {
-    closeLogo()
-  }
+	// Use composedPath() rather than contains(e.target) — the path is captured
+	// synchronously at event dispatch, so it still reflects the original DOM
+	// even if Vue has since swapped the clicked element (e.g. ThemeToggle
+	// replacing its icon after a click, which would otherwise make the handler
+	// think the click happened "outside").
+	const path = e.composedPath();
+	if (dropdownRef.value && !path.includes(dropdownRef.value)) {
+		closeDropdown();
+	}
+	// Mega dropdown stays open only if the click was on the logo button itself
+	// or inside the mega panel. Clicks on other nav items (Dashboard, user menu)
+	// should close it.
+	const clickedLogo = logoRef.value && path.includes(logoRef.value);
+	const clickedMega = megaRef.value && path.includes(megaRef.value);
+	if (!clickedLogo && !clickedMega) {
+		closeLogo();
+	}
 }
 
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+onMounted(() => document.addEventListener("click", handleClickOutside));
+onUnmounted(() => document.removeEventListener("click", handleClickOutside));
 
 async function handleSignOut() {
-  closeDropdown()
-  liveUpdates.stop()
-  await signOut()
-  session.value = null
-  window.location.href = '/'
+	closeDropdown();
+	liveUpdates.stop();
+	await signOut();
+	session.value = null;
+	window.location.href = "/";
 }
 </script>
 
@@ -184,6 +208,9 @@ async function handleSignOut() {
                       </RouterLink>
                       <RouterLink to="/import" class="dropdown-item" @click="closeDropdown">
                         Import Save
+                      </RouterLink>
+                      <RouterLink to="/credits" class="dropdown-item" @click="closeDropdown">
+                        Credits
                       </RouterLink>
                       <div class="dropdown-theme-row">
                         <span class="dropdown-item-label">Theme</span>
@@ -251,16 +278,22 @@ async function handleSignOut() {
               </div>
             </div>
             <div class="mega-columns">
-              <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="mega-column">
-                <span class="mega-group-label">{{ group.label }}</span>
+              <div v-for="group in collectionGroups" :key="group.node.id" class="mega-column">
                 <RouterLink
-                  v-for="cat in group.categories"
-                  :key="cat"
-                  :to="collectionPath(cat)"
+                  :to="collectionRouteForNode(group.node)"
+                  class="mega-group-label"
+                  @click="closeLogo"
+                >
+                  {{ group.node.label }}
+                </RouterLink>
+                <RouterLink
+                  v-for="child in group.children"
+                  :key="child.node.id"
+                  :to="collectionRouteForNode(child.node)"
                   class="mega-item"
                   @click="closeLogo"
                 >
-                  {{ CATEGORY_LABELS[cat] }}
+                  {{ child.node.label }}
                 </RouterLink>
               </div>
             </div>

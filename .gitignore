@@ -2,3 +2,12 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+
+# Generated seed SQL — produced by `pnpm db:seed`; regenerated on demand.
+src/server/db/seed.sql
+
+# Generated data files - produced during build + by `pnpm db:seed`
+public/data/
+
+# Downloaded data
+scripts/nookipedia-data/

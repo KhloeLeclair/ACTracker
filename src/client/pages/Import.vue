@@ -1,341 +1,434 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { useVillageStore } from '@/stores/village'
-import { collections as collectionsApi, turnips as turnipsApi } from '@/lib/api'
+import { CATEGORY_LABELS } from "@shared/constants";
+import { type ItemCategory, type Village } from "@shared/types";
 import {
-  collectFilesFromDrop,
-  collectFilesFromInput,
-  importSaveFiles,
-  type ImportResult,
-} from '@/lib/save'
-import { mapImportResult, type MappedImportResult, type MappedItem } from '@/lib/save/mapping'
-import type { Village, ItemCategory } from '@shared/types'
-import { CATEGORY_LABELS } from '@shared/constants'
-import { Upload, FileCheck, AlertCircle, BookOpen, Landmark, Users, Smile, Package, AlertTriangle, Plus, Check, MapPin } from 'lucide-vue-next'
-import PatternFlag from '@/components/ui/PatternFlag.vue'
+	AlertCircle,
+	AlertTriangle,
+	BookOpen,
+	Check,
+	FileCheck,
+	Landmark,
+	MapPin,
+	Package,
+	Plus,
+	Smile,
+	Upload,
+	Users,
+} from "lucide-vue-next";
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
+import PatternFlag from "@/components/ui/PatternFlag.vue";
+import { collections as collectionsApi, turnips as turnipsApi } from "@/lib/api";
+import {
+	collectFilesFromDrop,
+	collectFilesFromInput,
+	type ImportResult,
+	importSaveFiles,
+} from "@/lib/save";
+import { type MappedImportResult, type MappedItem, mapImportResult } from "@/lib/save/mapping";
+import { useTurnipsStore } from "@/stores/turnips";
+import { useVillageStore } from "@/stores/village";
 
-const router = useRouter()
-const villageStore = useVillageStore()
+const router = useRouter();
+const villageStore = useVillageStore();
+const turnipsStore = useTurnipsStore();
 
-const isDragging = ref(false)
-const loading = ref(false)
-const loadingStatus = ref('')
-const error = ref<string | null>(null)
-const result = ref<ImportResult | null>(null)
-const mapped = ref<MappedImportResult | null>(null)
+const isDragging = ref(false);
+const loading = ref(false);
+const loadingStatus = ref("");
+const error = ref<string | null>(null);
+const result = ref<ImportResult | null>(null);
+const mapped = ref<MappedImportResult | null>(null);
 
 // Apply flow state
-const step = ref<'parse' | 'select-village' | 'diff' | 'applying' | 'done'>('parse')
-const selectedVillageId = ref<string | null>(null)
-const createNewMode = ref(false) // true = creating a new village on apply
-const updateMetadata = ref(true) // update village metadata from save
-const existingEntries = ref<Set<string>>(new Set())
-const applying = ref(false)
-const applyProgress = ref('')
+const step = ref<"parse" | "select-village" | "diff" | "applying" | "done">("parse");
+const selectedVillageId = ref<string | null>(null);
+const createNewMode = ref(false); // true = creating a new village on apply
+const updateMetadata = ref(true); // update village metadata from save
+const existingEntries = ref<Set<string>>(new Set());
+const applying = ref(false);
+const applyProgress = ref("");
 
 // Matching village by name
 const matchingVillage = computed(() => {
-  if (!result.value?.island) return null
-  const islandName = result.value.island.name.toLowerCase()
-  return villageStore.villages.find(v => v.name.toLowerCase() === islandName) ?? null
-})
+	if (!result.value?.island) return null;
+	const islandName = result.value.island.name.toLowerCase();
+	return villageStore.villages.find((v) => v.name.toLowerCase() === islandName) ?? null;
+});
 
 // Generate a unique village name (avoid collisions)
 function uniqueVillageName(baseName: string): string {
-  const existing = new Set(villageStore.villages.map(v => v.name.toLowerCase()))
-  if (!existing.has(baseName.toLowerCase())) return baseName
-  let i = 2
-  while (existing.has(`${baseName} (${i})`.toLowerCase())) i++
-  return `${baseName} (${i})`
+	const existing = new Set(villageStore.villages.map((v) => v.name.toLowerCase()));
+	if (!existing.has(baseName.toLowerCase())) return baseName;
+	let i = 2;
+	while (existing.has(`${baseName} (${i})`.toLowerCase())) i++;
+	return `${baseName} (${i})`;
 }
 
 const newVillageName = computed(() => {
-  if (!result.value?.island) return ''
-  return uniqueVillageName(result.value.island.name)
-})
+	if (!result.value?.island) return "";
+	return uniqueVillageName(result.value.island.name);
+});
 
 async function handleFiles(files: Map<string, Uint8Array>) {
-  loading.value = true
-  loadingStatus.value = 'Decrypting and parsing...'
-  error.value = null
-  result.value = null
-  mapped.value = null
-  step.value = 'parse'
-  createNewMode.value = false
-  updateMetadata.value = true
+	loading.value = true;
+	loadingStatus.value = "Decrypting and parsing...";
+	error.value = null;
+	result.value = null;
+	mapped.value = null;
+	step.value = "parse";
+	createNewMode.value = false;
+	updateMetadata.value = true;
 
-  try {
-    const importResult = await importSaveFiles(files)
-    result.value = importResult
+	try {
+		const importResult = await importSaveFiles(files);
+		result.value = importResult;
 
-    loadingStatus.value = 'Mapping items to database...'
-    mapped.value = await mapImportResult(importResult.save, importResult.player)
-    step.value = 'select-village'
+		loadingStatus.value = "Mapping items to database...";
+		mapped.value = await mapImportResult(importResult.save, importResult.player);
+		step.value = "select-village";
 
-    // Auto-select matching village
-    if (matchingVillage.value) {
-      selectedVillageId.value = matchingVillage.value.id
-    }
-  } catch (err: any) {
-    error.value = err.message ?? 'Failed to parse save files'
-    console.error('Import error:', err)
-  } finally {
-    loading.value = false
-    loadingStatus.value = ''
-  }
+		// Auto-select matching village
+		if (matchingVillage.value) {
+			selectedVillageId.value = matchingVillage.value.id;
+		}
+	} catch (err: any) {
+		error.value = err.message ?? "Failed to parse save files";
+		console.error("Import error:", err);
+	} finally {
+		loading.value = false;
+		loadingStatus.value = "";
+	}
 }
 
 // Village selection
 function selectVillage(villageId: string) {
-  selectedVillageId.value = villageId
-  createNewMode.value = false
+	selectedVillageId.value = villageId;
+	createNewMode.value = false;
 }
 
 function selectCreateNew() {
-  selectedVillageId.value = null
-  createNewMode.value = true
+	selectedVillageId.value = null;
+	createNewMode.value = true;
 }
 
-const hasSelection = computed(() => selectedVillageId.value !== null || createNewMode.value)
+const hasSelection = computed(() => selectedVillageId.value !== null || createNewMode.value);
 
 async function proceedToDiff() {
-  if (!hasSelection.value) return
-  loading.value = true
-  loadingStatus.value = 'Loading existing collection...'
+	if (!hasSelection.value) return;
+	loading.value = true;
+	loadingStatus.value = "Loading existing collection...";
 
-  try {
-    if (createNewMode.value) {
-      // New village — empty collection
-      existingEntries.value = new Set()
-    } else {
-      const entries = await collectionsApi.list(selectedVillageId.value!)
-      existingEntries.value = new Set(entries.map(e => `${e.category}:${e.itemId}`))
-    }
-    step.value = 'diff'
-  } catch (err: any) {
-    error.value = 'Failed to load existing collection'
-  } finally {
-    loading.value = false
-    loadingStatus.value = ''
-  }
+	try {
+		if (createNewMode.value) {
+			// New village — empty collection
+			existingEntries.value = new Set();
+		} else {
+			const entries = await collectionsApi.list(selectedVillageId.value!);
+			existingEntries.value = new Set(entries.map((e) => `${e.category}:${e.itemId}`));
+		}
+		step.value = "diff";
+	} catch (err: any) {
+		error.value = "Failed to load existing collection";
+	} finally {
+		loading.value = false;
+		loadingStatus.value = "";
+	}
 }
 
 // Diff computations
 interface DiffEntry {
-  category: string
-  itemId: string
-  itemName: string
-  status: string
-  isNew: boolean
-  metadata?: Record<string, unknown>
+	category: string;
+	itemId: string;
+	itemName: string;
+	status: string;
+	isNew: boolean;
+	metadata?: Record<string, unknown>;
 }
 
 // Status to assign based on category and source
-function statusForImport(category: string, source: 'villager' | 'museum' | 'recipe' | 'catalog' | 'reaction'): string {
-  if (source === 'villager') return 'current'
-  if (source === 'museum') return 'donated'
-  if (source === 'recipe') return 'learned'
-  if (source === 'reaction') return 'learned'
-  // Catalog items
-  switch (category) {
-    case 'bug': case 'fish': case 'sea_creature': return 'caught'
-    case 'fossil': return 'found'
-    case 'art': return 'owned'
-    case 'song': case 'gyroid': case 'tool': case 'photo': case 'poster': return 'owned'
-    case 'furniture': case 'clothing': case 'wallpaper': case 'flooring': case 'rug': return 'owned'
-    default: return 'owned'
-  }
+function statusForImport(
+	category: string,
+	source: "villager" | "museum" | "recipe" | "catalog" | "reaction",
+): string {
+	if (source === "villager") return "current";
+	if (source === "museum") return "donated";
+	if (source === "recipe") return "learned";
+	if (source === "reaction") return "learned";
+	// Catalog items
+	switch (category) {
+		case "bug":
+		case "fish":
+		case "sea_creature":
+			return "caught";
+		case "fossil":
+			return "found";
+		case "art":
+			return "owned";
+		case "song":
+		case "gyroid":
+		case "tool":
+		case "photo":
+		case "poster":
+			return "owned";
+		case "furniture":
+		case "clothing":
+		case "wallpaper":
+		case "flooring":
+		case "rug":
+			return "owned";
+		default:
+			return "owned";
+	}
 }
 
 const diffEntries = computed((): DiffEntry[] => {
-  if (!mapped.value) return []
-  const entries: DiffEntry[] = []
-  const seen = new Set<string>()
+	if (!mapped.value) return [];
+	const entries: DiffEntry[] = [];
+	const seen = new Set<string>();
 
-  function add(items: MappedItem[], source: 'villager' | 'museum' | 'recipe' | 'catalog' | 'reaction') {
-    for (const item of items) {
-      const key = `${item.category}:${item.id}`
-      if (seen.has(key)) continue
-      seen.add(key)
+	function add(
+		items: MappedItem[],
+		source: "villager" | "museum" | "recipe" | "catalog" | "reaction",
+	) {
+		for (const item of items) {
+			const key = `${item.category}:${item.id}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
 
-      const status = statusForImport(item.category, source)
+			const status = statusForImport(item.category, source);
 
-      // Museum donations upgrade: if already in catalog as 'owned'/'caught', museum sets 'donated'
-      const existingKey = existingEntries.value.has(key)
+			// Museum donations upgrade: if already in catalog as 'owned'/'caught', museum sets 'donated'
+			const existingKey = existingEntries.value.has(key);
 
-      entries.push({
-        category: item.category,
-        itemId: item.id,
-        itemName: item.name,
-        status,
-        isNew: !existingKey,
-      })
-    }
-  }
+			entries.push({
+				category: item.category,
+				itemId: item.id,
+				itemName: item.name,
+				status,
+				isNew: !existingKey,
+			});
+		}
+	}
 
-  add(mapped.value.villagers, 'villager')
-  add(mapped.value.museumDonations, 'museum')
-  add(mapped.value.recipesKnown, 'recipe')
-  add(mapped.value.catalogItems, 'catalog')
-  add(mapped.value.reactions, 'reaction')
+	add(mapped.value.villagers, "villager");
+	add(mapped.value.museumDonations, "museum");
+	add(mapped.value.recipesKnown, "recipe");
+	add(mapped.value.catalogItems, "catalog");
+	add(mapped.value.reactions, "reaction");
 
-  // Achievements with tier metadata
-  for (const ach of mapped.value.achievements) {
-    const key = `achievement:${ach.id}`
-    if (seen.has(key)) continue
-    seen.add(key)
+	// Achievements with tier metadata
+	for (const ach of mapped.value.achievements) {
+		const key = `achievement:${ach.id}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
 
-    const isComplete = ach.tiersCompleted >= ach.totalTiers
-    const isNonSequential = ach.completedTiers.length > 0 &&
-      ach.completedTiers.some((t, i) => i > 0 && t !== ach.completedTiers[i - 1] + 1)
+		const isComplete = ach.tiersCompleted >= ach.totalTiers;
+		const isNonSequential =
+			ach.completedTiers.length > 0 &&
+			ach.completedTiers.some((t, i) => i > 0 && t !== ach.completedTiers[i - 1] + 1);
 
-    entries.push({
-      category: 'achievement',
-      itemId: ach.id,
-      itemName: `${ach.name} (${ach.tiersCompleted}/${ach.totalTiers} tiers)`,
-      status: isComplete ? 'completed' : 'in_progress',
-      isNew: !existingEntries.value.has(key),
-      metadata: isNonSequential
-        ? { tier: ach.tiersCompleted, completedTiers: ach.completedTiers }
-        : { tier: ach.tiersCompleted },
-    })
-  }
+		entries.push({
+			category: "achievement",
+			itemId: ach.id,
+			itemName: `${ach.name} (${ach.tiersCompleted}/${ach.totalTiers} tiers)`,
+			status: isComplete ? "completed" : "in_progress",
+			isNew: !existingEntries.value.has(key),
+			metadata: isNonSequential
+				? { tier: ach.tiersCompleted, completedTiers: ach.completedTiers }
+				: { tier: ach.tiersCompleted },
+		});
+	}
 
-  return entries
-})
+	return entries;
+});
 
-const newEntries = computed(() => diffEntries.value.filter(e => e.isNew))
-const existingCount = computed(() => diffEntries.value.filter(e => !e.isNew).length)
+const newEntries = computed(() => diffEntries.value.filter((e) => e.isNew));
+const existingCount = computed(() => diffEntries.value.filter((e) => !e.isNew).length);
+
+/** What the apply flow will actually do for the current selection. Drives the
+ *  apply button's label, disabled state, and the final "import complete"
+ *  summary. Collection items aren't the only actionable thing — metadata
+ *  updates (hemisphere / fruit / weather seed / flag) and turnip imports can
+ *  still be useful even when every collected item is already tracked. */
+const applyActions = computed(() => {
+	const hasNewItems = newEntries.value.length > 0;
+	const hasMetadata =
+		!createNewMode.value &&
+		updateMetadata.value &&
+		!!result.value?.island &&
+		!!selectedVillageId.value;
+	const hasTurnips = !!result.value?.turnips;
+	const creating = createNewMode.value;
+	return {
+		hasNewItems,
+		hasMetadata,
+		hasTurnips,
+		creating,
+		canApply: hasNewItems || hasMetadata || hasTurnips || creating,
+	};
+});
+
+const applyButtonLabel = computed(() => {
+	const a = applyActions.value;
+	if (a.creating) {
+		return a.hasNewItems
+			? `Create Village with ${newEntries.value.length} Items`
+			: "Create Village";
+	}
+	if (a.hasNewItems) return `Apply ${newEntries.value.length} Changes`;
+	if (a.hasMetadata && a.hasTurnips) return "Update Metadata & Turnips";
+	if (a.hasMetadata) return "Update Village Metadata";
+	if (a.hasTurnips) return "Import Turnip Prices";
+	return "Apply";
+});
+
+/** Human-readable summary of what applyToVillage() just did. */
+const doneSummary = computed(() => {
+	const parts: string[] = [];
+	if (newEntries.value.length > 0) {
+		parts.push(
+			`${newEntries.value.length} item${newEntries.value.length === 1 ? "" : "s"} added`,
+		);
+	}
+	if (applyActions.value.hasMetadata) parts.push("village metadata updated");
+	if (applyActions.value.hasTurnips) parts.push("turnip prices imported");
+	if (parts.length === 0) return "Nothing to import.";
+	return `${parts.join(", ")}.`;
+});
 
 const diffCategories = computed(() => {
-  const cats = new Map<string, DiffEntry[]>()
-  for (const entry of newEntries.value) {
-    if (!cats.has(entry.category)) cats.set(entry.category, [])
-    cats.get(entry.category)!.push(entry)
-  }
-  return [...cats.entries()].sort(([a], [b]) => a.localeCompare(b))
-})
+	const cats = new Map<string, DiffEntry[]>();
+	for (const entry of newEntries.value) {
+		if (!cats.has(entry.category)) cats.set(entry.category, []);
+		cats.get(entry.category)!.push(entry);
+	}
+	return [...cats.entries()].sort(([a], [b]) => a.localeCompare(b));
+});
 
 // Apply
 async function applyToVillage() {
-  if (!hasSelection.value || newEntries.value.length === 0) return
-  applying.value = true
-  step.value = 'applying'
+	if (!hasSelection.value || !applyActions.value.canApply) return;
+	applying.value = true;
+	step.value = "applying";
 
-  try {
-    const island = result.value?.island
+	try {
+		const island = result.value?.island;
 
-    // Create new village if needed
-    if (createNewMode.value && island) {
-      applyProgress.value = 'Creating village...'
-      const village = await villageStore.createVillage({
-        name: newVillageName.value,
-        hemisphere: island.hemisphere,
-        nativeFruit: island.nativeFruit as any,
-        weatherSeed: island.weatherSeed,
-        flagPattern: island.flagPattern ?? undefined,
-      })
-      selectedVillageId.value = village.id
-    }
+		// Create new village if needed
+		if (createNewMode.value && island) {
+			applyProgress.value = "Creating village...";
+			const village = await villageStore.createVillage({
+				name: newVillageName.value,
+				hemisphere: island.hemisphere,
+				nativeFruit: island.nativeFruit as any,
+				weatherSeed: island.weatherSeed,
+				flagPattern: island.flagPattern ?? undefined,
+			});
+			selectedVillageId.value = village.id;
+		}
 
-    // Update existing village metadata if requested
-    if (!createNewMode.value && updateMetadata.value && selectedVillageId.value && island) {
-      applyProgress.value = 'Updating village metadata...'
-      await villageStore.updateVillage(selectedVillageId.value, {
-        hemisphere: island.hemisphere,
-        nativeFruit: island.nativeFruit as any,
-        weatherSeed: island.weatherSeed,
-        flagPattern: island.flagPattern ?? undefined,
-      })
-    }
+		// Update existing village metadata if requested
+		if (!createNewMode.value && updateMetadata.value && selectedVillageId.value && island) {
+			applyProgress.value = "Updating village metadata...";
+			await villageStore.updateVillage(selectedVillageId.value, {
+				hemisphere: island.hemisphere,
+				nativeFruit: island.nativeFruit as any,
+				weatherSeed: island.weatherSeed,
+				flagPattern: island.flagPattern ?? undefined,
+			});
+		}
 
-    // Upsert turnip data for the save's week. Derive previousPattern by
-    // looking up the prior Sunday's row for this village — the save struct
-    // doesn't store it. If the prior week isn't in our DB yet, prev stays
-    // null (manual users get the same fallback).
-    const turnipImport = result.value?.turnips
-    if (turnipImport && selectedVillageId.value) {
-      applyProgress.value = 'Saving turnip prices...'
-      try {
-        // Parse YYYY-MM-DD as local time, not UTC, so the day shift lands on
-        // the right Sunday regardless of timezone.
-        const [py, pm, pd] = turnipImport.weekStart.split('-').map(Number)
-        const prevSundayDate = new Date(py!, (pm ?? 1) - 1, pd ?? 1)
-        prevSundayDate.setDate(prevSundayDate.getDate() - 7)
-        const prevWeekStart = `${prevSundayDate.getFullYear()}-${String(prevSundayDate.getMonth() + 1).padStart(2, '0')}-${String(prevSundayDate.getDate()).padStart(2, '0')}`
-        let previousPattern: 0 | 1 | 2 | 3 | null = null
-        try {
-          const prev = await turnipsApi.get(selectedVillageId.value, prevWeekStart)
-          previousPattern = prev.pattern
-        } catch {
-          // 404 is expected if no prior week recorded
-        }
-        await turnipsApi.upsert(selectedVillageId.value, {
-          weekStart: turnipImport.weekStart,
-          buyPrice: turnipImport.buyPrice,
-          sellPrices: turnipImport.sellPrices,
-          pattern: turnipImport.pattern,
-          previousPattern,
-          source: 'save',
-        })
-      } catch (err) {
-        // Don't fail the whole import if turnip save fails — just log.
-        console.warn('Turnip upsert failed:', err)
-      }
-    }
+		// Upsert turnip data for the save's week. Derive previousPattern by
+		// looking up the prior Sunday's row for this village — the save struct
+		// doesn't store it. If the prior week isn't in our DB yet, prev stays
+		// null (manual users get the same fallback).
+		const turnipImport = result.value?.turnips;
+		if (turnipImport && selectedVillageId.value) {
+			applyProgress.value = "Saving turnip prices...";
+			try {
+				// Parse YYYY-MM-DD as local time, not UTC, so the day shift lands on
+				// the right Sunday regardless of timezone.
+				const [py, pm, pd] = turnipImport.weekStart.split("-").map(Number);
+				const prevSundayDate = new Date(py!, (pm ?? 1) - 1, pd ?? 1);
+				prevSundayDate.setDate(prevSundayDate.getDate() - 7);
+				const prevWeekStart = `${prevSundayDate.getFullYear()}-${String(prevSundayDate.getMonth() + 1).padStart(2, "0")}-${String(prevSundayDate.getDate()).padStart(2, "0")}`;
+				let previousPattern: 0 | 1 | 2 | 3 | null = null;
+				try {
+					const prev = await turnipsApi.get(selectedVillageId.value, prevWeekStart);
+					previousPattern = prev.pattern;
+				} catch {
+					// 404 is expected if no prior week recorded
+				}
+				await turnipsApi.upsert(selectedVillageId.value, {
+					weekStart: turnipImport.weekStart,
+					buyPrice: turnipImport.buyPrice,
+					sellPrices: turnipImport.sellPrices,
+					pattern: turnipImport.pattern,
+					previousPattern,
+					source: "save",
+				});
+				turnipsStore.invalidate(selectedVillageId.value, turnipImport.weekStart);
+			} catch (err) {
+				// Don't fail the whole import if turnip save fails — just log.
+				console.warn("Turnip upsert failed:", err);
+			}
+		}
 
-    // Apply collection entries in batches (server batches SQL internally)
-    const batchSize = 500
-    const entries = newEntries.value
-    for (let i = 0; i < entries.length; i += batchSize) {
-      const batch = entries.slice(i, i + batchSize)
-      applyProgress.value = `Applying ${Math.min(i + batchSize, entries.length)} / ${entries.length} items...`
+		// Apply collection entries in batches (server batches SQL internally)
+		const batchSize = 500;
+		const entries = newEntries.value;
+		for (let i = 0; i < entries.length; i += batchSize) {
+			const batch = entries.slice(i, i + batchSize);
+			applyProgress.value = `Applying ${Math.min(i + batchSize, entries.length)} / ${entries.length} items...`;
 
-      await collectionsApi.bulkSet(selectedVillageId.value!, batch.map(e => ({
-        category: e.category as any,
-        itemId: e.itemId,
-        status: e.status as any,
-        ...(e.metadata && { metadata: e.metadata }),
-      })))
-    }
+			await collectionsApi.bulkSet(
+				selectedVillageId.value!,
+				batch.map((e) => ({
+					category: e.category as any,
+					itemId: e.itemId,
+					status: e.status as any,
+					...(e.metadata && { metadata: e.metadata }),
+				})),
+			);
+		}
 
-    step.value = 'done'
-  } catch (err: any) {
-    error.value = 'Failed to apply changes: ' + (err.message ?? '')
-    step.value = 'diff'
-  } finally {
-    applying.value = false
-    applyProgress.value = ''
-  }
+		step.value = "done";
+	} catch (err: any) {
+		error.value = `Failed to apply changes: ${err.message ?? ""}`;
+		step.value = "diff";
+	} finally {
+		applying.value = false;
+		applyProgress.value = "";
+	}
 }
 
 async function onDrop(e: DragEvent) {
-  isDragging.value = false
-  if (!e.dataTransfer) return
+	isDragging.value = false;
+	if (!e.dataTransfer) return;
 
-  try {
-    const files = await collectFilesFromDrop(e.dataTransfer)
-    if (files.size > 0) handleFiles(files)
-  } catch (err: any) {
-    error.value = err.message ?? 'Failed to read dropped files'
-  }
+	try {
+		const files = await collectFilesFromDrop(e.dataTransfer);
+		if (files.size > 0) handleFiles(files);
+	} catch (err: any) {
+		error.value = err.message ?? "Failed to read dropped files";
+	}
 }
 
-function onDragOver(e: DragEvent) {
-  isDragging.value = true
+function onDragOver(_e: DragEvent) {
+	isDragging.value = true;
 }
 
 function onDragLeave() {
-  isDragging.value = false
+	isDragging.value = false;
 }
 
 async function onFileSelect(e: Event) {
-  const input = e.target as HTMLInputElement
-  if (input.files && input.files.length > 0) {
-    const files = await collectFilesFromInput(input.files)
-    handleFiles(files)
-  }
+	const input = e.target as HTMLInputElement;
+	if (input.files && input.files.length > 0) {
+		const files = await collectFilesFromInput(input.files);
+		handleFiles(files);
+	}
 }
 </script>
 
@@ -571,16 +664,22 @@ async function onFileSelect(e: Event) {
         </div>
 
         <div v-else class="apply-note">
-          Everything in this save is already tracked. Nothing to apply.
+          <template v-if="applyActions.hasMetadata || applyActions.hasTurnips">
+            Every collected item is already tracked. You can still apply metadata and turnip
+            updates from this save.
+          </template>
+          <template v-else>
+            Everything in this save is already tracked. Nothing to apply.
+          </template>
         </div>
 
         <div class="apply-actions">
           <button
             class="ac-btn ac-btn--primary"
-            :disabled="newEntries.length === 0"
+            :disabled="!applyActions.canApply"
             @click="applyToVillage"
           >
-            Apply {{ newEntries.length }} Changes
+            {{ applyButtonLabel }}
           </button>
           <button class="ac-btn ac-btn--outline" @click="step = 'select-village'">
             Back
@@ -601,7 +700,7 @@ async function onFileSelect(e: Event) {
         <div class="done-message">
           <Check :size="24" />
           <h3>Import Complete</h3>
-          <p>{{ newEntries.length }} items have been added to your village's collection.</p>
+          <p>{{ doneSummary }}</p>
         </div>
         <div class="apply-actions">
           <button class="ac-btn ac-btn--primary" @click="router.push(`/v/${selectedVillageId}`)">

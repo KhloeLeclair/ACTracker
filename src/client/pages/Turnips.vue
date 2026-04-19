@@ -1,110 +1,118 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount, shallowRef } from 'vue'
-import { useRoute, RouterLink, onBeforeRouteLeave } from 'vue-router'
-import { useVillageStore } from '@/stores/village'
-import { turnips as turnipsApi, type TurnipWeek } from '@/lib/api'
-import { predict, SLOT_LABELS, weekStartISO, currentSlotIndex, type WeekPrediction } from '@shared/turnips/predict'
-import { PATTERN_NAMES, type PatternIndex } from '@shared/turnips/patterns'
-import { ChevronLeft, ChevronRight, FileCheck, Pencil, TrendingUp } from 'lucide-vue-next'
-import { usePageTitle } from '@/composables/usePageTitle'
+import { PATTERN_NAMES, type PatternIndex } from "@shared/turnips/patterns";
+import {
+	currentSlotIndex,
+	predict,
+	SLOT_LABELS,
+	type WeekPrediction,
+	weekStartISO,
+} from "@shared/turnips/predict";
+import { ChevronLeft, ChevronRight, FileCheck, Pencil, TrendingUp } from "lucide-vue-next";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { onBeforeRouteLeave, useRoute } from "vue-router";
+import { usePageTitle } from "@/composables/usePageTitle";
+import { type TurnipWeek, turnips as turnipsApi } from "@/lib/api";
+import { useTurnipsStore } from "@/stores/turnips";
+import { useVillageStore } from "@/stores/village";
 
-const route = useRoute()
-const villageStore = useVillageStore()
+const route = useRoute();
+const villageStore = useVillageStore();
+const turnipsStore = useTurnipsStore();
 
-const selectedVillageId = computed(() => route.params.villageId as string)
-const village = computed(() =>
-  villageStore.villages.find((v) => v.id === selectedVillageId.value) ?? null,
-)
+const selectedVillageId = computed(() => route.params.villageId as string);
+const village = computed(
+	() => villageStore.villages.find((v) => v.id === selectedVillageId.value) ?? null,
+);
 
-usePageTitle(() => (village.value ? `${village.value.name}'s Stalk Market` : 'Turnips'))
+usePageTitle(() => (village.value ? `${village.value.name}'s Stalk Market` : "Turnips"));
 
-const selectedWeekStart = ref<string>(weekStartISO(new Date()))
-const weekRow = ref<TurnipWeek | null>(null)
-const loading = ref(false)
-const saving = ref(false)
-const dirty = ref(false)
+const selectedWeekStart = ref<string>(weekStartISO(new Date()));
+const weekRow = ref<TurnipWeek | null>(null);
+const loading = ref(false);
+const saving = ref(false);
+const dirty = ref(false);
 
 // Local editable copy
-const buyPriceInput = ref<string>('')
-const slotInputs = ref<string[]>(Array(12).fill(''))
+const buyPriceInput = ref<string>("");
+const slotInputs = ref<string[]>(Array(12).fill(""));
 
 // Ensure villages are loaded so the title can resolve even on direct navigation.
 onMounted(async () => {
-  if (!villageStore.loaded) await villageStore.fetchVillages()
-})
+	if (!villageStore.loaded) await villageStore.fetchVillages();
+});
 
 // ── Load week row whenever village or week changes ──
 watch(
-  [selectedVillageId, selectedWeekStart],
-  async ([vid, ws]) => {
-    if (!vid || !ws) {
-      weekRow.value = null
-      return
-    }
-    loading.value = true
-    try {
-      weekRow.value = await turnipsApi.get(vid, ws)
-    } catch {
-      weekRow.value = null
-    } finally {
-      loading.value = false
-      syncInputsFromRow()
-    }
-  },
-  { immediate: true },
-)
+	[selectedVillageId, selectedWeekStart],
+	async ([vid, ws]) => {
+		if (!vid || !ws) {
+			weekRow.value = null;
+			return;
+		}
+		loading.value = true;
+		try {
+			weekRow.value = await turnipsApi.get(vid, ws);
+		} catch {
+			weekRow.value = null;
+		} finally {
+			loading.value = false;
+			syncInputsFromRow();
+		}
+	},
+	{ immediate: true },
+);
 
 function syncInputsFromRow() {
-  buyPriceInput.value = weekRow.value?.buyPrice != null ? String(weekRow.value.buyPrice) : ''
-  const sp = weekRow.value?.sellPrices
-  for (let i = 0; i < 12; i++) {
-    const v = sp?.[i]
-    slotInputs.value[i] = v != null ? String(v) : ''
-  }
-  dirty.value = false
+	buyPriceInput.value = weekRow.value?.buyPrice != null ? String(weekRow.value.buyPrice) : "";
+	const sp = weekRow.value?.sellPrices;
+	for (let i = 0; i < 12; i++) {
+		const v = sp?.[i];
+		slotInputs.value[i] = v != null ? String(v) : "";
+	}
+	dirty.value = false;
 }
 
 function markDirty() {
-  dirty.value = true
+	dirty.value = true;
 }
 
 /** Parse a YYYY-MM-DD string as a local-time Date. Using `new Date(str)` would
  *  parse it as UTC midnight, which in any timezone west of UTC reads back as
  *  the previous day in local time — and breaks week math. */
 function parseLocalISO(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(y!, (m ?? 1) - 1, d ?? 1)
+	const [y, m, d] = iso.split("-").map(Number);
+	return new Date(y!, (m ?? 1) - 1, d ?? 1);
 }
 
 // ── Week navigation ──
 function shiftWeek(deltaDays: number) {
-  const d = parseLocalISO(selectedWeekStart.value)
-  d.setDate(d.getDate() + deltaDays)
-  selectedWeekStart.value = weekStartISO(d)
+	const d = parseLocalISO(selectedWeekStart.value);
+	d.setDate(d.getDate() + deltaDays);
+	selectedWeekStart.value = weekStartISO(d);
 }
 
-const isCurrentWeek = computed(() => selectedWeekStart.value === weekStartISO(new Date()))
+const isCurrentWeek = computed(() => selectedWeekStart.value === weekStartISO(new Date()));
 
 const weekLabel = computed(() => {
-  const d = parseLocalISO(selectedWeekStart.value)
-  const end = new Date(d)
-  end.setDate(end.getDate() + 6)
-  const fmt = (x: Date) => x.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-  return `${fmt(d)} – ${fmt(end)}`
-})
+	const d = parseLocalISO(selectedWeekStart.value);
+	const end = new Date(d);
+	end.setDate(end.getDate() + 6);
+	const fmt = (x: Date) => x.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+	return `${fmt(d)} – ${fmt(end)}`;
+});
 
 // ── Parsed inputs ──
 const parsedBuy = computed<number | null>(() => {
-  const n = parseInt(buyPriceInput.value, 10)
-  return isFinite(n) && n > 0 ? n : null
-})
+	const n = parseInt(buyPriceInput.value, 10);
+	return Number.isFinite(n) && n > 0 ? n : null;
+});
 
 const parsedSlots = computed<(number | null)[]>(() =>
-  slotInputs.value.map((s) => {
-    const n = parseInt(s, 10)
-    return isFinite(n) && n > 0 ? n : null
-  }),
-)
+	slotInputs.value.map((s) => {
+		const n = parseInt(s, 10);
+		return Number.isFinite(n) && n > 0 ? n : null;
+	}),
+);
 
 // ── Prediction ──
 // Computed in a debounced watcher rather than a `computed`, because the
@@ -114,170 +122,181 @@ const parsedSlots = computed<(number | null)[]>(() =>
 // that the result feels live and long enough that typing a 3-digit price
 // fires the predictor once instead of three times.
 const EMPTY_PREDICTION: WeekPrediction = {
-  slots: Array.from({ length: 12 }, () => ({ min: 0, max: 0, actual: null })),
-  patternWeights: { 0: 0, 1: 0, 2: 0, 3: 0 },
-  bestSlotIndex: null,
-  bestSlotMax: 0,
-  weekMax: 0,
-  weekGuaranteedMin: 0,
-  possibilities: [],
-}
+	slots: Array.from({ length: 12 }, () => ({ min: 0, max: 0, actual: null })),
+	patternWeights: { 0: 0, 1: 0, 2: 0, 3: 0 },
+	bestSlotIndex: null,
+	bestSlotMax: 0,
+	weekMax: 0,
+	weekGuaranteedMin: 0,
+	possibilities: [],
+};
 
-const prediction = shallowRef<WeekPrediction>(EMPTY_PREDICTION)
+const prediction = shallowRef<WeekPrediction>(EMPTY_PREDICTION);
 
-let predictTimer: ReturnType<typeof setTimeout> | null = null
+let predictTimer: ReturnType<typeof setTimeout> | null = null;
 function schedulePrediction() {
-  if (predictTimer !== null) clearTimeout(predictTimer)
-  predictTimer = setTimeout(() => {
-    predictTimer = null
-    // Skip the brutally expensive no-buy-price branch unless the user has
-    // entered enough sell prices to make the result useful — a single slot
-    // against an unknown base produces a near-uniform distribution and burns
-    // the most CPU. Require either a buy price or at least 3 sell slots.
-    const slots = parsedSlots.value
-    const slotCount = slots.filter((v) => v !== null).length
-    if (parsedBuy.value === null && slotCount < 3) {
-      prediction.value = EMPTY_PREDICTION
-      return
-    }
-    prediction.value = predict(
-      weekRow.value?.pattern ?? null,
-      weekRow.value?.previousPattern ?? null,
-      parsedBuy.value,
-      slots,
-    )
-  }, 200)
+	if (predictTimer !== null) clearTimeout(predictTimer);
+	predictTimer = setTimeout(() => {
+		predictTimer = null;
+		// Skip the brutally expensive no-buy-price branch unless the user has
+		// entered enough sell prices to make the result useful — a single slot
+		// against an unknown base produces a near-uniform distribution and burns
+		// the most CPU. Require either a buy price or at least 3 sell slots.
+		const slots = parsedSlots.value;
+		const slotCount = slots.filter((v) => v !== null).length;
+		if (parsedBuy.value === null && slotCount < 3) {
+			prediction.value = EMPTY_PREDICTION;
+			return;
+		}
+		prediction.value = predict(
+			weekRow.value?.pattern ?? null,
+			weekRow.value?.previousPattern ?? null,
+			parsedBuy.value,
+			slots,
+		);
+	}, 200);
 }
 
-watch([parsedBuy, parsedSlots, () => weekRow.value?.pattern, () => weekRow.value?.previousPattern], schedulePrediction, {
-  immediate: true,
-})
+watch(
+	[parsedBuy, parsedSlots, () => weekRow.value?.pattern, () => weekRow.value?.previousPattern],
+	schedulePrediction,
+	{
+		immediate: true,
+	},
+);
 
-const nowSlot = computed(() => currentSlotIndex(new Date()))
-const isThisWeek = computed(() => selectedWeekStart.value === weekStartISO(new Date()))
+const nowSlot = computed(() => currentSlotIndex(new Date()));
+const isThisWeek = computed(() => selectedWeekStart.value === weekStartISO(new Date()));
 
-const knownPattern = computed(() => weekRow.value?.pattern ?? null)
+const knownPattern = computed(() => weekRow.value?.pattern ?? null);
 
 const recommendation = computed(() => {
-  // Only meaningful for the current week
-  if (!isThisWeek.value) return null
-  const slot = nowSlot.value
-  if (slot === null) return { kind: 'sunday' as const }
-  const cur = parsedSlots.value[slot]
-  if (cur == null) return { kind: 'no-current' as const }
-  const best = prediction.value.bestSlotMax
-  if (best === 0) return null
-  // Sell now if current is at least 95% of the best remaining max
-  if (cur >= best * 0.95) return { kind: 'sell' as const, current: cur, best }
-  return { kind: 'hold' as const, current: cur, best, bestSlot: prediction.value.bestSlotIndex }
-})
+	// Only meaningful for the current week
+	if (!isThisWeek.value) return null;
+	const slot = nowSlot.value;
+	if (slot === null) return { kind: "sunday" as const };
+	const cur = parsedSlots.value[slot];
+	if (cur == null) return { kind: "no-current" as const };
+	const best = prediction.value.bestSlotMax;
+	if (best === 0) return null;
+	// Sell now if current is at least 95% of the best remaining max
+	if (cur >= best * 0.95) return { kind: "sell" as const, current: cur, best };
+	return {
+		kind: "hold" as const,
+		current: cur,
+		best,
+		bestSlot: prediction.value.bestSlotIndex,
+	};
+});
 
 // ── Autosave ──
 // Debounced autosave: after inputs go quiet for 800ms, push the current state
 // to the server. Also flushed on route change and tab close so the user never
 // has to think about whether their typing persisted.
-const AUTOSAVE_DELAY = 800
-let saveTimer: ReturnType<typeof setTimeout> | null = null
+const AUTOSAVE_DELAY = 800;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function flushSave() {
-  if (!dirty.value || !selectedVillageId.value) return
-  if (saveTimer !== null) {
-    clearTimeout(saveTimer)
-    saveTimer = null
-  }
-  saving.value = true
-  try {
-    weekRow.value = await turnipsApi.upsert(selectedVillageId.value, {
-      weekStart: selectedWeekStart.value,
-      buyPrice: parsedBuy.value,
-      sellPrices: parsedSlots.value,
-    })
-    syncInputsFromRow()
-  } finally {
-    saving.value = false
-  }
+	if (!dirty.value || !selectedVillageId.value) return;
+	if (saveTimer !== null) {
+		clearTimeout(saveTimer);
+		saveTimer = null;
+	}
+	saving.value = true;
+	try {
+		weekRow.value = await turnipsApi.upsert(selectedVillageId.value, {
+			weekStart: selectedWeekStart.value,
+			buyPrice: parsedBuy.value,
+			sellPrices: parsedSlots.value,
+		});
+		turnipsStore.invalidate(selectedVillageId.value, selectedWeekStart.value);
+		syncInputsFromRow();
+	} finally {
+		saving.value = false;
+	}
 }
 
 function scheduleAutosave() {
-  if (!dirty.value) return
-  if (saveTimer !== null) clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => {
-    saveTimer = null
-    void flushSave()
-  }, AUTOSAVE_DELAY)
+	if (!dirty.value) return;
+	if (saveTimer !== null) clearTimeout(saveTimer);
+	saveTimer = setTimeout(() => {
+		saveTimer = null;
+		void flushSave();
+	}, AUTOSAVE_DELAY);
 }
 
 // Trigger autosave on any input change. Debounced inside scheduleAutosave.
-watch([parsedBuy, parsedSlots], () => scheduleAutosave(), { deep: true })
+watch([parsedBuy, parsedSlots], () => scheduleAutosave(), { deep: true });
 
 // Flush pending save before the user navigates away.
 onBeforeRouteLeave(async () => {
-  if (saveTimer !== null) {
-    clearTimeout(saveTimer)
-    saveTimer = null
-  }
-  await flushSave()
-})
+	if (saveTimer !== null) {
+		clearTimeout(saveTimer);
+		saveTimer = null;
+	}
+	await flushSave();
+});
 
 // On tab close: best-effort sync flush. We can't await an async upsert here,
 // but kicking off the fetch is better than nothing and usually completes.
 function beforeUnload() {
-  if (dirty.value) void flushSave()
+	if (dirty.value) void flushSave();
 }
 
-onMounted(() => window.addEventListener('beforeunload', beforeUnload))
+onMounted(() => window.addEventListener("beforeunload", beforeUnload));
 onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', beforeUnload)
-  if (saveTimer !== null) clearTimeout(saveTimer)
-})
+	window.removeEventListener("beforeunload", beforeUnload);
+	if (saveTimer !== null) clearTimeout(saveTimer);
+});
 
 async function resetWeek() {
-  if (!selectedVillageId.value || !weekRow.value) return
-  if (!confirm(`Reset all turnip data for the week of ${weekLabel.value}?`)) return
-  if (saveTimer !== null) {
-    clearTimeout(saveTimer)
-    saveTimer = null
-  }
-  saving.value = true
-  try {
-    await turnipsApi.remove(selectedVillageId.value, selectedWeekStart.value)
-    weekRow.value = null
-    syncInputsFromRow()
-  } finally {
-    saving.value = false
-  }
+	if (!selectedVillageId.value || !weekRow.value) return;
+	if (!confirm(`Reset all turnip data for the week of ${weekLabel.value}?`)) return;
+	if (saveTimer !== null) {
+		clearTimeout(saveTimer);
+		saveTimer = null;
+	}
+	saving.value = true;
+	try {
+		await turnipsApi.remove(selectedVillageId.value, selectedWeekStart.value);
+		turnipsStore.invalidate(selectedVillageId.value, selectedWeekStart.value);
+		weekRow.value = null;
+		syncInputsFromRow();
+	} finally {
+		saving.value = false;
+	}
 }
 
 // Group slots by day for the grid: [day label, [slotIdxAM, slotIdxPM]]
 const days = [
-  { label: 'Mon', slots: [0, 1] },
-  { label: 'Tue', slots: [2, 3] },
-  { label: 'Wed', slots: [4, 5] },
-  { label: 'Thu', slots: [6, 7] },
-  { label: 'Fri', slots: [8, 9] },
-  { label: 'Sat', slots: [10, 11] },
-] as const
+	{ label: "Mon", slots: [0, 1] },
+	{ label: "Tue", slots: [2, 3] },
+	{ label: "Wed", slots: [4, 5] },
+	{ label: "Thu", slots: [6, 7] },
+	{ label: "Fri", slots: [8, 9] },
+	{ label: "Sat", slots: [10, 11] },
+] as const;
 
 function slotPredictionLabel(i: number): string {
-  const s = prediction.value.slots[i]
-  if (!s) return ''
-  if (s.actual !== null) return ''
-  if (s.min === s.max) return String(s.min)
-  return `${s.min}–${s.max}`
+	const s = prediction.value.slots[i];
+	if (!s) return "";
+	if (s.actual !== null) return "";
+	if (s.min === s.max) return String(s.min);
+	return `${s.min}–${s.max}`;
 }
 
 function patternBadgeLabel(p: PatternIndex | null): string {
-  return p === null ? 'Unknown' : PATTERN_NAMES[p]
+	return p === null ? "Unknown" : PATTERN_NAMES[p];
 }
 
 // Top-3 most-likely patterns when current pattern is unknown
 const patternConfidence = computed(() => {
-  const w = prediction.value.patternWeights
-  return ([0, 1, 2, 3] as PatternIndex[])
-    .map((p) => ({ p, weight: w[p] }))
-    .filter((x) => x.weight > 0.001)
-    .sort((a, b) => b.weight - a.weight)
-})
+	const w = prediction.value.patternWeights;
+	return ([0, 1, 2, 3] as PatternIndex[])
+		.map((p) => ({ p, weight: w[p] }))
+		.filter((x) => x.weight > 0.001)
+		.sort((a, b) => b.weight - a.weight);
+});
 </script>
 
 <template>
@@ -346,7 +365,7 @@ const patternConfidence = computed(() => {
           Enter prices to get a sell-or-hold recommendation.
         </span>
         <span v-else-if="recommendation.kind === 'sunday'">
-          It's Sunday — Daisy Mae is here. Buy turnips, but don't sell (Nooklings are closed).
+          It's Sunday! Record Daisy Mae's price to start tracking your turnips.
         </span>
         <span v-else-if="recommendation.kind === 'no-current'" class="reco-muted">
           Enter the current slot's price to get a sell-or-hold recommendation.

@@ -1,0 +1,12 @@
+# Template for .dev.vars — copy to .dev.vars (which is gitignored) and fill in.
+# Wrangler picks this up automatically during `pnpm dev`; the import pipeline
+# reads NOOKIPEDIA_API_KEY from here as a convenience.
+
+# Nookipedia API key. Request one at https://api.nookipedia.com/ — only needed
+# when running `pnpm fetch:nookipedia` to refresh the scripts/nookipedia-data/
+# JSON dumps. The importers themselves operate on the checked-in JSON.
+NOOKIPEDIA_API_KEY=
+
+# Discord OAuth (if you're running the server locally)
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=

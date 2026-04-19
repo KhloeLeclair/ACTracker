@@ -1,36 +1,39 @@
 <script setup lang="ts">
-import { watch, onMounted, onUnmounted } from 'vue'
-import { X } from 'lucide-vue-next'
+import { X } from "lucide-vue-next";
+import { onMounted, onUnmounted, watch } from "vue";
 
 const props = defineProps<{
-  open: boolean
-  /** Opt into a wider max-width. Intended for reference modals that show
-   *  two columns of content side-by-side on desktop (e.g. ItemDetailModal);
-   *  everything else should leave this off to get the default 32rem width. */
-  wide?: boolean
-}>()
+	open: boolean;
+	/** Opt into a wider max-width. Intended for reference modals that show
+	 *  two columns of content side-by-side on desktop (e.g. ItemDetailModal);
+	 *  everything else should leave this off to get the default 32rem width. */
+	wide?: boolean;
+}>();
 
 const emit = defineEmits<{
-  close: []
-}>()
+	close: [];
+}>();
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') emit('close')
+	if (e.key === "Escape") emit("close");
 }
 
-watch(() => props.open, (open) => {
-  if (open) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
-})
+watch(
+	() => props.open,
+	(open) => {
+		if (open) {
+			document.body.style.overflow = "hidden";
+		} else {
+			document.body.style.overflow = "";
+		}
+	},
+);
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
+onMounted(() => document.addEventListener("keydown", onKeydown));
 onUnmounted(() => {
-  document.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
-})
+	document.removeEventListener("keydown", onKeydown);
+	document.body.style.overflow = "";
+});
 </script>
 
 <template>
@@ -39,9 +42,14 @@ onUnmounted(() => {
       <div v-if="open" class="modal-overlay" @click.self="emit('close')">
         <div class="modal-shadow" :class="{ wide }">
           <div class="modal-content">
-            <button class="modal-close" @click="emit('close')">
-              <X :size="18" />
-            </button>
+            <div class="modal-actions">
+              <!-- Per-modal extras (e.g. ItemDetailModal's Nookipedia link)
+                   render to the left of the canonical close button. -->
+              <slot name="actions" />
+              <button class="modal-close" @click="emit('close')">
+                <X :size="18" />
+              </button>
+            </div>
             <slot />
           </div>
         </div>
@@ -64,7 +72,7 @@ onUnmounted(() => {
 
 .modal-shadow {
   filter: drop-shadow(0 12px 32px rgba(107, 79, 46, 0.2));
-  max-width: 32rem;
+  max-width: 36rem;
   width: 100%;
   max-height: calc(100vh - 4rem);
 }
@@ -86,10 +94,24 @@ onUnmounted(() => {
   position: relative;
 }
 
-.modal-close {
+/* Shared container for the close button + any slotted action extras.
+ * Absolutely positioned so it floats over content without shifting the
+ * header's layout, and laid out as a flex row so extras stack to the left
+ * of the close button with a consistent gap. */
+.modal-actions {
   position: absolute;
   top: 1.25rem;
   right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  z-index: 1;
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   color: var(--accent-text-muted);
@@ -97,7 +119,6 @@ onUnmounted(() => {
   padding: var(--space-1);
   border-radius: var(--radius-sm);
   transition: color 0.15s, background 0.15s;
-  z-index: 1;
 }
 
 .modal-close:hover {

@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useVillageStore } from '@/stores/village'
-import { ChevronDown, Plus } from 'lucide-vue-next'
+import { ChevronDown, Plus } from "lucide-vue-next";
+import { onMounted, onUnmounted, ref } from "vue";
+import { useVillageStore } from "@/stores/village";
 
-const store = useVillageStore()
+const store = useVillageStore();
 
-const open = ref(false)
-const elRef = ref<HTMLElement | null>(null)
+const open = ref(false);
+const elRef = ref<HTMLElement | null>(null);
 
 function toggle() {
-  open.value = !open.value
+	open.value = !open.value;
 }
 
 function select(id: string) {
-  store.setActiveVillage(id)
-  open.value = false
+	store.setActiveVillage(id);
+	open.value = false;
 }
 
 function handleClickOutside(e: MouseEvent) {
-  if (elRef.value && !elRef.value.contains(e.target as Node)) {
-    open.value = false
-  }
+	if (elRef.value && !elRef.value.contains(e.target as Node)) {
+		open.value = false;
+	}
 }
 
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+onMounted(() => document.addEventListener("click", handleClickOutside));
+onUnmounted(() => document.removeEventListener("click", handleClickOutside));
 </script>
 
 <template>

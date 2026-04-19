@@ -1,189 +1,338 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useVillageStore } from '@/stores/village'
-import { collections as collectionsApi } from '@/lib/api'
-import { useItemStore } from '@/stores/items'
-import { useCollectionStore } from '@/stores/collection'
-import { CATEGORY_GROUPS, CATEGORY_LABELS } from '@shared/constants'
-import type { Village, ItemCategory, GameItem, Hemisphere, NativeFruit } from '@shared/types'
-import { MapPin, TreePalm, Heart, Pencil, Trash2, AlertTriangle } from 'lucide-vue-next'
-import ItemDetailModal from '@/components/collection/ItemDetailModal.vue'
-import PatternFlag from '@/components/ui/PatternFlag.vue'
-import { Modal } from '@/components/ui/modal'
-import VillageForm from '@/components/forms/VillageForm.vue'
-import WeatherDisplay from '@/components/village/WeatherDisplay.vue'
-import TurnipCard from '@/components/turnips/TurnipCard.vue'
-import { usePageTitle } from '@/composables/usePageTitle'
-import { itemImageUrl } from '@shared/item-image'
+import { CATEGORY_LABELS, getExcludedCategories } from "@shared/constants";
+import { enumLabel } from "@shared/enums";
+import { itemImageUrl } from "@shared/item-image";
+import type { GameItem, Hemisphere, ItemCategory, NativeFruit, Village } from "@shared/types";
+import {
+	type CategoryNode,
+	COLLECTION_TREE,
+	getCollectionGroups,
+	pathForNode,
+} from "@/lib/collection-tree";
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Heart, MapPin, Pencil, Trash2, TreePalm, X } from "lucide-vue-next";
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import ItemImage from "@/components/collection/ItemImage.vue";
+import CategoryTrackingForm from "@/components/forms/CategoryTrackingForm.vue";
+import VillageForm from "@/components/forms/VillageForm.vue";
+import TurnipCard from "@/components/turnips/TurnipCard.vue";
+import { Modal } from "@/components/ui/modal";
+import PatternFlag from "@/components/ui/PatternFlag.vue";
+import WeatherDisplay from "@/components/village/WeatherDisplay.vue";
+import { usePageTitle } from "@/composables/usePageTitle";
+import { collections as collectionsApi } from "@/lib/api";
+import { useCollectionStore } from "@/stores/collection";
+import { useItemDetailStore } from "@/stores/itemDetail";
+import { useItemStore } from "@/stores/items";
+import { useVillageStore } from "@/stores/village";
 
-const route = useRoute()
-const router = useRouter()
-const villageStore = useVillageStore()
-const itemStore = useItemStore()
-const collectionStore = useCollectionStore()
+const route = useRoute();
+const router = useRouter();
+const villageStore = useVillageStore();
+const itemDetailStore = useItemDetailStore();
+const itemStore = useItemStore();
+const collectionStore = useCollectionStore();
 
-const villageId = computed(() => route.params.villageId as string)
+const villageId = computed(() => route.params.villageId as string);
 
 // Village info
-const village = ref<Village | null>(null)
-const loading = ref(true)
+const village = ref<Village | null>(null);
+const loading = ref(true);
 
-usePageTitle(() => village.value?.name ?? null)
+usePageTitle(() => village.value?.name ?? null);
 
 // Resolved item data for villagers and wishlisted items
-const villagerItems = ref<GameItem[]>([])
-const wishlistItems = ref<GameItem[]>([])
+const villagerItems = ref<GameItem[]>([]);
+const wishlistItems = ref<GameItem[]>([]);
 
 const isOwner = computed(() => {
-  if (!village.value || !villageStore.villages.length) return false
-  return villageStore.villages.some(v => v.id === village.value!.id)
-})
+	if (!village.value || !villageStore.villages.length) return false;
+	return villageStore.villages.some((v) => v.id === village.value!.id);
+});
 
 // Edit modal
-const editModalOpen = ref(false)
-const editBusy = ref(false)
+const editModalOpen = ref(false);
+const editBusy = ref(false);
 
-const editInitialName = computed(() => village.value?.name ?? '')
-const editInitialHemisphere = computed<Hemisphere>(() => village.value?.hemisphere ?? 'north')
-const editInitialFruit = computed<NativeFruit | ''>(() => (village.value?.nativeFruit ?? '') as NativeFruit | '')
-const editInitialWeatherSeed = computed(() => village.value?.weatherSeed?.toString() ?? '')
+const editInitialName = computed(() => village.value?.name ?? "");
+const editInitialHemisphere = computed<Hemisphere>(() => village.value?.hemisphere ?? "north");
+const editInitialFruit = computed<NativeFruit | "">(
+	() => (village.value?.nativeFruit ?? "") as NativeFruit | "",
+);
+const editInitialWeatherSeed = computed(() => village.value?.weatherSeed?.toString() ?? "");
 const editExistingNames = computed(() =>
-  villageStore.villages.filter(v => v.id !== village.value?.id).map(v => v.name)
-)
+	villageStore.villages.filter((v) => v.id !== village.value?.id).map((v) => v.name),
+);
+
+const villageFormRef = ref<InstanceType<typeof VillageForm> | null>(null);
+const trackingFormRef = ref<InstanceType<typeof CategoryTrackingForm> | null>(null);
+const trackingExpanded = ref(false);
 
 function openEdit() {
-  if (!village.value) return
-  editModalOpen.value = true
+	if (!village.value) return;
+	trackingExpanded.value = false;
+	editModalOpen.value = true;
 }
 
-async function saveEdit(payload: { name: string; hemisphere: Hemisphere; nativeFruit: NativeFruit | ''; weatherSeed: string }) {
-  if (!village.value) return
-  editBusy.value = true
-  try {
-    const seed = payload.weatherSeed ? parseInt(payload.weatherSeed, 10) : undefined
-    const parsedSeed = seed && !isNaN(seed) ? seed : undefined
-    await villageStore.updateVillage(village.value.id, {
-      name: payload.name,
-      hemisphere: payload.hemisphere,
-      nativeFruit: payload.nativeFruit || undefined,
-      weatherSeed: parsedSeed ?? null,
-    })
-    village.value = { ...village.value, name: payload.name, hemisphere: payload.hemisphere, nativeFruit: payload.nativeFruit || null, weatherSeed: parsedSeed ?? null }
-    editModalOpen.value = false
-  } finally {
-    editBusy.value = false
-  }
+async function saveEdit() {
+	if (!village.value || !villageFormRef.value?.valid) return;
+	editBusy.value = true;
+	try {
+		const payload = villageFormRef.value.getPayload();
+		const seed = payload.weatherSeed ? parseInt(payload.weatherSeed, 10) : undefined;
+		const parsedSeed = seed && !Number.isNaN(seed) ? seed : undefined;
+		const excludedCategories = trackingFormRef.value?.getExcluded() ?? [];
+		await villageStore.updateVillage(village.value.id, {
+			name: payload.name,
+			hemisphere: payload.hemisphere,
+			nativeFruit: payload.nativeFruit || undefined,
+			weatherSeed: parsedSeed ?? null,
+			excludedCategories,
+		});
+		village.value = {
+			...village.value,
+			name: payload.name,
+			hemisphere: payload.hemisphere,
+			nativeFruit: payload.nativeFruit || null,
+			weatherSeed: parsedSeed ?? null,
+			excludedCategories,
+		};
+		editModalOpen.value = false;
+	} finally {
+		editBusy.value = false;
+	}
 }
 
 // Delete confirm modal
-const deleteModalOpen = ref(false)
-const deleteReady = ref(false)
-const deleting = ref(false)
-let deleteTimer: ReturnType<typeof setTimeout> | null = null
+const deleteModalOpen = ref(false);
+const deleteReady = ref(false);
+const deleting = ref(false);
+let deleteTimer: ReturnType<typeof setTimeout> | null = null;
 
 function openDeleteConfirm() {
-  deleteReady.value = false
-  deleteModalOpen.value = true
-  if (deleteTimer) clearTimeout(deleteTimer)
-  deleteTimer = setTimeout(() => { deleteReady.value = true }, 1000)
+	deleteReady.value = false;
+	deleteModalOpen.value = true;
+	if (deleteTimer) clearTimeout(deleteTimer);
+	deleteTimer = setTimeout(() => {
+		deleteReady.value = true;
+	}, 1000);
 }
 
 function closeDeleteConfirm() {
-  deleteModalOpen.value = false
-  deleteReady.value = false
-  if (deleteTimer) { clearTimeout(deleteTimer); deleteTimer = null }
+	deleteModalOpen.value = false;
+	deleteReady.value = false;
+	if (deleteTimer) {
+		clearTimeout(deleteTimer);
+		deleteTimer = null;
+	}
 }
 
 async function confirmDelete() {
-  if (!village.value || !deleteReady.value) return
-  deleting.value = true
-  try {
-    await villageStore.deleteVillage(village.value.id)
-    deleteModalOpen.value = false
-    router.push('/villages')
-  } finally {
-    deleting.value = false
-  }
+	if (!village.value || !deleteReady.value) return;
+	deleting.value = true;
+	try {
+		await villageStore.deleteVillage(village.value.id);
+		deleteModalOpen.value = false;
+		router.push("/villages");
+	} finally {
+		deleting.value = false;
+	}
 }
 
-const accessDenied = ref(false)
+const accessDenied = ref(false);
 
 async function fetchData() {
-  loading.value = true
-  accessDenied.value = false
-  try {
-    const [villageInfo] = await Promise.all([
-      collectionsApi.villageInfo(villageId.value),
-      collectionStore.fetchForVillage(villageId.value, true),
-      itemStore.fetchCategorySummary(),
-    ])
-    village.value = villageInfo
-    const villageEntries = collectionStore.getEntries(villageId.value)
+	loading.value = true;
+	accessDenied.value = false;
+	try {
+		const [villageInfo] = await Promise.all([
+			collectionsApi.villageInfo(villageId.value),
+			collectionStore.fetchForVillage(villageId.value, true),
+			itemStore.fetchCategorySummary(),
+		]);
+		village.value = villageInfo;
+		const villageEntries = collectionStore.getEntries(villageId.value);
 
-    // Resolve current villagers
-    const currentVillagerEntries = villageEntries.filter(
-      e => e.category === 'villager' && e.status === 'current'
-    )
-    if (currentVillagerEntries.length > 0) {
-      const resolved = await itemStore.fetchItemsByIds(currentVillagerEntries.map(e => e.itemId))
-      villagerItems.value = resolved.sort((a, b) => a.name.localeCompare(b.name))
-    } else {
-      villagerItems.value = []
-    }
+		// Resolve current villagers
+		const currentVillagerEntries = villageEntries.filter(
+			(e) => e.category === "villager" && e.status === "current",
+		);
+		if (currentVillagerEntries.length > 0) {
+			const resolved = await itemStore.fetchItemsByIds(
+				currentVillagerEntries.map((e) => e.itemId),
+			);
+			villagerItems.value = resolved.sort((a, b) => a.name.localeCompare(b.name));
+		} else {
+			villagerItems.value = [];
+		}
 
-    // Resolve wishlisted items
-    const wishlistEntries = villageEntries.filter(e => e.wishlisted)
-    if (wishlistEntries.length > 0) {
-      const resolved = await itemStore.fetchItemsByIds(wishlistEntries.map(e => e.itemId))
-      wishlistItems.value = resolved.sort((a, b) => a.name.localeCompare(b.name))
-    } else {
-      wishlistItems.value = []
-    }
-  } catch (err: any) {
-    if (err?.status === 403) {
-      accessDenied.value = true
-    } else {
-      village.value = null
-    }
-  } finally {
-    loading.value = false
-  }
+		// Resolve wishlisted items
+		const wishlistEntries = villageEntries.filter((e) => e.wishlisted);
+		if (wishlistEntries.length > 0) {
+			const resolved = await itemStore.fetchItemsByIds(wishlistEntries.map((e) => e.itemId));
+			wishlistItems.value = resolved.sort((a, b) => a.name.localeCompare(b.name));
+		} else {
+			wishlistItems.value = [];
+		}
+	} catch (err: any) {
+		if (err?.status === 403) {
+			accessDenied.value = true;
+		} else {
+			village.value = null;
+		}
+	} finally {
+		loading.value = false;
+	}
 }
 
-watch(villageId, () => fetchData(), { immediate: true })
+watch(villageId, () => fetchData(), { immediate: true });
 
 // Progress helpers — sourced from the shared store so live updates flow in
 function collectedCount(category: ItemCategory): number {
-  return collectionStore.collectedCount(villageId.value, category)
+	return collectionStore.collectedCount(villageId.value, category);
 }
 
 function totalCount(category: ItemCategory): number {
-  return itemStore.getCategoryCount(category)
+	return itemStore.getCategoryCount(category);
 }
 
-function groupProgress(categories: ItemCategory[]): { collected: number; total: number } {
-  let collected = 0
-  let total = 0
-  for (const cat of categories) {
-    collected += collectedCount(cat)
-    total += totalCount(cat)
-  }
-  return { collected, total }
+const excludedCategories = computed(() => getExcludedCategories(village.value));
+
+function groupProgress(categories: ItemCategory[]): {
+	collected: number;
+	total: number;
+} {
+	let collected = 0;
+	let total = 0;
+	for (const cat of categories) {
+		if (excludedCategories.value.has(cat)) continue;
+		collected += collectedCount(cat);
+		total += totalCount(cat);
+	}
+	return { collected, total };
 }
 
 function percentage(collected: number, total: number): number {
-  if (total === 0) return 0
-  return Math.round((collected / total) * 100)
+	if (total === 0) return 0;
+	return Math.round((collected / total) * 100);
 }
 
-// Detail modal
-const selectedItem = ref<GameItem | null>(null)
-const modalOpen = ref(false)
+/** Tree-derived group list shared with the mega menu and other
+ *  progress surfaces — one entry per top-level collection tree node,
+ *  each with its immediate children flattened to item categories. */
+const collectionGroups = computed(() => getCollectionGroups());
 
+/** Sum all itemCategories under a group so the top progress bar and
+ *  summary text reflect every card beneath it. Deduped upstream in
+ *  collectSources, so the sum is safe even when a child spans several
+ *  categories. */
+function categoriesForGroup(group: { children: Array<{ itemCategories: ItemCategory[] }> }): ItemCategory[] {
+	const set = new Set<ItemCategory>();
+	for (const child of group.children) {
+		for (const cat of child.itemCategories) set.add(cat);
+	}
+	return [...set];
+}
+
+function routeForNode(node: CategoryNode) {
+	const segs = pathForNode(node);
+	return {
+		name: "collection" as const,
+		params: {
+			villageId: villageId.value,
+			top: segs[0] ?? "",
+			mid: segs[1] ?? "",
+			leaf: segs[2] ?? "",
+		},
+	};
+}
+
+/** Cap per wishlist bucket — keeps the village page compact. Chosen so a
+ *  bucket fills two rows of a 4-column grid: 7 items + a "+N more" tile. */
+const WISHLIST_BUCKET_CAP = 7;
+
+/** Canonical item-category order, derived by walking the collection tree
+ *  depth-first. Matches the ordering used by the tree-driven progress
+ *  surfaces below. */
+const CATEGORY_ORDER: ItemCategory[] = (() => {
+	const order: ItemCategory[] = [];
+	const seen = new Set<ItemCategory>();
+	function walk(n: CategoryNode) {
+		if (n.itemCategory && !seen.has(n.itemCategory)) {
+			seen.add(n.itemCategory);
+			order.push(n.itemCategory);
+		}
+		for (const child of n.children ?? []) walk(child);
+	}
+	walk(COLLECTION_TREE);
+	return order;
+})();
+
+/** Shallowest node that either IS a leaf for this category, or has a
+ *  direct child leaf for it. "Furniture" beats "Furnishings" (Furnishings
+ *  has no direct furniture leaf — it routes through the Furniture parent)
+ *  and beats "Ceiling" (a grandchild leaf). Handles categories that only
+ *  exist as standalone leaves too (Villagers, Flooring). */
+function nodeForCategoryScope(category: ItemCategory): CategoryNode {
+	let best: CategoryNode | null = null;
+	let bestDepth = Infinity;
+	function matches(n: CategoryNode): boolean {
+		if (n.itemCategory === category) return true;
+		for (const child of n.children ?? []) {
+			if (child.itemCategory === category) return true;
+		}
+		return false;
+	}
+	function walk(n: CategoryNode, depth: number) {
+		if (matches(n) && depth < bestDepth) {
+			best = n;
+			bestDepth = depth;
+		}
+		for (const child of n.children ?? []) walk(child, depth + 1);
+	}
+	walk(COLLECTION_TREE, 0);
+	return best ?? COLLECTION_TREE;
+}
+
+interface WishlistBucket {
+	category: ItemCategory;
+	label: string;
+	items: GameItem[];
+	visible: GameItem[];
+	overflow: number;
+	moreRoute: ReturnType<typeof routeForNode> & { query: { status: string } };
+}
+
+const wishlistBuckets = computed<WishlistBucket[]>(() => {
+	const byCat = new Map<ItemCategory, GameItem[]>();
+	for (const item of wishlistItems.value) {
+		const cat = item.category as ItemCategory;
+		const list = byCat.get(cat);
+		if (list) list.push(item);
+		else byCat.set(cat, [item]);
+	}
+	const buckets: WishlistBucket[] = [];
+	for (const cat of CATEGORY_ORDER) {
+		const items = byCat.get(cat);
+		if (!items || items.length === 0) continue;
+		const visible = items.slice(0, WISHLIST_BUCKET_CAP);
+		const overflow = items.length - visible.length;
+		const base = routeForNode(nodeForCategoryScope(cat));
+		buckets.push({
+			category: cat,
+			label: CATEGORY_LABELS[cat],
+			items,
+			visible,
+			overflow,
+			moreRoute: { ...base, query: { status: "wishlisted" } },
+		});
+	}
+	return buckets;
+});
+
+// Detail modal — global store, shared across the app.
 function openDetail(item: GameItem) {
-  selectedItem.value = item
-  modalOpen.value = true
+	itemDetailStore.open(item, { contextVillageId: villageId.value });
 }
 </script>
 
@@ -244,16 +393,45 @@ function openDetail(item: GameItem) {
       <Modal :open="editModalOpen" @close="editModalOpen = false">
         <h2 class="modal-title">Edit village</h2>
         <VillageForm
+          ref="villageFormRef"
           :initial-name="editInitialName"
           :initial-hemisphere="editInitialHemisphere"
           :initial-fruit="editInitialFruit"
           :initial-weather-seed="editInitialWeatherSeed"
-          submit-label="Save"
           :existing-names="editExistingNames"
           :loading="editBusy"
-          @submit="saveEdit"
-          @cancel="editModalOpen = false"
+          hide-actions
         />
+
+        <div class="tracking-section">
+          <button type="button" class="tracking-toggle" @click="trackingExpanded = !trackingExpanded">
+            <component :is="trackingExpanded ? ChevronDown : ChevronRight" :size="14" />
+            <span class="tracking-section-title">Tracked Categories</span>
+          </button>
+          <template v-if="trackingExpanded">
+            <p class="tracking-section-hint">Choose which categories count toward completion progress.</p>
+            <CategoryTrackingForm
+              ref="trackingFormRef"
+              :excluded-categories="village.excludedCategories"
+            />
+          </template>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="ac-btn ac-btn--primary ac-btn--sm"
+            :disabled="editBusy || !villageFormRef?.valid"
+            @click="saveEdit"
+          >
+            <Check :size="14" />
+            Save
+          </button>
+          <button type="button" class="ac-btn ac-btn--ghost ac-btn--sm" @click="editModalOpen = false">
+            <X :size="14" />
+            Cancel
+          </button>
+        </div>
       </Modal>
 
       <!-- Delete confirm modal -->
@@ -307,45 +485,64 @@ function openDetail(item: GameItem) {
             />
             <div class="villager-info">
               <span class="villager-name">{{ v.name }}</span>
-              <span class="villager-species text-meta">{{ (v.data as any)?.species }} · {{ (v.data as any)?.personality }}</span>
+              <span class="villager-species text-meta">{{ (v.data as any)?.species }} · {{ enumLabel("Personality", (v.data as any)?.personality) }}</span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Wishlist -->
-      <section v-if="wishlistItems.length > 0" class="wishlist-section">
+      <section v-if="wishlistBuckets.length > 0" class="wishlist-section">
         <h2 class="section-title"><Heart :size="16" /> Wishlist</h2>
-        <div class="wishlist-grid">
-          <div
-            v-for="item in wishlistItems"
-            :key="item.id"
-            class="wishlist-item"
-            @click="openDetail(item)"
-          >
-            <img
-              v-if="itemImageUrl(item)"
-              :src="itemImageUrl(item)!"
-              :alt="item.name"
-              class="wishlist-item-icon"
-              loading="lazy"
-            />
-            <div class="wishlist-item-text">
-              <span class="wishlist-item-name">{{ item.name }}</span>
-              <span class="wishlist-item-category">{{ CATEGORY_LABELS[item.category as ItemCategory] }}</span>
+        <div
+          v-for="bucket in wishlistBuckets"
+          :key="bucket.category"
+          class="wishlist-bucket"
+        >
+          <div class="wishlist-bucket-header">
+            <RouterLink :to="bucket.moreRoute" class="subsection-title">
+              {{ bucket.label }}
+            </RouterLink>
+            <span class="wishlist-bucket-count">{{ bucket.items.length }}</span>
+          </div>
+          <div class="wishlist-grid">
+            <div
+              v-for="item in bucket.visible"
+              :key="item.id"
+              class="wishlist-item"
+              @click="openDetail(item)"
+            >
+              <ItemImage
+                v-if="itemImageUrl(item)"
+                :item="item"
+                :alt="item.name"
+                img-class="wishlist-item-icon"
+              />
+              <div class="wishlist-item-text">
+                <span class="wishlist-item-name">{{ item.name }}</span>
+              </div>
             </div>
+            <RouterLink
+              v-if="bucket.overflow > 0"
+              :to="bucket.moreRoute"
+              class="wishlist-item wishlist-more"
+            >
+              <span class="wishlist-more-label">+{{ bucket.overflow }} more</span>
+            </RouterLink>
           </div>
         </div>
       </section>
 
       <!-- Collection progress -->
       <section class="progress-sections">
-        <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="progress-group">
+        <div v-for="group in collectionGroups" :key="group.node.id" class="progress-group">
           <div class="group-header">
-            <h2 class="subsection-title">{{ group.label }}</h2>
+            <RouterLink :to="routeForNode(group.node)" class="subsection-title">
+              {{ group.node.label }}
+            </RouterLink>
             <span class="group-summary">
-              {{ groupProgress(group.categories).collected }}
-              / {{ groupProgress(group.categories).total }}
+              {{ groupProgress(categoriesForGroup(group)).collected }}
+              / {{ groupProgress(categoriesForGroup(group)).total }}
             </span>
           </div>
 
@@ -354,8 +551,8 @@ function openDetail(item: GameItem) {
               class="group-progress-fill"
               :style="{
                 width: percentage(
-                  groupProgress(group.categories).collected,
-                  groupProgress(group.categories).total
+                  groupProgress(categoriesForGroup(group)).collected,
+                  groupProgress(categoriesForGroup(group)).total
                 ) + '%'
               }"
             />
@@ -363,33 +560,33 @@ function openDetail(item: GameItem) {
 
           <div class="progress-cards">
             <RouterLink
-              v-for="cat in group.categories"
-              :key="cat"
-              :to="`/v/${village.id}/collection/${cat}`"
+              v-for="child in group.children"
+              :key="child.node.id"
+              :to="routeForNode(child.node)"
               class="progress-card"
             >
-              <span class="card-label">{{ CATEGORY_LABELS[cat] }}</span>
+              <span class="card-label">{{ child.node.label }}</span>
               <div class="progress-bar">
                 <div
                   class="progress-fill"
-                  :style="{ width: percentage(collectedCount(cat), totalCount(cat)) + '%' }"
+                  :style="{
+                    width: percentage(
+                      groupProgress(child.itemCategories).collected,
+                      groupProgress(child.itemCategories).total,
+                    ) + '%',
+                  }"
                 />
               </div>
               <span class="card-count">
-                {{ collectedCount(cat) }} / {{ totalCount(cat) }}
+                {{ groupProgress(child.itemCategories).collected }}
+                / {{ groupProgress(child.itemCategories).total }}
               </span>
             </RouterLink>
           </div>
         </div>
       </section>
 
-      <!-- Detail modal -->
-      <ItemDetailModal
-        :item="selectedItem"
-        :open="modalOpen"
-        :context-village-id="villageId"
-        @close="modalOpen = false"
-      />
+      <!-- Detail modal is mounted globally in App.vue via useItemDetailStore. -->
     </template>
   </div>
 </template>
@@ -616,10 +813,52 @@ function openDetail(item: GameItem) {
   color: var(--color-rose-400);
 }
 
+.wishlist-bucket {
+  margin-top: var(--space-5);
+}
+
+.wishlist-bucket:first-of-type {
+  margin-top: var(--space-3);
+}
+
+.wishlist-bucket-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.wishlist-bucket-count {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent-text-muted);
+}
+
 .wishlist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3);
+}
+
+@media (max-width: 48rem) {
+  .wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wishlist-more {
+  justify-content: center;
+  color: var(--accent-text-muted);
+  text-decoration: none;
+}
+
+.wishlist-more:hover {
+  color: var(--accent-text);
+}
+
+.wishlist-more-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
 .wishlist-item {
@@ -638,7 +877,8 @@ function openDetail(item: GameItem) {
   transform: translateY(-1px);
 }
 
-.wishlist-item-icon {
+.wishlist-item-icon,
+:deep(.wishlist-item-icon) {
   width: 1.75rem;
   height: 1.75rem;
   object-fit: contain;
@@ -658,12 +898,6 @@ function openDetail(item: GameItem) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.wishlist-item-category {
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-normal);
-  color: var(--accent-text-muted);
 }
 
 /* Progress */
@@ -756,5 +990,48 @@ function openDetail(item: GameItem) {
   font-size: var(--text-sm);
   font-weight: var(--weight-normal);
   color: var(--accent-text-muted);
+}
+
+/* Edit modal actions */
+
+.form-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* Category tracking section in edit modal */
+
+.tracking-section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid color-mix(in srgb, var(--accent-text-muted) 15%, transparent);
+}
+
+.tracking-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+}
+
+.tracking-toggle:hover {
+  color: var(--accent-primary);
+}
+
+.tracking-section-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.tracking-section-hint {
+  font-size: var(--text-xs);
+  color: var(--accent-text-muted);
+  margin: var(--space-2) 0 var(--space-4);
 }
 </style>

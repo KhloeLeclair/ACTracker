@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { useTheme, type ThemeMode } from '@/composables/useTheme'
-import { Sun, Moon, Monitor } from 'lucide-vue-next'
+import { Monitor, Moon, Sun } from "lucide-vue-next";
+import { type ThemeMode, useTheme } from "@/composables/useTheme";
 
-const { mode, isDark, setTheme } = useTheme()
+const { mode, isDark, setTheme } = useTheme();
 
 const modes: { value: ThemeMode; label: string }[] = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'system', label: 'System' },
-]
+	{ value: "light", label: "Light" },
+	{ value: "dark", label: "Dark" },
+	{ value: "system", label: "System" },
+];
 
 function cycle() {
-  const order: ThemeMode[] = ['system', 'light', 'dark']
-  const idx = order.indexOf(mode.value)
-  setTheme(order[(idx + 1) % order.length])
+	const order: ThemeMode[] = ["system", "light", "dark"];
+	const idx = order.indexOf(mode.value);
+	setTheme(order[(idx + 1) % order.length]);
 }
 </script>
 

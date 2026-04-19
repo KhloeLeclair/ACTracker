@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
-import { useDebounceFn } from '@vueuse/core'
-import { search as searchApi, type SearchResponse } from '@/lib/api'
-import { itemImageUrl } from '@shared/item-image'
-import { CATEGORY_LABELS } from '@shared/constants'
-import { useItemName } from '@/composables/useItemName'
-import { useItemDetailStore } from '@/stores/itemDetail'
-import type { GameItem, ItemCategory } from '@shared/types'
-import { Search, X, CornerDownLeft } from 'lucide-vue-next'
+import { CATEGORY_LABELS } from "@shared/constants";
+import { itemImageUrl } from "@shared/item-image";
+import {
+	extractTextQuery,
+	hasTagClauses,
+	parseQuery,
+	search as runSearch,
+} from "@shared/item-search";
+import type { GameItem, ItemCategory } from "@shared/types";
+import { useDebounceFn } from "@vueuse/core";
+import { CornerDownLeft, Search, X } from "lucide-vue-next";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import ItemImage from "@/components/collection/ItemImage.vue";
+import { useItemName } from "@/composables/useItemName";
+import { type SearchResponse, search as searchApi } from "@/lib/api";
+import { useItemDetailStore } from "@/stores/itemDetail";
+import { useItemStore } from "@/stores/items";
 
 /**
  * Global header search. Queries items + the user's villages + friends through
@@ -16,165 +24,220 @@ import { Search, X, CornerDownLeft } from 'lucide-vue-next'
  * focuses the input. Clicking a result navigates to the relevant page.
  */
 
-const router = useRouter()
-const itemDetail = useItemDetailStore()
-const { formatName } = useItemName(ref(null))
+const router = useRouter();
+const itemDetail = useItemDetailStore();
+const itemStore = useItemStore();
+const { formatName } = useItemName(ref(null));
 
-const query = ref('')
-const open = ref(false)
-const loading = ref(false)
-const results = ref<SearchResponse>({})
-const activeIndex = ref(0)
-const inputRef = ref<HTMLInputElement | null>(null)
-const rootRef = ref<HTMLElement | null>(null)
+const query = ref("");
+const open = ref(false);
+const loading = ref(false);
+const results = ref<SearchResponse>({});
+const activeIndex = ref(0);
+const inputRef = ref<HTMLInputElement | null>(null);
+const rootRef = ref<HTMLElement | null>(null);
 
-let activeAbort: AbortController | null = null
+let activeAbort: AbortController | null = null;
+
+const ITEM_LIMIT = 8;
+
+/** Eagerly load every catalog category so client-side search has the
+ *  full item set to work against. Fires once per session — the JSON
+ *  files are HTTP-cached so repeat visits are effectively free. Fire
+ *  and forget; doSearch awaits this promise so the first search after
+ *  mount still returns correct results even if the warm-up is in
+ *  flight. */
+let catalogWarm: Promise<unknown> | null = null;
+function ensureCatalog(): Promise<unknown> {
+	if (!catalogWarm) {
+		catalogWarm = (async () => {
+			const summary = await itemStore.fetchCategorySummary();
+			await Promise.all(
+				summary.map((s) => itemStore.fetchCategory(s.category as ItemCategory)),
+			);
+		})();
+	}
+	return catalogWarm;
+}
 
 const doSearch = useDebounceFn(async () => {
-  const q = query.value.trim()
-  if (q.length < 2) {
-    results.value = {}
-    loading.value = false
-    return
-  }
-  activeAbort?.abort()
-  const controller = new AbortController()
-  activeAbort = controller
-  loading.value = true
-  try {
-    const res = await searchApi.query(q, {
-      include: ['items', 'villages', 'friends'],
-      itemLimit: 8,
-      villageLimit: 5,
-      friendLimit: 5,
-      signal: controller.signal,
-    })
-    if (controller.signal.aborted) return
-    results.value = res
-    activeIndex.value = 0
-  } catch (err: any) {
-    if (err?.name === 'AbortError') return
-    results.value = {}
-  } finally {
-    if (activeAbort === controller) activeAbort = null
-    loading.value = false
-  }
-}, 200)
+	const raw = query.value.trim();
+	if (raw.length < 2) {
+		results.value = {};
+		loading.value = false;
+		return;
+	}
+	activeAbort?.abort();
+	const controller = new AbortController();
+	activeAbort = controller;
+	loading.value = true;
+
+	// Parse once and fan out. Items always run client-side against the
+	// static catalog. Villages/friends only get a server round-trip when
+	// the query is pure free text — any tag operator means the user is
+	// item-searching and those data sources don't carry tags anyway, so
+	// a server call would just return zero results.
+	const parsed = parseQuery(raw);
+	const textOnly = extractTextQuery(parsed);
+	const shouldQueryServer = !hasTagClauses(parsed) && textOnly.length >= 2;
+
+	try {
+		const [serverRes] = await Promise.all([
+			shouldQueryServer
+				? searchApi.query(textOnly, {
+						include: ["villages", "friends"],
+						villageLimit: 5,
+						friendLimit: 5,
+						signal: controller.signal,
+					})
+				: Promise.resolve({ villages: [], friends: [] }),
+			ensureCatalog(),
+		]);
+		if (controller.signal.aborted) return;
+
+		const itemIds = parsed.empty
+			? []
+			: runSearch(itemStore.searchIndex, parsed, { limit: ITEM_LIMIT });
+		const items: GameItem[] = [];
+		for (const id of itemIds) {
+			const item = itemStore.getItem(id);
+			if (item) items.push(item);
+		}
+
+		results.value = {
+			items,
+			villages: serverRes.villages,
+			friends: serverRes.friends,
+		};
+		activeIndex.value = 0;
+	} catch (err: any) {
+		if (err?.name === "AbortError") return;
+		results.value = {};
+	} finally {
+		if (activeAbort === controller) activeAbort = null;
+		loading.value = false;
+	}
+}, 200);
 
 watch(query, () => {
-  if (query.value.trim().length >= 2) {
-    loading.value = true
-    doSearch()
-  } else {
-    results.value = {}
-    loading.value = false
-  }
-})
+	if (query.value.trim().length >= 2) {
+		loading.value = true;
+		doSearch();
+	} else {
+		results.value = {};
+		loading.value = false;
+	}
+});
 
 // Flat list of hits (items → villages → friends) for keyboard navigation.
 interface FlatHit {
-  kind: 'item' | 'village' | 'friend'
-  index: number // index into its source array
+	kind: "item" | "village" | "friend";
+	index: number; // index into its source array
 }
 const flatHits = computed<FlatHit[]>(() => {
-  const flat: FlatHit[] = []
-  ;(results.value.items ?? []).forEach((_, i) => flat.push({ kind: 'item', index: i }))
-  ;(results.value.villages ?? []).forEach((_, i) => flat.push({ kind: 'village', index: i }))
-  ;(results.value.friends ?? []).forEach((_, i) => flat.push({ kind: 'friend', index: i }))
-  return flat
-})
+	const flat: FlatHit[] = [];
+	(results.value.items ?? []).forEach((_, i) => flat.push({ kind: "item", index: i }));
+	(results.value.villages ?? []).forEach((_, i) => flat.push({ kind: "village", index: i }));
+	(results.value.friends ?? []).forEach((_, i) => flat.push({ kind: "friend", index: i }));
+	return flat;
+});
 
-const hasAnyResults = computed(() => flatHits.value.length > 0)
+const hasAnyResults = computed(() => flatHits.value.length > 0);
 
-function isActive(kind: FlatHit['kind'], index: number) {
-  const hit = flatHits.value[activeIndex.value]
-  return hit && hit.kind === kind && hit.index === index
+function isActive(kind: FlatHit["kind"], index: number) {
+	const hit = flatHits.value[activeIndex.value];
+	return hit && hit.kind === kind && hit.index === index;
 }
 
 function navigateItem(item: GameItem) {
-  itemDetail.open(item)
-  close()
+	itemDetail.open(item);
+	close();
 }
 
 function viewAllResults() {
-  const q = query.value.trim()
-  if (q.length < 2) return
-  router.push({ name: 'search', query: { q } })
-  close()
+	const q = query.value.trim();
+	if (q.length < 2) return;
+	router.push({ name: "search", query: { q } });
+	close();
 }
 
 function navigateVillage(villageId: string) {
-  router.push(`/v/${villageId}`)
-  close()
+	router.push(`/v/${villageId}`);
+	close();
 }
 
 function navigateFriend(slug: string | null, id: string) {
-  if (slug) {
-    router.push(`/u/${slug}`)
-  } else {
-    // No share slug — fall back to the friend's first village via ID-based
-    // lookup. The friends page handles the case where they haven't opted in.
-    router.push(`/friends?focus=${id}`)
-  }
-  close()
+	if (slug) {
+		router.push(`/u/${slug}`);
+	} else {
+		// No share slug — fall back to the friend's first village via ID-based
+		// lookup. The friends page handles the case where they haven't opted in.
+		router.push(`/friends?focus=${id}`);
+	}
+	close();
 }
 
 function openAndFocus() {
-  open.value = true
-  nextTick(() => inputRef.value?.focus())
+	open.value = true;
+	nextTick(() => inputRef.value?.focus());
 }
 
 function close() {
-  open.value = false
-  query.value = ''
-  results.value = {}
-  activeIndex.value = 0
+	open.value = false;
+	query.value = "";
+	results.value = {};
+	activeIndex.value = 0;
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    close()
-    return
-  }
-  if (e.key === 'Enter') {
-    // Enter always goes to the full search page regardless of highlight
-    // state — use arrow-keys + click (or the explicit "View all" row) to
-    // pick an individual result.
-    e.preventDefault()
-    viewAllResults()
-    return
-  }
-  if (!hasAnyResults.value) return
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
-    activeIndex.value = (activeIndex.value + 1) % flatHits.value.length
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault()
-    activeIndex.value = (activeIndex.value - 1 + flatHits.value.length) % flatHits.value.length
-  }
+	if (e.key === "Escape") {
+		close();
+		return;
+	}
+	if (e.key === "Enter") {
+		// Enter always goes to the full search page regardless of highlight
+		// state — use arrow-keys + click (or the explicit "View all" row) to
+		// pick an individual result.
+		e.preventDefault();
+		viewAllResults();
+		return;
+	}
+	if (!hasAnyResults.value) return;
+	if (e.key === "ArrowDown") {
+		e.preventDefault();
+		activeIndex.value = (activeIndex.value + 1) % flatHits.value.length;
+	} else if (e.key === "ArrowUp") {
+		e.preventDefault();
+		activeIndex.value = (activeIndex.value - 1 + flatHits.value.length) % flatHits.value.length;
+	}
 }
 
 function onGlobalKeydown(e: KeyboardEvent) {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault()
-    openAndFocus()
-  }
+	if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+		e.preventDefault();
+		openAndFocus();
+	}
 }
 
 function onDocumentClick(e: MouseEvent) {
-  if (!open.value) return
-  const path = e.composedPath()
-  if (rootRef.value && !path.includes(rootRef.value)) close()
+	if (!open.value) return;
+	const path = e.composedPath();
+	if (rootRef.value && !path.includes(rootRef.value)) close();
 }
 
 onMounted(() => {
-  document.addEventListener('keydown', onGlobalKeydown)
-  document.addEventListener('click', onDocumentClick)
-})
+	document.addEventListener("keydown", onGlobalKeydown);
+	document.addEventListener("click", onDocumentClick);
+	// Warm the catalog in the background so the first search is instant.
+	// Fire and forget — doSearch awaits it anyway if it hasn't finished.
+	ensureCatalog().catch(() => {
+		/* non-critical */
+	});
+});
 onUnmounted(() => {
-  document.removeEventListener('keydown', onGlobalKeydown)
-  document.removeEventListener('click', onDocumentClick)
-})
+	document.removeEventListener("keydown", onGlobalKeydown);
+	document.removeEventListener("click", onDocumentClick);
+});
 </script>
 
 <template>
@@ -220,12 +283,11 @@ onUnmounted(() => {
               @click="navigateItem(item)"
               @mouseenter="activeIndex = idx"
             >
-              <img
+              <ItemImage
                 v-if="itemImageUrl(item)"
-                :src="itemImageUrl(item)!"
+                :item="item"
                 :alt="item.name"
-                class="gs-thumb"
-                loading="lazy"
+                img-class="gs-thumb"
               />
               <span class="gs-name">{{ formatName(item.name) }}</span>
               <span class="gs-meta">{{ CATEGORY_LABELS[item.category as ItemCategory] ?? item.category }}</span>
@@ -432,7 +494,8 @@ onUnmounted(() => {
   background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
 }
 
-.gs-thumb {
+.gs-thumb,
+:deep(.gs-thumb) {
   width: 1.75rem;
   height: 1.75rem;
   object-fit: contain;

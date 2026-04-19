@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import type { Village } from '@shared/types'
-import { turnips as turnipsApi, type TurnipWeek } from '@/lib/api'
-import { predict, currentSlotIndex, SLOT_LABELS, weekStartISO } from '@shared/turnips/predict'
-import { TrendingUp, ChevronRight } from 'lucide-vue-next'
+import { currentSlotIndex, predict, SLOT_LABELS, weekStartISO } from "@shared/turnips/predict";
+import type { Village } from "@shared/types";
+import { ChevronRight, TrendingUp } from "lucide-vue-next";
+import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { type TurnipWeek, turnips as turnipsApi } from "@/lib/api";
 
 /**
  * Per-village turnip summary card. Used on both the dashboard and the
@@ -20,86 +20,86 @@ import { TrendingUp, ChevronRight } from 'lucide-vue-next'
  */
 
 const props = withDefaults(
-  defineProps<{
-    village: Village
-    week?: TurnipWeek | null
-    showVillageName?: boolean
-  }>(),
-  { showVillageName: true, week: undefined },
-)
+	defineProps<{
+		village: Village;
+		week?: TurnipWeek | null;
+		showVillageName?: boolean;
+	}>(),
+	{ showVillageName: true, week: undefined },
+);
 
-const router = useRouter()
+const router = useRouter();
 
 // ── Self-fetch when `week` isn't provided ──
-const fetchedWeek = ref<TurnipWeek | null>(null)
-const loaded = ref(false)
-const isControlled = computed(() => props.week !== undefined)
+const fetchedWeek = ref<TurnipWeek | null>(null);
+const loaded = ref(false);
+const isControlled = computed(() => props.week !== undefined);
 
 watch(
-  () => [props.village.id, isControlled.value] as const,
-  async ([villageId, controlled]) => {
-    if (controlled) {
-      loaded.value = true
-      return
-    }
-    loaded.value = false
-    try {
-      fetchedWeek.value = await turnipsApi.get(villageId, weekStartISO(new Date()))
-    } catch {
-      fetchedWeek.value = null
-    } finally {
-      loaded.value = true
-    }
-  },
-  { immediate: true },
-)
+	() => [props.village.id, isControlled.value] as const,
+	async ([villageId, controlled]) => {
+		if (controlled) {
+			loaded.value = true;
+			return;
+		}
+		loaded.value = false;
+		try {
+			fetchedWeek.value = await turnipsApi.get(villageId, weekStartISO(new Date()));
+		} catch {
+			fetchedWeek.value = null;
+		} finally {
+			loaded.value = true;
+		}
+	},
+	{ immediate: true },
+);
 
 const week = computed<TurnipWeek | null>(() =>
-  isControlled.value ? props.week ?? null : fetchedWeek.value,
-)
+	isControlled.value ? (props.week ?? null) : fetchedWeek.value,
+);
 
 // ── Prediction ──
-const slot = computed(() => currentSlotIndex(new Date()))
-const isSunday = computed(() => new Date().getDay() === 0)
+const slot = computed(() => currentSlotIndex(new Date()));
+const isSunday = computed(() => new Date().getDay() === 0);
 
 const prediction = computed(() => {
-  if (!week.value) return null
-  return predict(
-    week.value.pattern,
-    week.value.previousPattern,
-    week.value.buyPrice,
-    week.value.sellPrices ?? Array(12).fill(null),
-  )
-})
+	if (!week.value) return null;
+	return predict(
+		week.value.pattern,
+		week.value.previousPattern,
+		week.value.buyPrice,
+		week.value.sellPrices ?? Array(12).fill(null),
+	);
+});
 
 const currentPrice = computed<number | null>(() => {
-  if (slot.value === null) return null
-  return week.value?.sellPrices?.[slot.value] ?? null
-})
+	if (slot.value === null) return null;
+	return week.value?.sellPrices?.[slot.value] ?? null;
+});
 
-const recommendation = computed<'sell' | 'hold' | null>(() => {
-  if (isSunday.value) return null
-  if (currentPrice.value == null) return null
-  const best = prediction.value?.bestSlotMax ?? 0
-  // Nothing left to wait for → may as well sell.
-  if (best === 0) return 'sell'
-  return currentPrice.value >= best * 0.95 ? 'sell' : 'hold'
-})
+const recommendation = computed<"sell" | "hold" | null>(() => {
+	if (isSunday.value) return null;
+	if (currentPrice.value == null) return null;
+	const best = prediction.value?.bestSlotMax ?? 0;
+	// Nothing left to wait for → may as well sell.
+	if (best === 0) return "sell";
+	return currentPrice.value >= best * 0.95 ? "sell" : "hold";
+});
 
 const bestRemainingLabel = computed(() => {
-  const p = prediction.value
-  if (!p || p.bestSlotIndex === null) return null
-  return `${SLOT_LABELS[p.bestSlotIndex]}: up to ${p.bestSlotMax}`
-})
+	const p = prediction.value;
+	if (!p || p.bestSlotIndex === null) return null;
+	return `${SLOT_LABELS[p.bestSlotIndex]}: up to ${p.bestSlotMax}`;
+});
 
 const hasData = computed(() => {
-  if (!loaded.value || !week.value) return false
-  if (week.value.buyPrice != null) return true
-  return (week.value.sellPrices ?? []).some((s) => s != null)
-})
+	if (!loaded.value || !week.value) return false;
+	if (week.value.buyPrice != null) return true;
+	return (week.value.sellPrices ?? []).some((s) => s != null);
+});
 
 function openPage() {
-  router.push(`/v/${props.village.id}/turnips`)
+	router.push(`/v/${props.village.id}/turnips`);
 }
 </script>
 

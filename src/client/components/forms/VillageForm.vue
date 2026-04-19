@@ -1,69 +1,101 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
-import type { Hemisphere, NativeFruit } from '@shared/types'
-import { Check, X } from 'lucide-vue-next'
+import type { Hemisphere, NativeFruit } from "@shared/types";
+import { Check, X } from "lucide-vue-next";
+import { computed, ref, watch } from "vue";
 
-const props = withDefaults(defineProps<{
-  initialName?: string
-  initialHemisphere?: Hemisphere
-  initialFruit?: NativeFruit | ''
-  initialWeatherSeed?: string
-  submitLabel?: string
-  existingNames?: string[]
-  loading?: boolean
-}>(), {
-  initialName: '',
-  initialHemisphere: 'north',
-  initialFruit: '',
-  initialWeatherSeed: '',
-  submitLabel: 'Create',
-  existingNames: () => [],
-  loading: false,
-})
+const props = withDefaults(
+	defineProps<{
+		initialName?: string;
+		initialHemisphere?: Hemisphere;
+		initialFruit?: NativeFruit | "";
+		initialWeatherSeed?: string;
+		submitLabel?: string;
+		existingNames?: string[];
+		loading?: boolean;
+		hideActions?: boolean;
+	}>(),
+	{
+		initialName: "",
+		initialHemisphere: "north",
+		initialFruit: "",
+		initialWeatherSeed: "",
+		submitLabel: "Create",
+		existingNames: () => [],
+		loading: false,
+		hideActions: false,
+	},
+);
 
 const emit = defineEmits<{
-  submit: [payload: { name: string; hemisphere: Hemisphere; nativeFruit: NativeFruit | ''; weatherSeed: string }]
-  cancel: []
-}>()
+	submit: [
+		payload: {
+			name: string;
+			hemisphere: Hemisphere;
+			nativeFruit: NativeFruit | "";
+			weatherSeed: string;
+		},
+	];
+	cancel: [];
+}>();
 
 const fruits: { value: NativeFruit; label: string }[] = [
-  { value: 'apple', label: 'Apples' },
-  { value: 'orange', label: 'Oranges' },
-  { value: 'pear', label: 'Pears' },
-  { value: 'peach', label: 'Peaches' },
-  { value: 'cherry', label: 'Cherries' },
-]
+	{ value: "apple", label: "Apples" },
+	{ value: "orange", label: "Oranges" },
+	{ value: "pear", label: "Pears" },
+	{ value: "peach", label: "Peaches" },
+	{ value: "cherry", label: "Cherries" },
+];
 
-const name = ref(props.initialName)
-const hemisphere = ref<Hemisphere>(props.initialHemisphere)
-const fruit = ref<NativeFruit | ''>(props.initialFruit)
-const weatherSeed = ref(props.initialWeatherSeed)
+const name = ref(props.initialName);
+const hemisphere = ref<Hemisphere>(props.initialHemisphere);
+const fruit = ref<NativeFruit | "">(props.initialFruit);
+const weatherSeed = ref(props.initialWeatherSeed);
 
 // Reset internal state when props change
-watch(() => [props.initialName, props.initialHemisphere, props.initialFruit, props.initialWeatherSeed] as const, ([n, h, f, w]) => {
-  name.value = n
-  hemisphere.value = h
-  fruit.value = f
-  weatherSeed.value = w
-})
+watch(
+	() =>
+		[
+			props.initialName,
+			props.initialHemisphere,
+			props.initialFruit,
+			props.initialWeatherSeed,
+		] as const,
+	([n, h, f, w]) => {
+		name.value = n;
+		hemisphere.value = h;
+		fruit.value = f;
+		weatherSeed.value = w;
+	},
+);
 
 const nameTaken = computed(() => {
-  const trimmed = name.value.trim().toLowerCase()
-  if (!trimmed) return false
-  return props.existingNames.some(n => n.toLowerCase() === trimmed)
-})
+	const trimmed = name.value.trim().toLowerCase();
+	if (!trimmed) return false;
+	return props.existingNames.some((n) => n.toLowerCase() === trimmed);
+});
 
-const valid = computed(() => name.value.trim().length > 0 && !nameTaken.value)
+const valid = computed(() => name.value.trim().length > 0 && !nameTaken.value);
 
 function handleSubmit() {
-  if (!valid.value) return
-  emit('submit', {
-    name: name.value.trim(),
-    hemisphere: hemisphere.value,
-    nativeFruit: fruit.value,
-    weatherSeed: weatherSeed.value,
-  })
+	if (!valid.value) return;
+	emit("submit", {
+		name: name.value.trim(),
+		hemisphere: hemisphere.value,
+		nativeFruit: fruit.value,
+		weatherSeed: weatherSeed.value,
+	});
 }
+
+function getPayload() {
+	return {
+		name: name.value.trim(),
+		hemisphere: hemisphere.value,
+		nativeFruit: fruit.value,
+		weatherSeed: weatherSeed.value,
+	};
+}
+
+defineExpose({ valid, getPayload });
 </script>
 
 <template>
@@ -110,7 +142,7 @@ function handleSubmit() {
         />
       </label>
     </div>
-    <div class="form-actions">
+    <div v-if="!hideActions" class="form-actions">
       <button type="submit" class="ac-btn ac-btn--primary ac-btn--sm" :disabled="loading || !valid">
         <Check :size="14" />
         {{ submitLabel }}

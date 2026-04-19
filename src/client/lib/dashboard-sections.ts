@@ -14,25 +14,25 @@
  */
 
 export interface DashboardSectionDef {
-  id: string
-  label: string
-  /** Flex-basis in rem. At this width the section takes its "ideal" size; the
-   *  layout is free to stretch it wider to fill a row. */
-  minWidth: number
+	id: string;
+	label: string;
+	/** Flex-basis in rem. At this width the section takes its "ideal" size; the
+	 *  layout is free to stretch it wider to fill a row. */
+	minWidth: number;
 }
 
 export const DASHBOARD_SECTIONS: DashboardSectionDef[] = [
-  { id: 'daily-tasks', label: 'Daily Tasks', minWidth: 32 },
-  { id: 'turnips', label: 'Turnips', minWidth: 24 },
-  { id: 'weather', label: 'Weather', minWidth: 32 },
-  { id: 'birthdays', label: 'Birthdays', minWidth: 24 },
-  { id: 'events', label: 'Events & Seasons', minWidth: 24 },
-]
+	{ id: "daily-tasks", label: "Daily Tasks", minWidth: 32 },
+	{ id: "turnips", label: "Turnips", minWidth: 24 },
+	{ id: "weather", label: "Weather", minWidth: 32 },
+	{ id: "birthdays", label: "Birthdays", minWidth: 24 },
+	{ id: "events", label: "Events & Seasons", minWidth: 24 },
+];
 
-export const DASHBOARD_SECTION_IDS = DASHBOARD_SECTIONS.map((s) => s.id)
+export const DASHBOARD_SECTION_IDS = DASHBOARD_SECTIONS.map((s) => s.id);
 
 export function getSectionDef(id: string): DashboardSectionDef | undefined {
-  return DASHBOARD_SECTIONS.find((s) => s.id === id)
+	return DASHBOARD_SECTIONS.find((s) => s.id === id);
 }
 
 /**
@@ -41,22 +41,28 @@ export function getSectionDef(id: string): DashboardSectionDef | undefined {
  * drops any saved ids that don't correspond to a known section.
  */
 export function resolveLayout(
-  saved: { items: Array<{ id: string; hidden?: boolean }> } | null,
-): Array<{ id: string; hidden: boolean }> {
-  const known = new Set(DASHBOARD_SECTION_IDS)
-  const seen = new Set<string>()
-  const out: Array<{ id: string; hidden: boolean }> = []
+	saved: {
+		items: Array<{ id: string; hidden?: boolean; fullWidth?: boolean }>;
+	} | null,
+): Array<{ id: string; hidden: boolean; fullWidth: boolean }> {
+	const known = new Set(DASHBOARD_SECTION_IDS);
+	const seen = new Set<string>();
+	const out: Array<{ id: string; hidden: boolean; fullWidth: boolean }> = [];
 
-  if (saved) {
-    for (const item of saved.items) {
-      if (!known.has(item.id) || seen.has(item.id)) continue
-      out.push({ id: item.id, hidden: item.hidden === true })
-      seen.add(item.id)
-    }
-  }
-  for (const id of DASHBOARD_SECTION_IDS) {
-    if (seen.has(id)) continue
-    out.push({ id, hidden: false })
-  }
-  return out
+	if (saved) {
+		for (const item of saved.items) {
+			if (!known.has(item.id) || seen.has(item.id)) continue;
+			out.push({
+				id: item.id,
+				hidden: item.hidden === true,
+				fullWidth: item.fullWidth === true,
+			});
+			seen.add(item.id);
+		}
+	}
+	for (const id of DASHBOARD_SECTION_IDS) {
+		if (seen.has(id)) continue;
+		out.push({ id, hidden: false, fullWidth: false });
+	}
+	return out;
 }

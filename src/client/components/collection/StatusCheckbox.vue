@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Check, Circle, ChevronRight } from 'lucide-vue-next'
-import { CATEGORY_STATUSES, STATUS_LABELS } from '@shared/constants'
-import type { ItemCategory, CollectionStatus } from '@shared/types'
+import { CATEGORY_STATUSES, STATUS_LABELS } from "@shared/constants";
+import type { CollectionStatus, ItemCategory } from "@shared/types";
+import { Check, Circle } from "lucide-vue-next";
+import { computed } from "vue";
 
 const props = defineProps<{
-  category: ItemCategory
-  status: CollectionStatus | undefined
-  readonly?: boolean
-}>()
+	category: ItemCategory;
+	status: CollectionStatus | undefined;
+	readonly?: boolean;
+}>();
 
 const emit = defineEmits<{
-  cycle: []
-}>()
+	cycle: [];
+}>();
 
-const statuses = computed(() => CATEGORY_STATUSES[props.category])
-const label = computed(() => props.status ? STATUS_LABELS[props.status] : null)
+const statuses = computed(() => CATEGORY_STATUSES[props.category]);
+const label = computed(() => (props.status ? STATUS_LABELS[props.status] : null));
 const isMaxStatus = computed(() => {
-  if (!props.status) return false
-  return props.status === statuses.value[statuses.value.length - 1]
-})
+	if (!props.status) return false;
+	return props.status === statuses.value[statuses.value.length - 1];
+});
 </script>
 
 <template>

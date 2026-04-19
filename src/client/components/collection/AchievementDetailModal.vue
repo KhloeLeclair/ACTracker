@@ -1,189 +1,197 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Modal } from '@/components/ui/modal'
-import { useVillageStore } from '@/stores/village'
-import { useCollectionStore } from '@/stores/collection'
-import { useVillageCacheStore } from '@/stores/villageCache'
-import { collections as collectionsApi } from '@/lib/api'
-import type { GameItem, CollectionEntry } from '@shared/types'
-import AchievementTierDots from './AchievementTierDots.vue'
-import { useItemName } from '@/composables/useItemName'
-import { Circle, Check, MapPin, Heart } from 'lucide-vue-next'
+import type { GameItem } from "@shared/types";
+import { Check, Circle, Heart, MapPin } from "lucide-vue-next";
+import { computed, watch } from "vue";
+import { Modal } from "@/components/ui/modal";
+import { useItemName } from "@/composables/useItemName";
+import { collections as collectionsApi } from "@/lib/api";
+import { useCollectionStore } from "@/stores/collection";
+import { useVillageStore } from "@/stores/village";
+import { useVillageCacheStore } from "@/stores/villageCache";
+import AchievementTierDots from "./AchievementTierDots.vue";
 
 interface AchievementTier {
-  requirement: string
-  reward: string
-  modifier: string
-  noun: string
+	requirement: string;
+	reward: string;
+	modifier: string;
+	noun: string;
 }
 
 const props = defineProps<{
-  item: GameItem | null
-  open: boolean
-  contextVillageId?: string
-}>()
+	item: GameItem | null;
+	open: boolean;
+	contextVillageId?: string;
+}>();
 
 const emit = defineEmits<{
-  close: []
-}>()
+	close: [];
+}>();
 
-const villageStore = useVillageStore()
-const collectionStore = useCollectionStore()
-const villageCache = useVillageCacheStore()
+const villageStore = useVillageStore();
+const collectionStore = useCollectionStore();
+const villageCache = useVillageCacheStore();
 
-const targetVillageId = computed(() =>
-  props.contextVillageId ?? villageStore.villages[0]?.id ?? null
-)
+const targetVillageId = computed(
+	() => props.contextVillageId ?? villageStore.villages[0]?.id ?? null,
+);
 const isOwner = computed(() => {
-  if (!targetVillageId.value) return false
-  return villageStore.villages.some(v => v.id === targetVillageId.value)
-})
+	if (!targetVillageId.value) return false;
+	return villageStore.villages.some((v) => v.id === targetVillageId.value);
+});
 
 const targetVillageName = computed(() => {
-  if (!targetVillageId.value) return null
-  return villageCache.getName(targetVillageId.value)
-})
+	if (!targetVillageId.value) return null;
+	return villageCache.getName(targetVillageId.value);
+});
 
 // Ensure village info is resolved when modal opens
-watch([() => props.open, targetVillageId], ([open, vId]) => {
-  if (open && vId) villageCache.resolve(vId)
-}, { immediate: true })
-const { formatName } = useItemName()
+watch(
+	[() => props.open, targetVillageId],
+	([open, vId]) => {
+		if (open && vId) villageCache.resolve(vId);
+	},
+	{ immediate: true },
+);
+const { formatName } = useItemName();
 
-const data = computed(() => (props.item?.data ?? {}) as Record<string, unknown>)
-const numTiers = computed(() => (data.value.num_tiers as number) ?? 0)
-const tiers = computed(() => (data.value.tiers as AchievementTier[]) ?? [])
-const description = computed(() => data.value.description as string ?? '')
-const criteria = computed(() => data.value.criteria as string ?? '')
+const data = computed(() => (props.item?.data ?? {}) as Record<string, unknown>);
+const numTiers = computed(() => (data.value.num_tiers as number) ?? 0);
+const tiers = computed(() => (data.value.tiers as AchievementTier[]) ?? []);
+const description = computed(() => (data.value.description as string) ?? "");
+const criteria = computed(() => (data.value.criteria as string) ?? "");
 
 // Current entry for the target village
 const entry = computed(() => {
-  if (!props.item || !targetVillageId.value) return undefined
-  return collectionStore.getEntry(targetVillageId.value, 'achievement', props.item.id)
-})
+	if (!props.item || !targetVillageId.value) return undefined;
+	return collectionStore.getEntry(targetVillageId.value, "achievement", props.item.id);
+});
 
-const isSequential = computed(() => (data.value.sequential as boolean) ?? true)
+const isSequential = computed(() => (data.value.sequential as boolean) ?? true);
 
 // For sequential: single tier number (highest completed)
 // For non-sequential: array of completed tier indices (1-based)
 const currentTier = computed(() => {
-  if (!entry.value?.metadata) return 0
-  return (entry.value.metadata as any).tier ?? 0
-})
+	if (!entry.value?.metadata) return 0;
+	return (entry.value.metadata as any).tier ?? 0;
+});
 
 const completedTiers = computed((): number[] => {
-  if (!entry.value?.metadata) return []
-  const ct = (entry.value.metadata as any).completedTiers
-  if (Array.isArray(ct)) return ct
-  // Fall back to sequential interpretation
-  const tier = currentTier.value
-  return Array.from({ length: tier }, (_, i) => i + 1)
-})
+	if (!entry.value?.metadata) return [];
+	const ct = (entry.value.metadata as any).completedTiers;
+	if (Array.isArray(ct)) return ct;
+	// Fall back to sequential interpretation
+	const tier = currentTier.value;
+	return Array.from({ length: tier }, (_, i) => i + 1);
+});
 
 function isTierCompleted(tierIndex: number): boolean {
-  if (isSequential.value) return tierIndex <= currentTier.value
-  return completedTiers.value.includes(tierIndex)
+	if (isSequential.value) return tierIndex <= currentTier.value;
+	return completedTiers.value.includes(tierIndex);
 }
 
 const filledCount = computed(() => {
-  if (isSequential.value) return currentTier.value
-  return completedTiers.value.length
-})
+	if (isSequential.value) return currentTier.value;
+	return completedTiers.value.length;
+});
 
 const totalMilesEarned = computed(() => {
-  let total = 0
-  for (let i = 0; i < tiers.value.length; i++) {
-    if (isTierCompleted(i + 1)) {
-      total += parseInt(tiers.value[i].reward, 10) || 0
-    }
-  }
-  return total
-})
+	let total = 0;
+	for (let i = 0; i < tiers.value.length; i++) {
+		if (isTierCompleted(i + 1)) {
+			total += parseInt(tiers.value[i].reward, 10) || 0;
+		}
+	}
+	return total;
+});
 
-const isWishlisted = computed(() => entry.value?.wishlisted ?? false)
+const isWishlisted = computed(() => entry.value?.wishlisted ?? false);
 
 async function toggleTier(tierIndex: number) {
-  if (!props.item || !targetVillageId.value) return
+	if (!props.item || !targetVillageId.value) return;
 
-  if (isSequential.value) {
-    // Sequential: clicking sets tier to this level, or steps back if already there
-    const newTier = tierIndex === currentTier.value ? tierIndex - 1 : tierIndex
+	if (isSequential.value) {
+		// Sequential: clicking sets tier to this level, or steps back if already there
+		const newTier = tierIndex === currentTier.value ? tierIndex - 1 : tierIndex;
 
-    if (newTier <= 0 && !isWishlisted.value) {
-      if (entry.value) {
-        await collectionsApi.remove(targetVillageId.value!, 'achievement', props.item.id)
-        collectionStore.removeEntry(targetVillageId.value!, 'achievement', props.item.id)
-      }
-      return
-    }
+		if (newTier <= 0 && !isWishlisted.value) {
+			if (entry.value) {
+				await collectionsApi.remove(targetVillageId.value!, "achievement", props.item.id);
+				collectionStore.removeEntry(targetVillageId.value!, "achievement", props.item.id);
+			}
+			return;
+		}
 
-    const isCompleted = newTier >= numTiers.value
-    const updated = await collectionsApi.set(targetVillageId.value!, {
-      category: 'achievement',
-      itemId: props.item.id,
-      status: isCompleted ? 'completed' : (newTier > 0 ? 'in_progress' : null as any),
-      wishlisted: isWishlisted.value,
-      metadata: { tier: newTier },
-    })
-    collectionStore.upsertEntry(updated)
-  } else {
-    // Non-sequential: toggle individual tier
-    let newCompleted = [...completedTiers.value]
-    if (newCompleted.includes(tierIndex)) {
-      newCompleted = newCompleted.filter(t => t !== tierIndex)
-    } else {
-      newCompleted.push(tierIndex)
-      newCompleted.sort((a, b) => a - b)
-    }
+		const isCompleted = newTier >= numTiers.value;
+		const updated = await collectionsApi.set(targetVillageId.value!, {
+			category: "achievement",
+			itemId: props.item.id,
+			status: isCompleted ? "completed" : newTier > 0 ? "in_progress" : (null as any),
+			wishlisted: isWishlisted.value,
+			metadata: { tier: newTier },
+		});
+		collectionStore.upsertEntry(updated);
+	} else {
+		// Non-sequential: toggle individual tier
+		let newCompleted = [...completedTiers.value];
+		if (newCompleted.includes(tierIndex)) {
+			newCompleted = newCompleted.filter((t) => t !== tierIndex);
+		} else {
+			newCompleted.push(tierIndex);
+			newCompleted.sort((a, b) => a - b);
+		}
 
-    if (newCompleted.length === 0 && !isWishlisted.value) {
-      if (entry.value) {
-        await collectionsApi.remove(targetVillageId.value!, 'achievement', props.item.id)
-        collectionStore.removeEntry(targetVillageId.value!, 'achievement', props.item.id)
-      }
-      return
-    }
+		if (newCompleted.length === 0 && !isWishlisted.value) {
+			if (entry.value) {
+				await collectionsApi.remove(targetVillageId.value!, "achievement", props.item.id);
+				collectionStore.removeEntry(targetVillageId.value!, "achievement", props.item.id);
+			}
+			return;
+		}
 
-    const isCompleted = newCompleted.length >= numTiers.value
-    const updated = await collectionsApi.set(targetVillageId.value!, {
-      category: 'achievement',
-      itemId: props.item.id,
-      status: isCompleted ? 'completed' : (newCompleted.length > 0 ? 'in_progress' : null as any),
-      wishlisted: isWishlisted.value,
-      metadata: { tier: newCompleted.length, completedTiers: newCompleted },
-    })
-    collectionStore.upsertEntry(updated)
-  }
+		const isCompleted = newCompleted.length >= numTiers.value;
+		const updated = await collectionsApi.set(targetVillageId.value!, {
+			category: "achievement",
+			itemId: props.item.id,
+			status: isCompleted
+				? "completed"
+				: newCompleted.length > 0
+					? "in_progress"
+					: (null as any),
+			wishlisted: isWishlisted.value,
+			metadata: { tier: newCompleted.length, completedTiers: newCompleted },
+		});
+		collectionStore.upsertEntry(updated);
+	}
 }
 
 async function toggleWishlist() {
-  if (!props.item || !targetVillageId.value) return
+	if (!props.item || !targetVillageId.value) return;
 
-  const newWishlisted = !isWishlisted.value
+	const newWishlisted = !isWishlisted.value;
 
-  if (entry.value) {
-    if (!newWishlisted && filledCount.value <= 0) {
-      await collectionsApi.remove(targetVillageId.value!, 'achievement', props.item.id)
-      collectionStore.removeEntry('achievement', props.item.id)
-    } else {
-      const updated = await collectionsApi.set(targetVillageId.value!, {
-        category: 'achievement',
-        itemId: props.item.id,
-        status: entry.value.status as any,
-        wishlisted: newWishlisted,
-        metadata: entry.value.metadata as any,
-      })
-      collectionStore.upsertEntry(updated)
-    }
-  } else {
-    const created = await collectionsApi.set(targetVillageId.value!, {
-      category: 'achievement',
-      itemId: props.item.id,
-      status: null as any,
-      wishlisted: true,
-    })
-    collectionStore.upsertEntry(created)
-  }
+	if (entry.value) {
+		if (!newWishlisted && filledCount.value <= 0) {
+			await collectionsApi.remove(targetVillageId.value!, "achievement", props.item.id);
+			collectionStore.removeEntry("achievement", props.item.id);
+		} else {
+			const updated = await collectionsApi.set(targetVillageId.value!, {
+				category: "achievement",
+				itemId: props.item.id,
+				status: entry.value.status as any,
+				wishlisted: newWishlisted,
+				metadata: entry.value.metadata as any,
+			});
+			collectionStore.upsertEntry(updated);
+		}
+	} else {
+		const created = await collectionsApi.set(targetVillageId.value!, {
+			category: "achievement",
+			itemId: props.item.id,
+			status: null as any,
+			wishlisted: true,
+		});
+		collectionStore.upsertEntry(created);
+	}
 }
 </script>
 

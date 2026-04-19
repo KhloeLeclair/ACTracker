@@ -1,88 +1,90 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { friends as friendsApi, type FriendsResponse } from '@/lib/api'
-import { UserPlus, Check, X, Users, Clock, ExternalLink } from 'lucide-vue-next'
+import { Check, Clock, Users, X } from "lucide-vue-next";
+import { computed, onMounted, ref } from "vue";
+import { type FriendsResponse, friends as friendsApi } from "@/lib/api";
 
-const loading = ref(true)
-const data = ref<FriendsResponse | null>(null)
-const error = ref<string | null>(null)
-const actionLoading = ref<string | null>(null)
+const loading = ref(true);
+const data = ref<FriendsResponse | null>(null);
+const error = ref<string | null>(null);
+const actionLoading = ref<string | null>(null);
 
 async function fetchFriends() {
-  loading.value = true
-  try {
-    data.value = await friendsApi.list()
-  } catch (err: any) {
-    error.value = err.message ?? 'Failed to load friends'
-  } finally {
-    loading.value = false
-  }
+	loading.value = true;
+	try {
+		data.value = await friendsApi.list();
+	} catch (err: any) {
+		error.value = err.message ?? "Failed to load friends";
+	} finally {
+		loading.value = false;
+	}
 }
 
 /** Apply an optimistic update to `data.value` and return a rollback function
  *  that restores the previous state. The whole FriendsResponse is small so a
  *  shallow clone-and-replace is fine. */
 function optimistic(mutate: (d: FriendsResponse) => FriendsResponse): () => void {
-  const prev = data.value
-  if (!prev) return () => {}
-  const next: FriendsResponse = {
-    friends: [...prev.friends],
-    pending: [...prev.pending],
-  }
-  data.value = mutate(next)
-  return () => { data.value = prev }
+	const prev = data.value;
+	if (!prev) return () => {};
+	const next: FriendsResponse = {
+		friends: [...prev.friends],
+		pending: [...prev.pending],
+	};
+	data.value = mutate(next);
+	return () => {
+		data.value = prev;
+	};
 }
 
 async function acceptRequest(friendshipId: string) {
-  actionLoading.value = friendshipId
-  const rollback = optimistic((d) => {
-    const idx = d.pending.findIndex((p) => p.friendship.id === friendshipId)
-    if (idx === -1) return d
-    const [moved] = d.pending.splice(idx, 1)
-    d.friends.push({
-      friendship: { ...moved.friendship, status: 'accepted' },
-      user: moved.user,
-    })
-    return d
-  })
-  try {
-    await friendsApi.accept(friendshipId)
-  } catch (err: any) {
-    rollback()
-    error.value = err.message ?? 'Failed to accept request'
-  } finally {
-    actionLoading.value = null
-  }
+	actionLoading.value = friendshipId;
+	const rollback = optimistic((d) => {
+		const idx = d.pending.findIndex((p) => p.friendship.id === friendshipId);
+		if (idx === -1) return d;
+		const [moved] = d.pending.splice(idx, 1);
+		d.friends.push({
+			friendship: { ...moved.friendship, status: "accepted" },
+			user: moved.user,
+		});
+		return d;
+	});
+	try {
+		await friendsApi.accept(friendshipId);
+	} catch (err: any) {
+		rollback();
+		error.value = err.message ?? "Failed to accept request";
+	} finally {
+		actionLoading.value = null;
+	}
 }
 
 async function declineOrRemove(friendshipId: string) {
-  actionLoading.value = friendshipId
-  const rollback = optimistic((d) => {
-    d.friends = d.friends.filter((f) => f.friendship.id !== friendshipId)
-    d.pending = d.pending.filter((p) => p.friendship.id !== friendshipId)
-    return d
-  })
-  try {
-    await friendsApi.remove(friendshipId)
-  } catch (err: any) {
-    rollback()
-    error.value = err.message ?? 'Failed to remove'
-  } finally {
-    actionLoading.value = null
-  }
+	actionLoading.value = friendshipId;
+	const rollback = optimistic((d) => {
+		d.friends = d.friends.filter((f) => f.friendship.id !== friendshipId);
+		d.pending = d.pending.filter((p) => p.friendship.id !== friendshipId);
+		return d;
+	});
+	try {
+		await friendsApi.remove(friendshipId);
+	} catch (err: any) {
+		rollback();
+		error.value = err.message ?? "Failed to remove";
+	} finally {
+		actionLoading.value = null;
+	}
 }
 
-const incomingRequests = computed(() =>
-  data.value?.pending.filter(p => p.direction === 'incoming') ?? []
-)
+const incomingRequests = computed(
+	() => data.value?.pending.filter((p) => p.direction === "incoming") ?? [],
+);
 
-const outgoingRequests = computed(() =>
-  data.value?.pending.filter(p => p.direction === 'outgoing') ?? []
-)
+const outgoingRequests = computed(
+	() => data.value?.pending.filter((p) => p.direction === "outgoing") ?? [],
+);
 
-const friends = computed(() => data.value?.friends ?? [])
+const friends = computed(() => data.value?.friends ?? []);
 
-onMounted(fetchFriends)
+onMounted(fetchFriends);
 </script>
 
 <template>

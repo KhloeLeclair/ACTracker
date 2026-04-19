@@ -1,42 +1,45 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed } from "vue";
 
-const props = withDefaults(defineProps<{
-  numTiers: number
-  currentTier: number
-  completedTiers?: number[]
-  large?: boolean
-}>(), {
-  large: false,
-})
+const props = withDefaults(
+	defineProps<{
+		numTiers: number;
+		currentTier: number;
+		completedTiers?: number[];
+		large?: boolean;
+	}>(),
+	{
+		large: false,
+	},
+);
 
 function isFilled(tierIndex: number): boolean {
-  if (props.completedTiers && props.completedTiers.length > 0) {
-    return props.completedTiers.includes(tierIndex)
-  }
-  return tierIndex <= props.currentTier
+	if (props.completedTiers && props.completedTiers.length > 0) {
+		return props.completedTiers.includes(tierIndex);
+	}
+	return tierIndex <= props.currentTier;
 }
 
 const filledCount = computed(() => {
-  if (props.completedTiers && props.completedTiers.length > 0) {
-    return props.completedTiers.length
-  }
-  return props.currentTier
-})
+	if (props.completedTiers && props.completedTiers.length > 0) {
+		return props.completedTiers.length;
+	}
+	return props.currentTier;
+});
 
-const useStagger = computed(() => props.numTiers > 3)
+const useStagger = computed(() => props.numTiers > 3);
 const topRow = computed(() => {
-  if (!useStagger.value) return []
-  const indices: number[] = []
-  for (let i = 1; i <= props.numTiers; i += 2) indices.push(i)
-  return indices
-})
+	if (!useStagger.value) return [];
+	const indices: number[] = [];
+	for (let i = 1; i <= props.numTiers; i += 2) indices.push(i);
+	return indices;
+});
 const bottomRow = computed(() => {
-  if (!useStagger.value) return []
-  const indices: number[] = []
-  for (let i = 2; i <= props.numTiers; i += 2) indices.push(i)
-  return indices
-})
+	if (!useStagger.value) return [];
+	const indices: number[] = [];
+	for (let i = 2; i <= props.numTiers; i += 2) indices.push(i);
+	return indices;
+});
 </script>
 
 <template>

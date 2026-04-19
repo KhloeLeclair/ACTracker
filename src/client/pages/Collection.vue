@@ -1,261 +1,661 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
-import { useRoute, useRouter } from 'vue-router'
-import { useVillageStore } from '@/stores/village'
-import { useCollectionStore } from '@/stores/collection'
-import { useVillageCacheStore } from '@/stores/villageCache'
-import { useItemStore } from '@/stores/items'
-import { collections as collectionsApi } from '@/lib/api'
-import { CATEGORY_LABELS, CATEGORY_STATUSES, STATUS_LABELS } from '@shared/constants'
-import type { GameItem, ItemCategory, CollectionStatus } from '@shared/types'
-import { itemImageUrl } from '@shared/item-image'
-import StatusCheckbox from '@/components/collection/StatusCheckbox.vue'
-import ItemDetailModal from '@/components/collection/ItemDetailModal.vue'
-import AchievementDetailModal from '@/components/collection/AchievementDetailModal.vue'
-import VirtualGrid from '@/components/ui/VirtualGrid.vue'
-import VirtualList from '@/components/ui/VirtualList.vue'
-import AchievementTierDots from '@/components/collection/AchievementTierDots.vue'
-import PatternFlag from '@/components/ui/PatternFlag.vue'
-import SearchInput from '@/components/ui/SearchInput.vue'
-import { useItemName } from '@/composables/useItemName'
-import { usePageTitle } from '@/composables/usePageTitle'
-import { LayoutGrid, List, Eye, EyeOff, ArrowUpAZ, Hash, Heart } from 'lucide-vue-next'
+import { CATEGORY_LABELS, CATEGORY_STATUSES, STATUS_LABELS } from "@shared/constants";
+import { itemImageUrl } from "@shared/item-image";
+import {
+	parseQuery,
+	search as runSearch,
+} from "@shared/item-search";
+import type { CollectionStatus, GameItem, ItemCategory } from "@shared/types";
+import { useLocalStorage } from "@vueuse/core";
+import { ArrowUpAZ, Filter, Hash, Heart, LayoutGrid, List } from "lucide-vue-next";
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import AchievementTierDots from "@/components/collection/AchievementTierDots.vue";
+import CategoryTile from "@/components/collection/CategoryTile.vue";
+import CollectionVillageSwitcher from "@/components/collection/CollectionVillageSwitcher.vue";
+import ItemImage from "@/components/collection/ItemImage.vue";
+import StatusCheckbox from "@/components/collection/StatusCheckbox.vue";
+import TagFilterPanel, { type TagFilter } from "@/components/collection/TagFilterPanel.vue";
+import SearchInput from "@/components/ui/SearchInput.vue";
+import VirtualGrid from "@/components/ui/VirtualGrid.vue";
+import VirtualList from "@/components/ui/VirtualList.vue";
+import { useItemName } from "@/composables/useItemName";
+import { usePageTitle } from "@/composables/usePageTitle";
+import { collections as collectionsApi } from "@/lib/api";
+import {
+	breadcrumbForNode,
+	type CategoryNode,
+	categoriesForNode,
+	collectSources,
+	COLLECTION_TREE,
+	isLeaf,
+	itemMatchesNode,
+	pathForNode,
+	resolveUrlPath,
+} from "@/lib/collection-tree";
+import { useCollectionStore } from "@/stores/collection";
+import { useItemDetailStore } from "@/stores/itemDetail";
+import { useItemStore } from "@/stores/items";
+import { useVillageStore } from "@/stores/village";
+import { useVillageCacheStore } from "@/stores/villageCache";
 
-const route = useRoute()
-const router = useRouter()
-const villageStore = useVillageStore()
-const collectionStore = useCollectionStore()
-const itemStore = useItemStore()
+const route = useRoute();
+const router = useRouter();
+const villageStore = useVillageStore();
+const collectionStore = useCollectionStore();
+const itemStore = useItemStore();
+const itemDetailStore = useItemDetailStore();
 
 // Resolve village ID from URL — '_active'/'_first' means use the first village
-const urlVillageId = computed(() => route.params.villageId as string)
+const urlVillageId = computed(() => route.params.villageId as string);
+const isAliasVillageId = (v: string) => v === "_active" || v === "_first";
 const villageId = computed(() => {
-  if (urlVillageId.value === '_active' || urlVillageId.value === '_first') {
-    return villageStore.villages[0]?.id ?? null
-  }
-  return urlVillageId.value
-})
+	if (isAliasVillageId(urlVillageId.value)) {
+		return villageStore.villages[0]?.id ?? null;
+	}
+	return urlVillageId.value;
+});
+
+// Resolve the alias to a concrete ID in the URL as soon as one is
+// available. Keeps share links stable (the alias would resolve to the
+// wrong village for a different user) and avoids the need for every
+// link-builder to know whether it should pass the alias or a real ID.
+// Uses replace so the alias URL never lands in history.
+watch(
+	[urlVillageId, () => villageStore.villages[0]?.id],
+	([alias, firstId]) => {
+		if (!isAliasVillageId(alias) || !firstId) return;
+		router.replace({
+			name: "collection" as const,
+			params: {
+				villageId: firstId,
+				top: route.params.top ?? "",
+				mid: route.params.mid ?? "",
+				leaf: route.params.leaf ?? "",
+			},
+			query: route.query,
+			hash: route.hash,
+		});
+	},
+	{ immediate: true },
+);
 const isOwner = computed(() => {
-  if (!villageId.value) return false
-  return villageStore.villages.some(v => v.id === villageId.value)
-})
+	if (!villageId.value) return false;
+	return villageStore.villages.some((v) => v.id === villageId.value);
+});
 
 // Village info via cache (name + flag pattern)
-const villageCache = useVillageCacheStore()
+const villageCache = useVillageCacheStore();
 const cachedVillage = computed(() => {
-  if (!villageId.value) return null
-  return villageCache.getVillage(villageId.value)
-})
-const villageName = computed(() => cachedVillage.value?.name ?? null)
-const villageFlagPattern = computed(() => cachedVillage.value?.flagPattern ?? null)
-const { formatName } = useItemName(villageName)
+	if (!villageId.value) return null;
+	return villageCache.getVillage(villageId.value);
+});
+const villageName = computed(() => cachedVillage.value?.name ?? null);
+const villageFlagPattern = computed(() => cachedVillage.value?.flagPattern ?? null);
+const { formatName } = useItemName(villageName);
 
-const category = computed(() => route.params.category as ItemCategory)
-const label = computed(() => CATEGORY_LABELS[category.value] ?? category.value)
+/** Current node in the collection tree, derived from the three
+ *  optional path segments. Graceful on unknown segments: unresolvable
+ *  ids short-circuit at the deepest matchable ancestor so a stale link
+ *  lands the user at a meaningful place rather than a 404. */
+const currentNode = computed<CategoryNode>(() => {
+	const segments = [
+		route.params.top,
+		route.params.mid,
+		route.params.leaf,
+	].filter((s): s is string => typeof s === "string" && s.length > 0);
+	return resolveUrlPath(segments);
+});
 
-usePageTitle(() => villageName.value ? `${villageName.value}'s ${label.value}` : label.value)
-const statuses = computed(() => CATEGORY_STATUSES[category.value] ?? [])
-const isCritter = computed(() => ['bug', 'fish', 'sea_creature'].includes(category.value))
+const isRootNode = computed(() => currentNode.value === COLLECTION_TREE);
+const isLeafNode = computed(() => isLeaf(currentNode.value));
+const childNodes = computed(() => currentNode.value.children ?? []);
+/** Visible children — when filters are active, hide tiles with zero matches. */
+const visibleChildren = computed(() => {
+	if (!isFiltered.value) return childNodes.value;
+	return childNodes.value.filter((child) => (childCounts.value[child.id] ?? 0) > 0);
+});
+const breadcrumb = computed(() => breadcrumbForNode(currentNode.value));
+const label = computed(() => currentNode.value.label);
+
+usePageTitle(() => (villageName.value ? `${villageName.value}'s ${label.value}` : label.value));
+
+/** Status filter vocabulary depends on the category in scope. For
+ *  leaf nodes with a single itemCategory we pull the matching
+ *  CATEGORY_STATUSES row. Parent nodes cover mixed categories so the
+ *  status filter is hidden — the vocabularies differ (a "donated"
+ *  critter isn't the same action as a "donated" piece of art in every
+ *  category) and a merged set would be ambiguous. */
+const statuses = computed(() => {
+	const cat = currentNode.value.itemCategory;
+	if (!cat) return [];
+	return CATEGORY_STATUSES[cat] ?? [];
+});
+const isCritter = computed(() => {
+	const cat = currentNode.value.itemCategory;
+	return cat === "bug" || cat === "fish" || cat === "sea_creature";
+});
+/** Back-compat shim for bits of the template that still reach for a
+ *  single-category value (collection store wrappers, openDetail
+ *  contextVillageId). Falls back to the first source category when
+ *  the user is at a parent node that covers multiple. */
+const category = computed<ItemCategory>(() => {
+	const cat = currentNode.value.itemCategory;
+	if (cat) return cat;
+	const first = collectSources(currentNode.value)[0];
+	return (first?.category ?? "villager") as ItemCategory;
+});
 
 // Items list
-const allItems = ref<GameItem[]>([])
-const loading = ref(false)
-const totalItems = ref(0)
+const allItems = ref<GameItem[]>([]);
+const loading = ref(false);
+const totalItems = ref(0);
 
-// UI state — view prefs persist, transient filters don't
-const searchQuery = ref('')
-const viewMode = useLocalStorage<'grid' | 'table'>('actracker-collection-view', 'grid')
-const hideCompleted = useLocalStorage<boolean>('actracker-collection-hide-completed', false)
-const sortMode = useLocalStorage<'alpha' | 'game'>('actracker-collection-sort', 'alpha')
-const statusFilter = ref<CollectionStatus | 'wishlisted' | ''>('')
+// UI state — view prefs persist in localStorage; transient filters live
+// in the URL query so they're shareable, back-button safe, and survive
+// reloads without leaking into other sessions via localStorage.
+const filtersVisible = ref(false);
+const viewMode = useLocalStorage<"grid" | "table">("actracker-collection-view", "grid");
+const hideCompleted = useLocalStorage<boolean>("actracker-collection-hide-completed", false);
+const sortMode = useLocalStorage<"alpha" | "game">("actracker-collection-sort", "alpha");
 
-// Detail modal
-const selectedItem = ref<GameItem | null>(null)
-const modalOpen = ref(false)
+// ── URL-backed transient filter state ──
+// Format:
+//   ?q=<text>              searchQuery
+//   ?status=<value>        statusFilter (CollectionStatus | "wishlisted")
+//   ?tag=<kind:value>      tagFilters (repeatable; "!" prefix = negated)
+// Node navigation drops `tag` but preserves `q`/`status` — see hrefForNode.
 
-function openDetail(item: GameItem) {
-  selectedItem.value = item
-  modalOpen.value = true
+function parseTagParam(raw: string): TagFilter | null {
+	const negated = raw.startsWith("!");
+	const rest = negated ? raw.slice(1) : raw;
+	const colon = rest.indexOf(":");
+	if (colon <= 0 || colon === rest.length - 1) return null;
+	return { kind: rest.slice(0, colon), value: rest.slice(colon + 1), negated };
+}
+function serializeTag(f: TagFilter): string {
+	return `${f.negated ? "!" : ""}${f.kind}:${f.value}`;
+}
+function readQueryString(key: string): string {
+	const v = route.query[key];
+	return typeof v === "string" ? v : "";
+}
+function readQueryArray(key: string): string[] {
+	const v = route.query[key];
+	if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string");
+	if (typeof v === "string" && v.length > 0) return [v];
+	return [];
+}
+function updateQuery(patch: Record<string, string | string[] | undefined>) {
+	const next: Record<string, string | string[]> = {};
+	// Preserve any existing query keys we don't touch.
+	for (const [k, v] of Object.entries(route.query)) {
+		if (k in patch) continue;
+		if (typeof v === "string") next[k] = v;
+		else if (Array.isArray(v))
+			next[k] = v.filter((x): x is string => typeof x === "string");
+	}
+	for (const [k, v] of Object.entries(patch)) {
+		if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) continue;
+		next[k] = v;
+	}
+	router.replace({ query: next });
 }
 
-// Delegate to the items store so pagination, caching, and in-flight dedupe
-// are shared across pages (Collection, VillageProfile, icon picker, etc.).
+const searchQuery = computed<string>({
+	get: () => readQueryString("q"),
+	set: (v) => updateQuery({ q: v || undefined }),
+});
+const statusFilter = computed<CollectionStatus | "wishlisted" | "">({
+	get: () => readQueryString("status") as CollectionStatus | "wishlisted" | "",
+	set: (v) => updateQuery({ status: v || undefined }),
+});
+const tagFilters = computed<TagFilter[]>({
+	get: () =>
+		readQueryArray("tag")
+			.map(parseTagParam)
+			.filter((f): f is TagFilter => f !== null),
+	set: (v) => updateQuery({ tag: v.length === 0 ? undefined : v.map(serializeTag) }),
+});
+
+/** All categories in the current node's scope — for tag filter panel. */
+const nodeCategories = computed(() => categoriesForNode(currentNode.value));
+
+/** Clear all URL-backed filters in a single router.replace. Must be one
+ *  call — route.query doesn't flush between synchronous replaces, so
+ *  separate writes would each re-read the stale query and clobber each
+ *  other's removals. `hideCompleted` is localStorage and updates directly. */
+function clearAllFilters() {
+	updateQuery({ q: undefined, status: undefined, tag: undefined });
+	hideCompleted.value = false;
+}
+
+/** Total count of all active filters for the badge on the toggle button. */
+const activeFilterCount = computed(() => {
+	let count = tagFilters.value.length;
+	if (statusFilter.value) count++;
+	if (hideCompleted.value) count++;
+	if (searchQuery.value) count++;
+	return count;
+});
+
+// Detail modal — delegated to the global useItemDetailStore so cross-item
+// drill-down links share one modal instance with a navigation stack.
+function openDetail(item: GameItem) {
+	itemDetailStore.open(item, { contextVillageId: villageId.value ?? null });
+}
+
+/** Build a router location for any node in the tree. Passes the
+ *  three segment slots via named params; missing slots are empty
+ *  strings, which Vue Router treats as absent segments. */
+function hrefForNode(node: CategoryNode) {
+	const segs = pathForNode(node);
+	// Preserve search + status across node navigation so drilling into a
+	// subcategory keeps the user's text query and status filter. Tag
+	// filters are intentionally dropped — their valid values differ across
+	// categories, so carrying them over would leave stale pills that match
+	// nothing.
+	const query: Record<string, string> = {};
+	if (searchQuery.value) query.q = searchQuery.value;
+	if (statusFilter.value) query.status = statusFilter.value;
+	return {
+		name: "collection" as const,
+		params: {
+			villageId: urlVillageId.value,
+			top: segs[0] ?? "",
+			mid: segs[1] ?? "",
+			leaf: segs[2] ?? "",
+		},
+		query,
+	};
+}
+
+function navigateToNode(node: CategoryNode) {
+	router.push(hrefForNode(node));
+}
+
+function switchVillage(newVillageId: string) {
+	const segs = pathForNode(currentNode.value);
+	router.push({
+		name: "collection" as const,
+		params: {
+			villageId: newVillageId,
+			top: segs[0] ?? "",
+			mid: segs[1] ?? "",
+			leaf: segs[2] ?? "",
+		},
+		query: route.query,
+	});
+}
+
+/** Cached item count per child node, for the tile badges. When filters
+ *  are active, counts come from displayItems so tiles reflect the search.
+ *  When no filters are active, counts come from the full loaded data. */
+const childCounts = computed<Record<string, number>>(() => {
+	if (isFiltered.value) {
+		// Count from filtered items — group by which child node each belongs to
+		const out: Record<string, number> = {};
+		for (const child of childNodes.value) out[child.id] = 0;
+		for (const item of displayItems.value) {
+			for (const child of childNodes.value) {
+				if (itemMatchesNode(item, child)) {
+					out[child.id]++;
+					break;
+				}
+			}
+		}
+		return out;
+	}
+	// Unfiltered — use full category data for speed
+	const out: Record<string, number> = {};
+	for (const child of childNodes.value) {
+		const sources = collectSources(child);
+		let n = 0;
+		for (const src of sources) {
+			const list = itemStore.itemsByCategory.get(src.category);
+			if (!list) continue;
+			if (src.subcategory) {
+				for (const item of list) {
+					const sub = (item.data as Record<string, unknown> | null)?.subcategory;
+					if (sub === src.subcategory) n++;
+				}
+			} else {
+				n += list.length;
+			}
+		}
+		out[child.id] = n;
+	}
+	return out;
+});
+
+// Search is now text-only — tag filtering is handled by the dedicated
+// TagFilterPanel. No autocomplete suggestions needed for the search box.
+
+// Fetch every category in the current node's scope (parallel, shared
+// store cache), then union + subcategory-filter via `itemMatchesNode`.
+// Guards against stale navigation via a captured nodeId snapshot.
 async function fetchItems() {
-  loading.value = true
-  try {
-    const cat = category.value
-    const list = await itemStore.fetchCategory(cat)
-    // Guard against stale navigation — if the user switched categories while
-    // we were fetching, discard.
-    if (cat !== category.value) return
-    allItems.value = list
-    totalItems.value = list.length
-  } finally {
-    loading.value = false
-  }
+	loading.value = true;
+	try {
+		const node = currentNode.value;
+		const nodeId = node.id;
+		const cats = categoriesForNode(node);
+		const lists = await Promise.all(cats.map((c) => itemStore.fetchCategory(c)));
+		// Guard against stale navigation — if the user switched nodes
+		// while we were fetching, discard.
+		if (currentNode.value.id !== nodeId) return;
+		const merged: GameItem[] = [];
+		for (const list of lists) {
+			for (const item of list) {
+				if (itemMatchesNode(item, node)) merged.push(item);
+			}
+		}
+		allItems.value = merged;
+		totalItems.value = merged.length;
+	} finally {
+		loading.value = false;
+	}
 }
 
 // Village validity
-const notFound = ref(false)
-const accessDenied = ref(false)
+const notFound = ref(false);
+const accessDenied = ref(false);
 
 // Fetch collection for the village in the URL
 async function fetchCollection() {
-  if (!villageId.value) return
-  try {
-    await collectionStore.fetchForVillage(villageId.value)
-    notFound.value = false
-    accessDenied.value = false
-  } catch (err: any) {
-    if (err.status === 404) {
-      notFound.value = true
-    } else if (err.status === 403) {
-      accessDenied.value = true
-    }
-  }
+	if (!villageId.value) return;
+	try {
+		await collectionStore.fetchForVillage(villageId.value);
+		notFound.value = false;
+		accessDenied.value = false;
+	} catch (err: any) {
+		if (err.status === 404) {
+			notFound.value = true;
+		} else if (err.status === 403) {
+			accessDenied.value = true;
+		}
+	}
 }
 
 // Village-scoped wrappers for the multi-village store — kept so template
 // expressions stay short.
 function storeIsCollected(cat: ItemCategory, id: string): boolean {
-  return villageId.value ? collectionStore.isCollected(villageId.value, cat, id) : false
+	return villageId.value ? collectionStore.isCollected(villageId.value, cat, id) : false;
 }
 function storeGetEntry(cat: ItemCategory, id: string) {
-  return villageId.value ? collectionStore.getEntry(villageId.value, cat, id) : undefined
+	return villageId.value ? collectionStore.getEntry(villageId.value, cat, id) : undefined;
 }
-const storeLoaded = computed(() => villageId.value ? collectionStore.isLoaded(villageId.value) : false)
+const storeLoaded = computed(() =>
+	villageId.value ? collectionStore.isLoaded(villageId.value) : false,
+);
 
 async function validateAndFetchVillage() {
-  if (!villageId.value) return
-  try {
-    await villageCache.resolve(villageId.value)
-    notFound.value = false
-  } catch {
-    notFound.value = true
-  }
+	if (!villageId.value) return;
+	try {
+		await villageCache.resolve(villageId.value);
+		notFound.value = false;
+	} catch {
+		notFound.value = true;
+	}
 }
 
-// Single watcher for both route params — prevents double-fetching when
-// category and villageId change in the same tick. Items only depend on
-// category; collection/village validation depend on both, so run them once.
-let lastCategory: ItemCategory | null = null
-watch([category, villageId], () => {
-  if (category.value !== lastCategory) {
-    lastCategory = category.value
-    fetchItems()
-  }
-  fetchCollection()
-  validateAndFetchVillage()
-}, { immediate: true })
+// Single watcher — prevents double-fetching when the tree node and
+// village change in the same tick. Items only depend on the node;
+// collection/village validation depend on both, so run them once.
+let lastNodeId: string | null = null;
+watch(
+	[() => currentNode.value.id, villageId],
+	() => {
+		if (currentNode.value.id !== lastNodeId) {
+			lastNodeId = currentNode.value.id;
+			fetchItems();
+		}
+		fetchCollection();
+		validateAndFetchVillage();
+	},
+	{ immediate: true },
+);
 
 // Filtered + sorted items
 const displayItems = computed(() => {
-  let items = [...allItems.value]
+	let items = [...allItems.value];
 
-  // Search filter
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    items = items.filter(item => item.name.toLowerCase().includes(q))
-  }
+	// Search filter — delegated to the shared item-search module. Plain
+	// text like "red" still works as a name substring match (the parser
+	// treats it as a name clause), and the operator syntax like
+	// "color:red -style:cute" is available for power users. Only runs
+	// when the user has actually typed something.
+	//
+	// At leaf nodes we scope the search to the single category for speed.
+	// At parent nodes we skip category scoping — `allItems` already only
+	// contains items matching the current tree node, so the search filters
+	// within that pre-narrowed set. This lets a search at /collection
+	// or /collection/misc find items across all child categories.
+	if (searchQuery.value.trim()) {
+		const parsed = parseQuery(searchQuery.value);
+		if (!parsed.empty) {
+			const hitIds = new Set(
+				runSearch(itemStore.searchIndex, parsed, {
+					category: isLeafNode.value ? category.value : undefined,
+				}),
+			);
+			items = items.filter((item) => hitIds.has(item.id));
+		}
+	}
 
-  // Status filter
-  if (statusFilter.value) {
-    items = items.filter(item => {
-      const entry = storeGetEntry(category.value, item.id)
-      if (statusFilter.value === 'wishlisted') return entry?.wishlisted === true
-      return entry?.status === statusFilter.value
-    })
-  }
+	// Status filter — uses the item's own category for the lookup so
+	// parent nodes that span multiple categories work correctly.
+	if (statusFilter.value) {
+		items = items.filter((item) => {
+			const entry = storeGetEntry(item.category as ItemCategory, item.id);
+			if (statusFilter.value === "wishlisted") return entry?.wishlisted === true;
+			return entry?.status === statusFilter.value;
+		});
+	}
 
-  // Hide completed
-  if (hideCompleted.value) {
-    const maxStatus = statuses.value[statuses.value.length - 1]
-    items = items.filter(item => {
-      const entry = storeGetEntry(category.value, item.id)
-      return entry?.status !== maxStatus
-    })
-  }
+	// Hide completed — checks against each item's own category's max
+	// status rather than a single global one, so it works at parent nodes.
+	if (hideCompleted.value) {
+		items = items.filter((item) => {
+			const cat = item.category as ItemCategory;
+			const catStatuses = CATEGORY_STATUSES[cat] ?? [];
+			const maxStatus = catStatuses[catStatuses.length - 1];
+			if (!maxStatus) return true;
+			const entry = storeGetEntry(cat, item.id);
+			return entry?.status !== maxStatus;
+		});
+	}
 
-  // Sort
-  if (sortMode.value === 'alpha') {
-    items.sort((a, b) => a.name.localeCompare(b.name))
-  } else {
-    // Game order — use the number field from data
-    items.sort((a, b) => {
-      const numA = (a.data as any)?.number ?? 9999
-      const numB = (b.data as any)?.number ?? 9999
-      return numA - numB
-    })
-  }
+	// Tag filters — applied after text/status/completion filters so the
+	// candidate set for pill counts reflects the narrowed list.
+	if (tagFilters.value.length > 0) {
+		const includes = new Map<string, Set<string>>();
+		const excludes = new Map<string, Set<string>>();
+		for (const f of tagFilters.value) {
+			const target = f.negated ? excludes : includes;
+			if (!target.has(f.kind)) target.set(f.kind, new Set());
+			target.get(f.kind)!.add(f.value);
+		}
+		const index = itemStore.searchIndex;
+		items = items.filter((item) => {
+			const itemTags = index.itemTags.get(item.id) ?? [];
+			// Includes: for each kind, the item must have at least one of
+			// the selected values (OR within kind, AND across kinds).
+			for (const [kind, values] of includes) {
+				const has = itemTags.some(
+					(t) => t.kind === kind && values.has(t.value),
+				);
+				if (!has) return false;
+			}
+			// Excludes: item must NOT have any of the excluded values.
+			for (const [kind, values] of excludes) {
+				const has = itemTags.some(
+					(t) => t.kind === kind && values.has(t.value),
+				);
+				if (has) return false;
+			}
+			return true;
+		});
+	}
 
-  return items
-})
+	// Sort
+	if (sortMode.value === "alpha") {
+		items.sort((a, b) => a.name.localeCompare(b.name));
+	} else {
+		// Game order — use the number field from data
+		items.sort((a, b) => {
+			const numA = (a.data as any)?.number ?? 9999;
+			const numB = (b.data as any)?.number ?? 9999;
+			return numA - numB;
+		});
+	}
 
-const collectedCount = computed(() => villageId.value ? collectionStore.collectedCount(villageId.value, category.value) : 0)
-const currentMonth = new Date().getMonth() + 1
+	return items;
+});
+
+/** Collected count across the *entire* node scope — sums per-source
+ *  category collected sets and, for sources scoped to a subcategory,
+ *  intersects with the matching items so we don't over-count siblings. */
+const collectedCount = computed(() => {
+	if (!villageId.value) return 0;
+	const sources = collectSources(currentNode.value);
+	let n = 0;
+	for (const src of sources) {
+		const set = collectionStore.collectedSet(villageId.value, src.category);
+		if (set.size === 0) continue;
+		if (!src.subcategory) {
+			n += set.size;
+			continue;
+		}
+		const list = itemStore.itemsByCategory.get(src.category);
+		if (!list) continue;
+		for (const item of list) {
+			if (!set.has(item.id)) continue;
+			const sub = (item.data as Record<string, unknown> | null)?.subcategory;
+			if (sub === src.subcategory) n++;
+		}
+	}
+	return n;
+});
+/** True when any of the filters (search, status, hide-completed, tags)
+ *  would cause `displayItems` to contain fewer rows than the full category.
+ *  Used to conditionally surface the "N matching" count next to the
+ *  collected count so users have instant feedback on how narrow their
+ *  current search is. */
+const isFiltered = computed(
+	() =>
+		Boolean(searchQuery.value.trim()) || Boolean(statusFilter.value) ||
+		hideCompleted.value || tagFilters.value.length > 0,
+);
+
+/** Item IDs in scope before tag filters are applied — used by the tag
+ *  filter panel to show accurate counts per value. This is the set after
+ *  text search + status + hide-completed, so counts reflect those
+ *  narrowings but not the tag selections themselves. */
+const preTtagCandidateIds = computed(() => {
+	let items = [...allItems.value];
+	if (searchQuery.value.trim()) {
+		const parsed = parseQuery(searchQuery.value);
+		if (!parsed.empty) {
+			const hitIds = new Set(
+				runSearch(itemStore.searchIndex, parsed, {
+					category: isLeafNode.value ? category.value : undefined,
+				}),
+			);
+			items = items.filter((item) => hitIds.has(item.id));
+		}
+	}
+	if (statusFilter.value) {
+		items = items.filter((item) => {
+			const entry = storeGetEntry(item.category as ItemCategory, item.id);
+			if (statusFilter.value === "wishlisted") return entry?.wishlisted === true;
+			return entry?.status === statusFilter.value;
+		});
+	}
+	if (hideCompleted.value) {
+		items = items.filter((item) => {
+			const cat = item.category as ItemCategory;
+			const catStatuses = CATEGORY_STATUSES[cat] ?? [];
+			const maxStatus = catStatuses[catStatuses.length - 1];
+			if (!maxStatus) return true;
+			const entry = storeGetEntry(cat, item.id);
+			return entry?.status !== maxStatus;
+		});
+	}
+	return new Set(items.map((i) => i.id));
+});
+const currentMonth = new Date().getMonth() + 1;
 
 function isAvailableNow(item: GameItem): boolean {
-  if (!isCritter.value) return false
-  const data = item.data as Record<string, unknown> | null
-  const key = (villageStore.activeVillage?.hemisphere ?? 'north') === 'north' ? 'north_months' : 'south_months'
-  const months = data?.[key] as number[] | undefined
-  return months?.includes(currentMonth) ?? false
+	if (!isCritter.value) return false;
+	const data = item.data as Record<string, unknown> | null;
+	const key =
+		(villageStore.activeVillage?.hemisphere ?? "north") === "north"
+			? "north_months"
+			: "south_months";
+	const months = data?.[key] as number[] | undefined;
+	return months?.includes(currentMonth) ?? false;
 }
 
 // Status cycling — only works if the user owns this village
 async function cycleStatus(item: GameItem) {
-  if (!isOwner.value || !villageId.value) return
+	if (!isOwner.value || !villageId.value) return;
 
-  const validStatuses = statuses.value
-  if (validStatuses.length === 0) return
+	const cat = item.category as ItemCategory;
+	const validStatuses = CATEGORY_STATUSES[cat] ?? [];
+	if (validStatuses.length === 0) return;
 
-  const entry = storeGetEntry(category.value, item.id)
-  const currentIdx = entry ? validStatuses.indexOf(entry.status as CollectionStatus) : -1
-  const nextIdx = currentIdx + 1
+	const entry = storeGetEntry(cat, item.id);
+	const currentIdx = entry ? validStatuses.indexOf(entry.status as CollectionStatus) : -1;
+	const nextIdx = currentIdx + 1;
 
-  if (nextIdx >= validStatuses.length) {
-    await collectionsApi.remove(villageId.value, category.value, item.id)
-    collectionStore.removeEntry(villageId.value, category.value, item.id)
-    return
-  }
+	if (nextIdx >= validStatuses.length) {
+		await collectionsApi.remove(villageId.value, cat, item.id);
+		collectionStore.removeEntry(villageId.value, cat, item.id);
+		return;
+	}
 
-  const newEntry = await collectionsApi.set(villageId.value, {
-    category: category.value,
-    itemId: item.id,
-    status: validStatuses[nextIdx],
-  })
-  collectionStore.upsertEntry(newEntry)
+	const newEntry = await collectionsApi.set(villageId.value, {
+		category: cat,
+		itemId: item.id,
+		status: validStatuses[nextIdx],
+	});
+	collectionStore.upsertEntry(newEntry);
 }
 
 function getStatusLabel(item: GameItem): string | null {
-  const entry = storeGetEntry(category.value, item.id)
-  if (!entry || !entry.status) return null
-  return STATUS_LABELS[entry.status as CollectionStatus] ?? entry.status
+	const entry = storeGetEntry(item.category as ItemCategory, item.id);
+	if (!entry?.status) return null;
+	return STATUS_LABELS[entry.status as CollectionStatus] ?? entry.status;
+}
+
+function clothingVariation(item: GameItem): string | null {
+	if (item.category !== "clothing") return null;
+	return (item.data as Record<string, unknown> | null)?.variation_name as string | null ?? null;
 }
 
 function isWishlisted(item: GameItem): boolean {
-  const entry = storeGetEntry(category.value, item.id)
-  return entry?.wishlisted ?? false
+	const entry = storeGetEntry(item.category as ItemCategory, item.id);
+	return entry?.wishlisted ?? false;
 }
 
-const isAchievementCategory = computed(() => category.value === 'achievement')
+const isAchievementCategory = computed(() => category.value === "achievement");
 
 function getAchievementTier(item: GameItem): number {
-  const entry = storeGetEntry('achievement', item.id)
-  if (!entry?.metadata) return 0
-  return (entry.metadata as any).tier ?? 0
+	const entry = storeGetEntry("achievement", item.id);
+	if (!entry?.metadata) return 0;
+	return (entry.metadata as any).tier ?? 0;
 }
 
 function getAchievementNumTiers(item: GameItem): number {
-  return (item.data as any)?.num_tiers ?? 0
+	return (item.data as any)?.num_tiers ?? 0;
 }
 
 function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
-  const entry = storeGetEntry('achievement', item.id)
-  if (!entry?.metadata) return undefined
-  const ct = (entry.metadata as any).completedTiers
-  return Array.isArray(ct) ? ct : undefined
+	const entry = storeGetEntry("achievement", item.id);
+	if (!entry?.metadata) return undefined;
+	const ct = (entry.metadata as any).completedTiers;
+	return Array.isArray(ct) ? ct : undefined;
 }
 </script>
 
@@ -276,47 +676,70 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
     </div>
 
     <template v-else-if="!notFound && !accessDenied">
+    <!-- Breadcrumb: clickable chain from Collection root down to the
+         current node. Non-root nodes always render at least two crumbs
+         so the user sees where they are + one level up. -->
+    <nav v-if="!isRootNode" class="breadcrumb" aria-label="Breadcrumb">
+      <template v-for="(crumb, i) in breadcrumb" :key="crumb.id">
+        <RouterLink v-if="i < breadcrumb.length - 1" :to="hrefForNode(crumb)" class="breadcrumb-link">
+          {{ crumb.label }}
+        </RouterLink>
+        <span v-else class="breadcrumb-current">{{ crumb.label }}</span>
+        <span v-if="i < breadcrumb.length - 1" class="breadcrumb-sep">/</span>
+      </template>
+    </nav>
+
     <div class="collection-header">
-      <RouterLink
-        v-if="villageFlagPattern && villageId"
-        :to="`/v/${villageId}`"
-        class="collection-header-flag"
-        :title="villageName ?? ''"
-      >
-        <PatternFlag :pattern="villageFlagPattern" :size="4" />
-      </RouterLink>
+      <CollectionVillageSwitcher
+        v-if="villageId"
+        :village-id="villageId"
+        :flag-pattern="villageFlagPattern"
+        :village-name="villageName"
+        @switch="switchVillage"
+      />
       <div>
         <h1 class="page-title">
           <RouterLink v-if="villageName" :to="`/v/${villageId}`" class="village-name-link">{{ villageName }}'s</RouterLink>
           {{ label }}
         </h1>
         <p class="subtitle" v-if="storeLoaded">
-          {{ collectedCount }} / {{ totalItems }} collected
+          <template v-if="isFiltered">
+            <strong>{{ displayItems.length.toLocaleString() }} matching</strong>
+            <span class="subtitle-sep">·</span>
+          </template>
+          {{ collectedCount.toLocaleString() }} / {{ totalItems.toLocaleString() }} collected
         </p>
       </div>
     </div>
 
+    <!-- Child tile grid — renders whenever the current node has
+         children, which means root and every intermediate branch. Each
+         tile navigates one level deeper into the tree. When a filter is
+         active, tiles with zero matching items are hidden. -->
+    <div v-if="visibleChildren.length > 0" class="category-tiles">
+      <CategoryTile
+        v-for="child in visibleChildren"
+        :key="child.id"
+        :node="child"
+        :count="childCounts[child.id]"
+        @click="navigateToNode(child)"
+      />
+    </div>
+
     <!-- Controls -->
     <div class="collection-controls">
-      <SearchInput v-model="searchQuery" />
+      <SearchInput v-model="searchQuery" placeholder="Search by name..." />
 
       <div class="control-buttons">
-        <!-- Status filter -->
-        <select v-model="statusFilter" class="control-select">
-          <option value="">All statuses</option>
-          <option v-for="s in statuses" :key="s" :value="s">{{ STATUS_LABELS[s] }}</option>
-          <option value="wishlisted">Wishlisted</option>
-        </select>
-
-        <!-- Hide completed -->
+        <!-- Tag filters toggle -->
         <button
           class="control-btn"
-          :class="{ active: hideCompleted }"
-          :title="hideCompleted ? 'Show completed' : 'Hide completed'"
-          @click="hideCompleted = !hideCompleted"
+          :class="{ active: filtersVisible || activeFilterCount > 0 }"
+          title="Toggle filters"
+          @click="filtersVisible = !filtersVisible"
         >
-          <EyeOff v-if="hideCompleted" :size="16" />
-          <Eye v-else :size="16" />
+          <Filter :size="16" />
+          <span v-if="activeFilterCount > 0" class="filter-badge">{{ activeFilterCount }}</span>
         </button>
 
         <!-- Sort mode -->
@@ -341,6 +764,27 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
       </div>
     </div>
 
+    <!-- Content area: filter sidebar + item list -->
+    <div class="collection-content" :class="{ 'has-filters': filtersVisible }">
+      <!-- Tag filter panel — inline on narrow, sidebar on wide -->
+      <aside v-if="filtersVisible" class="filter-sidebar">
+        <TagFilterPanel
+          :index="itemStore.searchIndex"
+          :categories="nodeCategories"
+          :candidate-ids="preTtagCandidateIds"
+          :filters="tagFilters"
+          :statuses="statuses"
+          :status-filter="statusFilter"
+          :hide-completed="hideCompleted"
+          :search-query="searchQuery"
+          @update:filters="tagFilters = $event"
+          @update:status-filter="statusFilter = $event"
+          @update:hide-completed="hideCompleted = $event"
+          @clear="clearAllFilters"
+        />
+      </aside>
+
+      <div class="collection-items">
     <!-- Loading -->
     <div v-if="loading" class="placeholder">Loading...</div>
 
@@ -366,7 +810,7 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
         <div
           v-if="isAchievementCategory"
           class="achievement-card card-hover"
-          :class="{ completed: storeIsCollected(category, item.id) }"
+          :class="{ completed: storeIsCollected(item.category as ItemCategory, item.id) }"
           @click="openDetail(item)"
         >
           <div class="ach-card-header">
@@ -397,21 +841,28 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
           @click="openDetail(item)"
         >
           <StatusCheckbox
-            :category="category"
-            :status="storeGetEntry(category, item.id)?.status as CollectionStatus | undefined"
+            :category="item.category as ItemCategory"
+            :status="storeGetEntry(item.category as ItemCategory, item.id)?.status as CollectionStatus | undefined"
             :readonly="!isOwner"
             @cycle="cycleStatus(item)"
           />
-          <img
-            v-if="itemImageUrl(item)"
-            :src="itemImageUrl(item)!"
-            :alt="item.name"
+          <AchievementTierDots
+            v-if="item.category === 'achievement'"
             class="item-card-icon"
-            loading="lazy"
+            :num-tiers="getAchievementNumTiers(item)"
+            :current-tier="getAchievementTier(item)"
+            :completed-tiers="getAchievementCompletedTiers(item)"
+          />
+          <ItemImage
+            v-else-if="itemImageUrl(item)"
+            :item="item"
+            :alt="item.name"
+            img-class="item-card-icon"
           />
           <div class="item-card-text">
             <span class="item-card-name">{{ formatName(item.name) }}</span>
-            <span v-if="isAchievementCategory" class="item-card-status" :class="{ missing: getAchievementTier(item) === 0 }">
+            <span v-if="clothingVariation(item)" class="item-card-variant">{{ clothingVariation(item) }}</span>
+            <span v-if="item.category === 'achievement'" class="item-card-status" :class="{ missing: getAchievementTier(item) === 0 }">
               {{ getAchievementTier(item) > 0 ? `${getAchievementTier(item)} / ${getAchievementNumTiers(item)} tiers` : 'Not started' }}
             </span>
             <span v-else class="item-card-status" :class="{ missing: !getStatusLabel(item) }">{{ getStatusLabel(item) ?? 'Missing' }}</span>
@@ -438,29 +889,30 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
         <template #default="{ item }: { item: GameItem }">
           <div
             class="table-row"
-            :class="{ collected: storeIsCollected(category, item.id) }"
+            :class="{ collected: storeIsCollected(item.category as ItemCategory, item.id) }"
             @click="openDetail(item)"
           >
             <span class="td-check">
               <AchievementTierDots
-                v-if="isAchievementCategory"
+                v-if="item.category === 'achievement'"
                 :num-tiers="getAchievementNumTiers(item)"
                 :current-tier="getAchievementTier(item)"
+                :completed-tiers="getAchievementCompletedTiers(item)"
               />
               <StatusCheckbox
                 v-else
-                :category="category"
-                :status="storeGetEntry(category, item.id)?.status as CollectionStatus | undefined"
+                :category="item.category as ItemCategory"
+                :status="storeGetEntry(item.category as ItemCategory, item.id)?.status as CollectionStatus | undefined"
                 :readonly="!isOwner"
                 @cycle="cycleStatus(item)"
               />
             </span>
             <span class="td-icon">
-              <img v-if="itemImageUrl(item)" :src="itemImageUrl(item)!" :alt="item.name" loading="lazy" />
+              <ItemImage v-if="itemImageUrl(item)" :item="item" :alt="item.name" img-class="td-icon-img" />
             </span>
-            <span class="td-name">{{ formatName(item.name) }}</span>
+            <span class="td-name">{{ formatName(item.name) }}<span v-if="clothingVariation(item)" class="td-variant"> — {{ clothingVariation(item) }}</span></span>
             <span class="td-status">
-              <template v-if="isAchievementCategory">
+              <template v-if="item.category === 'achievement'">
                 {{ getAchievementTier(item) > 0 ? `${getAchievementTier(item)} / ${getAchievementNumTiers(item)}` : '—' }}
               </template>
               <template v-else>{{ getStatusLabel(item) ?? '—' }}</template>
@@ -473,21 +925,10 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
       </VirtualList>
     </div>
 
-    <!-- Detail modal -->
-    <AchievementDetailModal
-      v-if="isAchievementCategory"
-      :item="selectedItem"
-      :open="modalOpen"
-      :context-village-id="villageId ?? undefined"
-      @close="modalOpen = false"
-    />
-    <ItemDetailModal
-      v-else
-      :item="selectedItem"
-      :open="modalOpen"
-      :context-village-id="villageId ?? undefined"
-      @close="modalOpen = false"
-    />
+      </div><!-- /.collection-items -->
+    </div><!-- /.collection-content -->
+
+    <!-- Detail modal is mounted globally in App.vue via useItemDetailStore. -->
     </template>
   </div>
 </template>
@@ -520,23 +961,63 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   font-weight: var(--weight-normal);
 }
 
+.subtitle strong {
+  color: var(--accent-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.subtitle-sep {
+  margin: 0 var(--space-2);
+  color: var(--accent-text-muted);
+  opacity: 0.6;
+}
+
+/* Breadcrumb: ancestor chain for non-root views. Renders only when
+ * the user has drilled past the root so fresh /collection visits
+ * aren't weighed down with a single "Collection" crumb. */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.breadcrumb-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: var(--weight-medium);
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-current {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+}
+
+.breadcrumb-sep {
+  color: var(--accent-text-muted);
+  opacity: 0.6;
+}
+
+/* Child navigation tile grid. Auto-fills at ~16rem per column so the
+ * count adjusts to the modal width without breaking the layout. */
+.category-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+
 .collection-header {
   display: flex;
   align-items: center;
   gap: var(--space-6);
   margin-bottom: var(--space-7);
-}
-
-.collection-header-flag {
-  display: flex;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  transition: transform 0.15s;
-}
-
-.collection-header-flag:hover {
-  transform: scale(1.05);
 }
 
 /* Controls */
@@ -574,6 +1055,28 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
 }
 
+.control-btn {
+  position: relative;
+}
+
+.filter-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  font-size: 0.55rem;
+  font-weight: var(--weight-bold);
+  color: white;
+  background: var(--accent-primary);
+  border-radius: var(--radius-full);
+  min-width: 0.9rem;
+  height: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  line-height: 1;
+}
+
 .control-select {
   padding: var(--space-2) var(--space-3);
   border: 2px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
@@ -585,6 +1088,41 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   font-weight: var(--weight-normal);
   outline: none;
   cursor: pointer;
+}
+
+/* Filter sidebar + content layout */
+
+.collection-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.filter-sidebar {
+  background: var(--accent-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.collection-items {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .collection-content.has-filters {
+    flex-direction: row;
+  }
+
+  .collection-content.has-filters .filter-sidebar {
+    width: 16rem;
+    flex-shrink: 0;
+    position: sticky;
+    top: var(--space-4);
+    align-self: flex-start;
+    max-height: calc(100vh - var(--space-8));
+    overflow-y: auto;
+  }
 }
 
 /* Achievement cards */
@@ -675,7 +1213,8 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   opacity: 1;
 }
 
-.item-card-icon {
+.item-card-icon,
+:deep(.item-card-icon) {
   width: 3.5rem;
   height: 3.5rem;
   object-fit: contain;
@@ -703,6 +1242,12 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   max-width: 100%;
 }
 
+.item-card-variant {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-normal);
+  color: var(--accent-text-muted);
+}
+
 .item-card-status {
   font-size: var(--text-xs);
   font-weight: var(--weight-normal);
@@ -717,12 +1262,6 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
 .item-card > :deep(.status-checkbox) {
   position: absolute;
   top: 0.3rem;
-  left: 0.3rem;
-}
-
-.item-card > :deep(.tier-dots) {
-  position: absolute;
-  top: 0.4rem;
   left: 0.3rem;
 }
 
@@ -804,6 +1343,20 @@ function getAchievementCompletedTiers(item: GameItem): number[] | undefined {
   width: 1.5rem;
   height: 1.5rem;
   object-fit: contain;
+}
+
+/* Primary image class inside ItemImage (scoped CSS doesn't reach through
+ * the child component to a bare `img` tag, so we style the class the
+ * parent explicitly passes in). */
+.td-icon :deep(.td-icon-img) {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.td-variant {
+  color: var(--accent-text-muted);
+  font-weight: var(--weight-normal);
 }
 
 .td-status {

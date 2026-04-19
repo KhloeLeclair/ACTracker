@@ -1,0 +1,26 @@
+{
+  "__comment": "Known-missing cross-references that should NOT fail the build. Keys are '<sourceCategory>.<field>'; values are target names that are expected to not resolve. Populate this after running the first full import and reviewing the unresolved list. Keep entries sorted.",
+  "villager.favorite_song": [],
+  "villager.house.wallpaper": [
+    "Korok Forest flooring"
+  ],
+  "villager.house.flooring": [
+    "Korok Forest wall"
+  ],
+  "villager.house.music": [],
+  "villager.default_clothing": [],
+  "villager.umbrella": [],
+  "villager.photo": [],
+  "villager.poster": [],
+  "villager.paradise.song": [],
+  "villager.paradise.furniture": [],
+  "special_npc.umbrella": [],
+  "special_npc.umbrella_hhp": [],
+  "recipe.materials": [
+    "10 turnips",
+    "30 turnips",
+    "50,000 Bells",
+    "99,000 Bells"
+  ],
+  "recipe.crafted_item": []
+}

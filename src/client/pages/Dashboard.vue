@@ -1,166 +1,216 @@
 <script setup lang="ts">
-import { computed, watch, ref, onMounted, onUnmounted } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
-import { useVillageStore } from '@/stores/village'
-import { useCollectionStore } from '@/stores/collection'
-import { useTurnipsStore } from '@/stores/turnips'
-import { useItemStore } from '@/stores/items'
-import { items as itemsApi, profile as profileApi, type TurnipWeek } from '@/lib/api'
-import { readCache, writeCache } from '@/lib/persistent-cache'
-import { DASHBOARD_SECTIONS, resolveLayout, getSectionDef } from '@/lib/dashboard-sections'
-import type { UserProfile } from '@shared/types'
-import draggable from 'vuedraggable'
-import { CATEGORY_LABELS } from '@shared/constants'
-import type { ItemCategory, GameItem, Village } from '@shared/types'
-import { AlertTriangle, MapPin, Globe, Clock, Cake, Calendar, Sparkles, LogOut, CloudRain, Sun as SunIcon, TrendingUp, Settings2, GripVertical, Eye, EyeOff, Check } from 'lucide-vue-next'
-import { forecastDay, getCurrentGameDate, Hemisphere, Weather } from '@shared/weather'
-import { itemImageUrl } from '@shared/item-image'
-import { parseTimeRange, isAvailableAtHour } from '@/lib/time-utils'
-import { getActiveEvents, formatEventDate, type GameEvent } from '@/lib/events'
-import ItemDetailModal from '@/components/collection/ItemDetailModal.vue'
-import DailyChecklist from '@/components/dashboard/DailyChecklist.vue'
-import WeatherSummary from '@/components/dashboard/WeatherSummary.vue'
-import TurnipCard from '@/components/turnips/TurnipCard.vue'
-import TimelineBar from '@/components/collection/TimelineBar.vue'
+import { CATEGORY_LABELS } from "@shared/constants";
+import { Weather as CritterWeather } from "@shared/enums";
+import { itemImageUrl } from "@shared/item-image";
+import type { GameItem, ItemCategory, UserProfile, Village } from "@shared/types";
+import { forecastDay, getCurrentGameDate, Hemisphere, Weather } from "@shared/weather";
+import { useLocalStorage } from "@vueuse/core";
+import {
+	Cake,
+	Calendar,
+	Check,
+	Eye,
+	EyeOff,
+	Globe,
+	GripVertical,
+	LogOut,
+	Settings2,
+	Sparkles,
+	StretchHorizontal,
+	TrendingUp,
+} from "lucide-vue-next";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import draggable from "vuedraggable";
+import DailyChecklist from "@/components/dashboard/DailyChecklist.vue";
+import WeatherSummary from "@/components/dashboard/WeatherSummary.vue";
+import TurnipCard from "@/components/turnips/TurnipCard.vue";
+import { profile as profileApi, type TurnipWeek } from "@/lib/api";
+import { getCachedSession, updateCachedProfile } from "@/lib/auth";
+import { getSectionDef, resolveLayout } from "@/lib/dashboard-sections";
+import { formatEventDate, getActiveEvents } from "@/lib/events";
+import { formatTimeRange, isAvailableAtHour, type TimeRange } from "@/lib/time-utils";
+import { useChecklistStore } from "@/stores/checklist";
+import { useCollectionStore } from "@/stores/collection";
+import { useItemDetailStore } from "@/stores/itemDetail";
+import { useItemStore } from "@/stores/items";
+import { useTurnipsStore } from "@/stores/turnips";
+import { useVillageStore } from "@/stores/village";
 
-const villageStore = useVillageStore()
-const collectionStore = useCollectionStore()
-const turnipsStore = useTurnipsStore()
-const itemStore = useItemStore()
+const villageStore = useVillageStore();
+const itemDetailStore = useItemDetailStore();
+const collectionStore = useCollectionStore();
+const checklistStore = useChecklistStore();
+const turnipsStore = useTurnipsStore();
+const itemStore = useItemStore();
 
-// Load collection data for every village via the shared store — data persists
-// across routes and flows from live updates automatically.
-watch(() => villageStore.loaded, (loaded) => {
-  if (loaded) {
-    collectionStore.fetchForVillages(villageStore.villages.map(v => v.id))
-  }
-}, { immediate: true })
+// Load collection + checklist data for every village via the shared stores —
+// each `fetchMany` call issues ONE batch request for all the IDs that aren't
+// already loaded, so the dashboard mount cost is constant (3-ish requests)
+// rather than linear in village count.
+watch(
+	() => villageStore.loaded,
+	(loaded) => {
+		if (loaded) {
+			const ids = villageStore.villages.map((v) => v.id);
+			collectionStore.fetchForVillages(ids);
+			checklistStore.fetchMany(ids);
+		}
+	},
+	{ immediate: true },
+);
 
 // Reactive list of villages with their collected-by-category map from the store.
 const villageData = computed(() =>
-  villageStore.villages.map(village => ({
-    village,
-    collectedByCategory: collectionStore.collectedByCategory(village.id),
-  })),
-)
+	villageStore.villages.map((village) => ({
+		village,
+		collectedByCategory: collectionStore.collectedByCategory(village.id),
+	})),
+);
 
 // Only villages with a saved weather seed get a weather summary
 const villagesWithWeather = computed(() =>
-  villageStore.villages.filter(v => v.weatherSeed != null),
-)
+	villageStore.villages.filter((v) => v.weatherSeed != null),
+);
 
 // ── Turnip rows (current week only) ──
 // Delegated to the shared turnips store so Dashboard doesn't refetch every
 // mount / tab switch. 404s are normal — they land as null in the store.
-const turnipWeeks = ref<Map<string, TurnipWeek>>(new Map())
+const turnipWeeks = ref<Map<string, TurnipWeek>>(new Map());
 
 watch(
-  () => villageStore.villages.map((v) => v.id).join(','),
-  async () => {
-    turnipWeeks.value = await turnipsStore.fetchCurrentWeekForVillages(
-      villageStore.villages.map((v) => v.id),
-    )
-  },
-  { immediate: true },
-)
+	() => villageStore.villages.map((v) => v.id).join(","),
+	async () => {
+		turnipWeeks.value = await turnipsStore.fetchCurrentWeekForVillages(
+			villageStore.villages.map((v) => v.id),
+		);
+	},
+	{ immediate: true },
+);
 
 const villagesWithTurnips = computed(() =>
-  villageStore.villages.filter((v) => turnipWeeks.value.has(v.id)),
-)
+	villageStore.villages.filter((v) => turnipWeeks.value.has(v.id)),
+);
+
+// Sunday is when Daisy Mae visits — surface a CTA on every village that hasn't
+// recorded a buy price yet so users can jump straight to the turnips page even
+// when there's no row for the new week. Re-evaluates each minute so the prompt
+// appears/disappears across midnight without a reload.
+const turnipNow = ref(new Date());
+let turnipNowTimer: ReturnType<typeof setInterval> | null = null;
+onMounted(() => {
+	turnipNowTimer = setInterval(() => {
+		turnipNow.value = new Date();
+	}, 60_000);
+});
+onUnmounted(() => {
+	if (turnipNowTimer !== null) clearInterval(turnipNowTimer);
+});
+
+const isSunday = computed(() => turnipNow.value.getDay() === 0);
+
+const villagesNeedingBuyPrice = computed(() => {
+	if (!isSunday.value) return [];
+	return villageStore.villages.filter((v) => {
+		const w = turnipWeeks.value.get(v.id);
+		return !w || w.buyPrice == null;
+	});
+});
 
 // Village colors for multi-village indicators
 const VILLAGE_COLORS = [
-  'var(--accent-primary)',
-  'var(--color-sky-400)',
-  'var(--color-gold-500)',
-  'var(--color-rose-400)',
-  '#8b5cf6',
-  '#f97316',
-]
+	"var(--accent-primary)",
+	"var(--color-sky-400)",
+	"var(--color-gold-500)",
+	"var(--color-rose-400)",
+	"#8b5cf6",
+	"#f97316",
+];
 
 function villageColor(idx: number): string {
-  return VILLAGE_COLORS[idx % VILLAGE_COLORS.length]
+	return VILLAGE_COLORS[idx % VILLAGE_COLORS.length];
 }
 
 // ── Available now ──
 
-const selectedHemisphere = useLocalStorage<'north' | 'south'>('actracker-hemisphere', 'north')
-const availableNow = ref<GameItem[]>([])
-const leavingSoon = ref<Set<string>>(new Set())
-const newlyAvailable = ref<Set<string>>(new Set())
-const availableLoading = ref(false)
+const selectedHemisphere = useLocalStorage<"north" | "south">("actracker-hemisphere", "north");
+const availableNow = ref<GameItem[]>([]);
+const leavingSoon = ref<Set<string>>(new Set());
+const newlyAvailable = ref<Set<string>>(new Set());
+const availableLoading = ref(false);
 
-const currentMonth = new Date().getMonth() + 1
-const monthName = new Date().toLocaleString('default', { month: 'long' })
+const currentMonth = new Date().getMonth() + 1;
+const monthName = new Date().toLocaleString("default", { month: "long" });
 
-// Persistent per-hemisphere+month cache. Survives reloads; invalidated at the
-// month rollover because the key changes. 30-day TTL as a safety net in case
-// the items table changes on deploy.
-interface AvailableBlob { items: GameItem[]; leavingSoon: string[]; newlyAvailable: string[] }
-const AVAILABLE_VERSION = 1
-const AVAILABLE_TTL = 30 * 24 * 60 * 60 * 1000
-const availableMem = new Map<string, AvailableBlob>()
-
+/** Compute the "available now" critter set for the active hemisphere from
+ *  the static catalog. Replaces the legacy `/api/items/available` server
+ *  endpoint + its localStorage cache layer — that path could serve stale
+ *  data if the catalog changed but the persisted blob hadn't expired. The
+ *  static JSON files are HTTP-cached at the edge and browser, so loading
+ *  bug+fish+sea_creature is effectively free after the first visit and
+ *  always reflects the latest deployed catalog. */
 async function fetchAvailableNow() {
-  const cacheKey = `${selectedHemisphere.value}-${currentMonth}`
+	availableLoading.value = true;
+	try {
+		const monthsKey = selectedHemisphere.value === "north" ? "north_months" : "south_months";
+		const nextMonth = currentMonth === 12 ? 1 : currentMonth + 1;
+		const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
 
-  let cached = availableMem.get(cacheKey)
-  if (!cached) {
-    const persisted = readCache<AvailableBlob>(`available-${cacheKey}`, AVAILABLE_VERSION)
-    if (persisted) {
-      availableMem.set(cacheKey, persisted)
-      cached = persisted
-    }
-  }
-  if (cached) {
-    availableNow.value = cached.items
-    leavingSoon.value = new Set(cached.leavingSoon)
-    newlyAvailable.value = new Set(cached.newlyAvailable)
-    return
-  }
+		const [bugs, fish, sea] = await Promise.all([
+			itemStore.fetchCategory("bug"),
+			itemStore.fetchCategory("fish"),
+			itemStore.fetchCategory("sea_creature"),
+		]);
 
-  availableLoading.value = true
-  try {
-    const result = await itemsApi.available(selectedHemisphere.value, currentMonth)
-    const blob: AvailableBlob = {
-      items: result.items.sort((a, b) => a.name.localeCompare(b.name)),
-      leavingSoon: result.leavingSoon,
-      newlyAvailable: result.newlyAvailable,
-    }
-    availableNow.value = blob.items
-    leavingSoon.value = new Set(blob.leavingSoon)
-    newlyAvailable.value = new Set(blob.newlyAvailable)
-    availableMem.set(cacheKey, blob)
-    writeCache(`available-${cacheKey}`, AVAILABLE_VERSION, blob, AVAILABLE_TTL)
-  } finally {
-    availableLoading.value = false
-  }
+		const items: GameItem[] = [];
+		const leaving = new Set<string>();
+		const newly = new Set<string>();
+
+		for (const item of [...bugs, ...fish, ...sea]) {
+			const data = item.data as Record<string, unknown> | null;
+			if (!data) continue;
+			const months = data[monthsKey];
+			if (!Array.isArray(months) || !months.includes(currentMonth)) continue;
+			items.push(item);
+			if (!months.includes(nextMonth)) leaving.add(item.id);
+			if (!months.includes(prevMonth)) newly.add(item.id);
+		}
+
+		items.sort((a, b) => a.name.localeCompare(b.name));
+		availableNow.value = items;
+		leavingSoon.value = leaving;
+		newlyAvailable.value = newly;
+	} finally {
+		availableLoading.value = false;
+	}
 }
 
-watch(selectedHemisphere, () => fetchAvailableNow(), { immediate: true })
+watch(selectedHemisphere, () => fetchAvailableNow(), { immediate: true });
 
 const availableByCategory = computed(() => {
-  const map = new Map<ItemCategory, GameItem[]>()
-  for (const item of availableNow.value) {
-    if (!map.has(item.category as ItemCategory)) map.set(item.category as ItemCategory, [])
-    map.get(item.category as ItemCategory)!.push(item)
-  }
-  return map
-})
+	const map = new Map<ItemCategory, GameItem[]>();
+	for (const item of availableNow.value) {
+		if (!map.has(item.category as ItemCategory)) map.set(item.category as ItemCategory, []);
+		map.get(item.category as ItemCategory)!.push(item);
+	}
+	return map;
+});
 
-const leavingSoonCount = computed(() => leavingSoon.value.size)
-const newlyAvailableCount = computed(() => newlyAvailable.value.size)
+const leavingSoonCount = computed(() => leavingSoon.value.size);
+const newlyAvailableCount = computed(() => newlyAvailable.value.size);
 
 // Check which villages have caught a critter
-function villageCaughtStatus(itemId: string, category: ItemCategory): { village: Village; caught: boolean }[] {
-  return villageData.value.map(vd => ({
-    village: vd.village,
-    caught: vd.collectedByCategory.get(category)?.has(itemId) ?? false,
-  }))
+function villageCaughtStatus(
+	itemId: string,
+	category: ItemCategory,
+): { village: Village; caught: boolean }[] {
+	return villageData.value.map((vd) => ({
+		village: vd.village,
+		caught: vd.collectedByCategory.get(category)?.has(itemId) ?? false,
+	}));
 }
 
 // Hide collected filter — persisted. '' = show all, 'any' = hide any village, villageId = hide that one
-const hideCollectedVillageId = useLocalStorage<string>('actracker-hide-collected', '')
+const hideCollectedVillageId = useLocalStorage<string>("actracker-hide-collected", "");
 
 // Weather filter — persisted. Controls whether the available critters list
 // is restricted by weather condition. Values:
@@ -170,58 +220,62 @@ const hideCollectedVillageId = useLocalStorage<string>('actracker-hide-collected
 //   'current:ID' — resolve to 'rain' or 'clear' based on that village's
 //                   current weather right now. Village ID must belong to a
 //                   village with a weather seed.
-const weatherFilter = useLocalStorage<string>('actracker-weather-filter', 'any')
+const weatherFilter = useLocalStorage<string>("actracker-weather-filter", "any");
 
 // Minute tick used for hour boundary reactivity on the "current" filter —
 // when the village's current weather changes hours, the filter re-evaluates.
-const nowTick = ref(0)
-let nowInterval: ReturnType<typeof setInterval> | null = null
-onMounted(() => { nowInterval = setInterval(() => { nowTick.value++ }, 60_000) })
-onUnmounted(() => { if (nowInterval) clearInterval(nowInterval) })
+const nowTick = ref(0);
+let nowInterval: ReturnType<typeof setInterval> | null = null;
+onMounted(() => {
+	nowInterval = setInterval(() => {
+		nowTick.value++;
+	}, 60_000);
+});
+onUnmounted(() => {
+	if (nowInterval) clearInterval(nowInterval);
+});
 
 // Resolve `weatherFilter` into an effective "is raining" signal:
 //   null  → no filter
 //   true  → only raining-compatible critters
 //   false → only clear-compatible critters
 const effectiveRainFilter = computed<null | boolean>(() => {
-  void nowTick.value
-  const f = weatherFilter.value
-  if (f === 'any') return null
-  if (f === 'rain') return true
-  if (f === 'clear') return false
-  if (f.startsWith('current:')) {
-    const villageId = f.slice('current:'.length)
-    const village = villageStore.villages.find(v => v.id === villageId)
-    if (!village?.weatherSeed) return null
-    const hemi = village.hemisphere === 'north' ? Hemisphere.Northern : Hemisphere.Southern
-    const gd = getCurrentGameDate()
-    const forecast = forecastDay(village.weatherSeed, hemi, gd.year, gd.month, gd.day)
-    const currentHourWeather = forecast.hourlyWeather[new Date().getHours()]
-    return currentHourWeather === Weather.Rain || currentHourWeather === Weather.HeavyRain
-  }
-  return null
-})
+	void nowTick.value;
+	const f = weatherFilter.value;
+	if (f === "any") return null;
+	if (f === "rain") return true;
+	if (f === "clear") return false;
+	if (f.startsWith("current:")) {
+		const villageId = f.slice("current:".length);
+		const village = villageStore.villages.find((v) => v.id === villageId);
+		if (!village?.weatherSeed) return null;
+		const hemi = village.hemisphere === "north" ? Hemisphere.Northern : Hemisphere.Southern;
+		const gd = getCurrentGameDate();
+		const forecast = forecastDay(village.weatherSeed, hemi, gd.year, gd.month, gd.day);
+		const currentHourWeather = forecast.hourlyWeather[new Date().getHours()];
+		return currentHourWeather === Weather.Rain || currentHourWeather === Weather.HeavyRain;
+	}
+	return null;
+});
 
 // Time-of-day filter — persisted.
 //   'any' — no filter
 //   'now' — only critters whose current-month time window includes the
 //           current real-world hour
-const timeFilter = useLocalStorage<string>('actracker-time-filter', 'any')
+const timeFilter = useLocalStorage<string>("actracker-time-filter", "any");
 
 /** Does this critter spawn at the given real-world hour, per its current-month
  *  time window for the given hemisphere? Critters with no time data or `NA`
  *  availability are skipped (returned false — no point showing bugs that
  *  aren't active). */
-function matchesTimeFilter(item: GameItem, hemi: 'north' | 'south', hour: number): boolean {
-  const data = item.data as Record<string, unknown> | null
-  if (!data) return true
-  const key = hemi === 'north' ? 'north_times' : 'south_times'
-  const times = data[key] as Record<number, string> | undefined
-  const timeStr = times?.[currentMonth]
-  if (!timeStr) return true
-  const ranges = parseTimeRange(timeStr)
-  if (!ranges) return true
-  return isAvailableAtHour(ranges, hour)
+function matchesTimeFilter(item: GameItem, hemi: "north" | "south", hour: number): boolean {
+	const data = item.data as Record<string, unknown> | null;
+	if (!data) return true;
+	const key = hemi === "north" ? "north_times" : "south_times";
+	const times = data[key] as Record<number, TimeRange | null> | undefined;
+	const range = times?.[currentMonth];
+	if (!range) return true;
+	return isAvailableAtHour(range, hour);
 }
 
 /** Does this critter spawn in the given weather condition?
@@ -234,53 +288,54 @@ function matchesTimeFilter(item: GameItem, hemi: 'north' | 'south', hour: number
  *  - Everything else (sea creatures, fish without a rain note) matches
  *    regardless of weather. */
 function matchesWeatherFilter(item: GameItem, isRaining: boolean): boolean {
-  const data = item.data as Record<string, unknown> | null
-  if (!data) return true
+	const data = item.data as Record<string, unknown> | null;
+	if (!data) return true;
 
-  const weather = data.weather as string | undefined
-  if (weather === 'Rain only') return isRaining
-  if (weather === 'Any except rain') return !isRaining
+	const weather = data.weather as number | undefined;
+	if (weather === CritterWeather.rain_only) return isRaining;
+	if (weather === CritterWeather.any_except_rain) return !isRaining;
 
-  const location = data.location as string | undefined
-  if (location && /rainy/i.test(location)) return isRaining
+	const location = data.location as string | undefined;
+	if (location && /rainy/i.test(location)) return isRaining;
 
-  return true
+	return true;
 }
 
 /** Check if an item is caught in the selected village (for hiding) */
 function isCaughtInFilterVillage(itemId: string, category: ItemCategory): boolean {
-  if (!hideCollectedVillageId.value) return false
-  if (hideCollectedVillageId.value === 'any') {
-    // Hide if caught in ANY village
-    return villageData.value.some(vd => vd.collectedByCategory.get(category)?.has(itemId))
-  }
-  const vd = villageData.value.find(v => v.village.id === hideCollectedVillageId.value)
-  return vd?.collectedByCategory.get(category)?.has(itemId) ?? false
+	if (!hideCollectedVillageId.value) return false;
+	if (hideCollectedVillageId.value === "any") {
+		// Hide if caught in ANY village
+		return villageData.value.some((vd) => vd.collectedByCategory.get(category)?.has(itemId));
+	}
+	const vd = villageData.value.find((v) => v.village.id === hideCollectedVillageId.value);
+	return vd?.collectedByCategory.get(category)?.has(itemId) ?? false;
 }
 
 const filteredAvailableByCategory = computed(() => {
-  void nowTick.value // re-run every minute so "Now" filter stays fresh
-  const map = new Map<ItemCategory, GameItem[]>()
-  const rainFilter = effectiveRainFilter.value
-  const useTimeFilter = timeFilter.value === 'now'
-  const currentHourVal = new Date().getHours()
-  for (const item of availableNow.value) {
-    const cat = item.category as ItemCategory
-    if (hideCollectedVillageId.value && isCaughtInFilterVillage(item.id, cat)) continue
-    if (rainFilter !== null && !matchesWeatherFilter(item, rainFilter)) continue
-    if (useTimeFilter && !matchesTimeFilter(item, selectedHemisphere.value, currentHourVal)) continue
-    if (!map.has(cat)) map.set(cat, [])
-    map.get(cat)!.push(item)
-  }
-  return map
-})
+	void nowTick.value; // re-run every minute so "Now" filter stays fresh
+	const map = new Map<ItemCategory, GameItem[]>();
+	const rainFilter = effectiveRainFilter.value;
+	const useTimeFilter = timeFilter.value === "now";
+	const currentHourVal = new Date().getHours();
+	for (const item of availableNow.value) {
+		const cat = item.category as ItemCategory;
+		if (hideCollectedVillageId.value && isCaughtInFilterVillage(item.id, cat)) continue;
+		if (rainFilter !== null && !matchesWeatherFilter(item, rainFilter)) continue;
+		if (useTimeFilter && !matchesTimeFilter(item, selectedHemisphere.value, currentHourVal))
+			continue;
+		if (!map.has(cat)) map.set(cat, []);
+		map.get(cat)!.push(item);
+	}
+	return map;
+});
 
 // Get time availability for a critter in the current month
 function getCritterTime(item: GameItem): string | null {
-  const data = item.data as Record<string, unknown> | null
-  const key = selectedHemisphere.value === 'north' ? 'north_times' : 'south_times'
-  const times = data?.[key] as Record<number, string> | undefined
-  return times?.[currentMonth] ?? null
+	const data = item.data as Record<string, unknown> | null;
+	const key = selectedHemisphere.value === "north" ? "north_times" : "south_times";
+	const times = data?.[key] as Record<number, TimeRange | null> | undefined;
+	return formatTimeRange(times?.[currentMonth]);
 }
 
 // ── Villager birthdays ──
@@ -288,160 +343,199 @@ function getCritterTime(item: GameItem): string | null {
 // the first time the birthdays section is actually going to render (driven by
 // layout visibility below).
 
-const allVillagers = ref<GameItem[]>([])
-let villagersFetched = false
+const allVillagers = ref<GameItem[]>([]);
+let villagersFetched = false;
 
 async function fetchVillagersIfNeeded() {
-  if (villagersFetched) return
-  villagersFetched = true
-  try {
-    const list = await itemStore.fetchCategory('villager')
-    allVillagers.value = list
-  } catch {
-    allVillagers.value = []
-    villagersFetched = false
-  }
+	if (villagersFetched) return;
+	villagersFetched = true;
+	try {
+		const list = await itemStore.fetchCategory("villager");
+		allVillagers.value = list;
+	} catch {
+		allVillagers.value = [];
+		villagersFetched = false;
+	}
 }
 
 // Normalize to start of day for date comparisons
-const now = new Date()
-const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-const todayMonth = todayStart.getMonth() + 1
-const todayDay = todayStart.getDate()
+const now = new Date();
+const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const todayMonth = todayStart.getMonth() + 1;
+const todayDay = todayStart.getDate();
 
 interface BirthdayVillager {
-  item: GameItem
-  month: number
-  day: number
-  daysUntil: number
+	item: GameItem;
+	month: number;
+	day: number;
+	daysUntil: number;
 }
 
 const birthdayVillagers = computed((): BirthdayVillager[] => {
-  const results: BirthdayVillager[] = []
+	const results: BirthdayVillager[] = [];
 
-  for (const v of allVillagers.value) {
-    const data = v.data as Record<string, unknown> | null
-    const month = data?.birthday_month as number | undefined
-    const day = data?.birthday_day as number | undefined
-    if (!month || !day) continue
+	for (const v of allVillagers.value) {
+		const data = v.data as Record<string, unknown> | null;
+		const birthday = data?.birthday as { month: number; day: number } | null | undefined;
+		const month = birthday?.month;
+		const day = birthday?.day;
+		if (!month || !day) continue;
 
-    // Calculate days until birthday using midnight-normalized dates
-    const thisYear = todayStart.getFullYear()
-    let bday = new Date(thisYear, month - 1, day)
-    if (bday < todayStart) {
-      bday = new Date(thisYear + 1, month - 1, day)
-    }
-    const diff = Math.round((bday.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24))
-    if (diff <= 7) {
-      results.push({ item: v, month, day, daysUntil: diff })
-    }
-  }
+		// Calculate days until birthday using midnight-normalized dates
+		const thisYear = todayStart.getFullYear();
+		let bday = new Date(thisYear, month - 1, day);
+		if (bday < todayStart) {
+			bday = new Date(thisYear + 1, month - 1, day);
+		}
+		const diff = Math.round((bday.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
+		if (diff <= 7) {
+			results.push({ item: v, month, day, daysUntil: diff });
+		}
+	}
 
-  return results.sort((a, b) => a.daysUntil - b.daysUntil)
-})
+	return results.sort((a, b) => a.daysUntil - b.daysUntil);
+});
 
-const todayBirthdays = computed(() => birthdayVillagers.value.filter(b => b.daysUntil === 0))
-const upcomingBirthdays = computed(() => birthdayVillagers.value.filter(b => b.daysUntil > 0))
+const todayBirthdays = computed(() => birthdayVillagers.value.filter((b) => b.daysUntil === 0));
+const upcomingBirthdays = computed(() => birthdayVillagers.value.filter((b) => b.daysUntil > 0));
 
 function formatBirthdayDate(month: number, day: number): string {
-  const date = new Date(2000, month - 1, day)
-  return date.toLocaleDateString('default', { month: 'short', day: 'numeric' })
+	const date = new Date(2000, month - 1, day);
+	return date.toLocaleDateString("default", { month: "short", day: "numeric" });
 }
 
 // ── Events ──
 
-const activeEvents = computed(() => getActiveEvents(selectedHemisphere.value))
-const hasEvents = computed(() =>
-  activeEvents.value.current.length > 0 || activeEvents.value.upcoming.length > 0
-)
+const activeEvents = computed(() => getActiveEvents(selectedHemisphere.value));
+const hasEvents = computed(
+	() => activeEvents.value.current.length > 0 || activeEvents.value.upcoming.length > 0,
+);
+
+/** Build a link to the collection root pre-filtered by every `season_event`
+ *  tag that belongs to this event. Multiple tag params of the same kind
+ *  are OR'd by the filter logic, so "Bunny Day" correctly covers items
+ *  tagged "Bunny Day" AND "Bunny Day (days before)". Uses the `_active`
+ *  village alias so the destination resolves to the user's first village. */
+function eventCollectionLink(tagValues: string[]) {
+	return {
+		name: "collection" as const,
+		params: { villageId: "_active", top: "", mid: "", leaf: "" },
+		query: { tag: tagValues.map((v) => `event:${v.toLowerCase()}`) },
+	};
+}
 
 // ── Dashboard layout (user-configurable section order + visibility) ──
 
-const profile = ref<UserProfile | null>(null)
+const profile = ref<UserProfile | null>(null);
 // Local mutable layout. Seeded from the profile on load; persisted back when
 // the user exits edit mode. Holds ALL known sections — unavailable ones still
 // live in the list so their ordering is remembered for when data appears.
-const layout = ref<Array<{ id: string; hidden: boolean }>>(resolveLayout(null))
-const editMode = ref(false)
+const layout = ref<Array<{ id: string; hidden: boolean; fullWidth: boolean }>>(resolveLayout(null));
+const editMode = ref(false);
 
 onMounted(async () => {
-  try {
-    profile.value = await profileApi.get()
-    layout.value = resolveLayout(profile.value?.dashboardLayout ?? null)
-  } catch {
-    // Fall back to the default layout if profile fetch fails.
-    layout.value = resolveLayout(null)
-  }
-})
+	try {
+		// Read from the bootstrap cache — profile is already resolved by the
+		// time we reach Dashboard, so this is a zero-network-cost load.
+		const res = await getCachedSession();
+		profile.value = res.data?.profile ?? null;
+		layout.value = resolveLayout(profile.value?.dashboardLayout ?? null);
+	} catch {
+		// Fall back to the default layout if profile read fails.
+		layout.value = resolveLayout(null);
+	}
+});
 
 // Lazy-load villagers the first time the birthdays section is visible in the
 // layout. Tracks layout changes so toggling the section on in edit mode
 // triggers the fetch.
 watch(
-  () => layout.value.some((s) => s.id === 'birthdays' && !s.hidden),
-  (visible) => { if (visible) fetchVillagersIfNeeded() },
-  { immediate: true },
-)
+	() => layout.value.some((s) => s.id === "birthdays" && !s.hidden),
+	(visible) => {
+		if (visible) fetchVillagersIfNeeded();
+	},
+	{ immediate: true },
+);
 
 /** Is there actually any data to show for this section right now? When false,
  *  the section is hidden in BOTH normal and edit mode (reordering it wouldn't
  *  do anything visible anyway). */
 function isAvailable(id: string): boolean {
-  switch (id) {
-    case 'daily-tasks': return villageData.value.length > 0
-    case 'turnips': return villagesWithTurnips.value.length > 0
-    case 'weather': return villagesWithWeather.value.length > 0
-    case 'birthdays': return birthdayVillagers.value.length > 0
-    case 'events': return hasEvents.value
-    default: return false
-  }
+	switch (id) {
+		case "daily-tasks":
+			return villageData.value.length > 0;
+		case "turnips":
+			return (
+				villagesWithTurnips.value.length > 0 || villagesNeedingBuyPrice.value.length > 0
+			);
+		case "weather":
+			return villagesWithWeather.value.length > 0;
+		case "birthdays":
+			return birthdayVillagers.value.length > 0;
+		case "events":
+			return hasEvents.value;
+		default:
+			return false;
+	}
 }
 
 /** Should this section render right now? Hidden by user OR no data → no. */
 function shouldRender(item: { id: string; hidden: boolean }): boolean {
-  if (!isAvailable(item.id)) return false
-  if (editMode.value) return true // show everything (including hidden) in edit mode
-  return !item.hidden
+	if (!isAvailable(item.id)) return false;
+	if (editMode.value) return true; // show everything (including hidden) in edit mode
+	return !item.hidden;
 }
 
-function sectionStyle(id: string): Record<string, string> {
-  const def = getSectionDef(id)
-  const minWidth = def ? `${def.minWidth}rem` : '20rem'
-  return { '--dash-min-width': minWidth }
+function sectionStyle(item: { id: string; fullWidth: boolean }): Record<string, string> {
+	const def = getSectionDef(item.id);
+	// Full-width sections bypass the auto-columnized flex layout by claiming
+	// 100% of the container — flex-wrap then pushes them onto their own row.
+	const minWidth = item.fullWidth ? "100%" : def ? `${def.minWidth}rem` : "20rem";
+	return { "--dash-min-width": minWidth };
 }
 
 function sectionLabel(id: string): string {
-  return getSectionDef(id)?.label ?? id
+	return getSectionDef(id)?.label ?? id;
 }
 
 function toggleHidden(id: string) {
-  const item = layout.value.find((x) => x.id === id)
-  if (item) item.hidden = !item.hidden
+	const item = layout.value.find((x) => x.id === id);
+	if (item) item.hidden = !item.hidden;
+}
+
+function toggleFullWidth(id: string) {
+	const item = layout.value.find((x) => x.id === id);
+	if (item) item.fullWidth = !item.fullWidth;
 }
 
 async function saveLayout() {
-  try {
-    // Strip `hidden: false` to keep the persisted JSON minimal.
-    const items = layout.value.map((x) => (x.hidden ? { id: x.id, hidden: true } : { id: x.id }))
-    const updated = await profileApi.update({ dashboardLayout: { items } })
-    profile.value = updated
-  } catch (err) {
-    console.warn('Failed to save dashboard layout', err)
-  }
+	try {
+		// Strip default flags to keep the persisted JSON minimal.
+		const items = layout.value.map((x) => {
+			const out: { id: string; hidden?: true; fullWidth?: true } = { id: x.id };
+			if (x.hidden) out.hidden = true;
+			if (x.fullWidth) out.fullWidth = true;
+			return out;
+		});
+		const updated = await profileApi.update({ dashboardLayout: { items } });
+		profile.value = updated;
+		// Sync the bootstrap cache so other consumers (Profile.vue settings
+		// page, future boot cycles) see the new layout without refetching.
+		updateCachedProfile(updated);
+	} catch (err) {
+		console.warn("Failed to save dashboard layout", err);
+	}
 }
 
 async function exitEdit() {
-  editMode.value = false
-  await saveLayout()
+	editMode.value = false;
+	await saveLayout();
 }
 
-// Detail modal
-const selectedItem = ref<GameItem | null>(null)
-const modalOpen = ref(false)
-
+// Detail modal — global store, shared with Collection/VillageProfile/Search.
+// Dashboard isn't scoped to one village so we don't pass a context hint.
 function openDetail(item: GameItem) {
-  selectedItem.value = item
-  modalOpen.value = true
+	itemDetailStore.open(item);
 }
 </script>
 
@@ -489,16 +583,28 @@ function openDetail(item: GameItem) {
       :animation="160"
       ghost-class="dash-drag-ghost"
     >
-      <template #item="{ element }: { element: { id: string; hidden: boolean } }">
+      <template
+        #item="{
+          element,
+        }: { element: { id: string; hidden: boolean; fullWidth: boolean } }"
+      >
         <section
           v-show="shouldRender(element)"
           class="dash-section"
-          :class="{ 'is-hidden': element.hidden }"
-          :style="sectionStyle(element.id)"
+          :class="{ 'is-hidden': element.hidden, 'is-full-width': element.fullWidth }"
+          :style="sectionStyle(element)"
         >
           <div v-if="editMode" class="dash-section-edit-bar">
             <GripVertical :size="14" class="dash-drag-handle" />
             <span class="dash-section-name">{{ sectionLabel(element.id) }}</span>
+            <button
+              class="dash-section-toggle"
+              :class="{ 'is-active': element.fullWidth }"
+              :title="element.fullWidth ? 'Use auto column width' : 'Force full width'"
+              @click="toggleFullWidth(element.id)"
+            >
+              <StretchHorizontal :size="14" />
+            </button>
             <button
               class="dash-section-toggle"
               :title="element.hidden ? 'Show on dashboard' : 'Hide from dashboard'"
@@ -531,6 +637,20 @@ function openDetail(item: GameItem) {
                 :village="v"
                 :week="turnipWeeks.get(v.id)!"
               />
+              <RouterLink
+                v-for="v in villagesNeedingBuyPrice"
+                :key="`needs-${v.id}`"
+                :to="`/v/${v.id}/turnips`"
+                class="turnip-prompt card-hover"
+              >
+                <div class="tp-icon">
+                  <Sparkles :size="18" />
+                </div>
+                <div class="tp-body">
+                  <span class="tp-village">{{ v.name }}</span>
+                  <span class="tp-text">It's Sunday! Record Daisy Mae's price to start tracking your turnips.</span>
+                </div>
+              </RouterLink>
             </div>
           </template>
 
@@ -606,25 +726,51 @@ function openDetail(item: GameItem) {
               <div v-if="activeEvents.current.length > 0" class="events-group">
                 <span class="events-group-label">Active Now</span>
                 <div class="events-list">
-                  <div v-for="event in activeEvents.current" :key="event.name" class="event-card active">
-                    <span class="event-name">{{ event.displayName }}</span>
-                    <span class="event-type">{{ event.type }}</span>
-                    <span v-if="event.endDate" class="event-date">
-                      Until {{ formatEventDate(event.endDate) }}
-                    </span>
-                  </div>
+                  <template v-for="event in activeEvents.current" :key="event.name">
+                    <RouterLink
+                      v-if="event.tagValues.length > 0"
+                      :to="eventCollectionLink(event.tagValues)"
+                      class="event-card active clickable"
+                    >
+                      <span class="event-name">{{ event.displayName }}</span>
+                      <span class="event-type">{{ event.type }}</span>
+                      <span v-if="event.endDate" class="event-date">
+                        Until {{ formatEventDate(event.endDate) }}
+                      </span>
+                    </RouterLink>
+                    <div v-else class="event-card active">
+                      <span class="event-name">{{ event.displayName }}</span>
+                      <span class="event-type">{{ event.type }}</span>
+                      <span v-if="event.endDate" class="event-date">
+                        Until {{ formatEventDate(event.endDate) }}
+                      </span>
+                    </div>
+                  </template>
                 </div>
               </div>
               <div v-if="activeEvents.upcoming.length > 0" class="events-group">
                 <span class="events-group-label">Coming Soon</span>
                 <div class="events-list">
-                  <div v-for="event in activeEvents.upcoming" :key="event.name" class="event-card">
-                    <span class="event-name">{{ event.displayName }}</span>
-                    <span class="event-type">{{ event.type }}</span>
-                    <span v-if="event.startDate" class="event-date">
-                      {{ formatEventDate(event.startDate) }}
-                    </span>
-                  </div>
+                  <template v-for="event in activeEvents.upcoming" :key="event.name">
+                    <RouterLink
+                      v-if="event.tagValues.length > 0"
+                      :to="eventCollectionLink(event.tagValues)"
+                      class="event-card clickable"
+                    >
+                      <span class="event-name">{{ event.displayName }}</span>
+                      <span class="event-type">{{ event.type }}</span>
+                      <span v-if="event.startDate" class="event-date">
+                        {{ formatEventDate(event.startDate) }}
+                      </span>
+                    </RouterLink>
+                    <div v-else class="event-card">
+                      <span class="event-name">{{ event.displayName }}</span>
+                      <span class="event-type">{{ event.type }}</span>
+                      <span v-if="event.startDate" class="event-date">
+                        {{ formatEventDate(event.startDate) }}
+                      </span>
+                    </div>
+                  </template>
                 </div>
               </div>
             </div>
@@ -717,12 +863,7 @@ function openDetail(item: GameItem) {
       </div>
     </section>
 
-    <!-- Detail modal -->
-    <ItemDetailModal
-      :item="selectedItem"
-      :open="modalOpen"
-      @close="modalOpen = false"
-    />
+    <!-- Detail modal is mounted globally in App.vue via useItemDetailStore. -->
   </div>
 </template>
 
@@ -824,9 +965,14 @@ function openDetail(item: GameItem) {
   font-family: var(--font-sans);
 }
 
-.dash-section-toggle:hover {
+.dash-section-toggle:hover,
+.dash-section-toggle.is-active {
   color: var(--accent-primary);
   border-color: var(--accent-primary);
+}
+
+.dash-section-toggle.is-active {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 
 .dash-drag-ghost {
@@ -1046,6 +1192,50 @@ function openDetail(item: GameItem) {
   gap: var(--space-4);
 }
 
+/* Sunday CTA card — same shape as TurnipCard so the section reads as one
+   coherent list, but accent-bordered to draw the eye to the call-to-action. */
+.turnip-prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) 0.95rem;
+  background: var(--accent-surface);
+  border: 1px dashed color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  border-radius: var(--radius-blob-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.turnip-prompt .tp-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.turnip-prompt .tp-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.turnip-prompt .tp-village {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--accent-text);
+}
+
+.turnip-prompt .tp-text {
+  font-size: var(--text-xs);
+  color: var(--accent-text-muted);
+}
+
 /* Birthdays */
 
 .birthday-groups {
@@ -1152,6 +1342,21 @@ function openDetail(item: GameItem) {
   padding: var(--space-2) var(--space-5);
   background: var(--accent-surface);
   border-radius: var(--radius-blob-xs);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.event-card.clickable {
+  cursor: pointer;
+}
+
+.event-card.clickable:hover {
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--accent-surface));
+}
+
+.event-card.clickable.active:hover {
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--accent-surface));
 }
 
 .event-card.active {

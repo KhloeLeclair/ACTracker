@@ -1,127 +1,164 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
-import { Weather, Pattern, PatternKind, type DayForecast } from '@shared/weather'
-import type { Village } from '@shared/types'
-import { Sun, Cloud, CloudSun, CloudRain, CloudDrizzle, Sparkles, Rainbow as RainbowIcon } from 'lucide-vue-next'
-import { useVillageWeather } from '@/composables/useVillageWeather'
-import { formatTime, formatRange as formatHourRange } from '@/lib/time-format'
+import type { Village } from "@shared/types";
+import { type DayForecast, Pattern, PatternKind, Weather } from "@shared/weather";
+import {
+	Cloud,
+	CloudDrizzle,
+	CloudRain,
+	CloudSun,
+	Rainbow as RainbowIcon,
+	Sparkles,
+	Sun,
+} from "lucide-vue-next";
+import { computed, toRef } from "vue";
+import { useVillageWeather } from "@/composables/useVillageWeather";
+import { formatRange as formatHourRange, formatTime } from "@/lib/time-format";
 
 const props = defineProps<{
-  village: Village
-}>()
+	village: Village;
+}>();
 
-const villageRef = toRef(() => props.village)
+const villageRef = toRef(() => props.village);
 const {
-  hasSeed, isSelectedToday, forecast, weekForecast, meteors, selectedDay,
-  currentHour, displayWeather, countdownText, selectDay,
-} = useVillageWeather(() => villageRef.value)
+	hasSeed,
+	isSelectedToday,
+	forecast,
+	weekForecast,
+	meteors,
+	selectedDay,
+	currentHour,
+	displayWeather,
+	countdownText,
+	selectDay,
+} = useVillageWeather(() => villageRef.value);
 
 // ── Helpers (weather rendering) ──
 
 function weatherIcon(w: Weather | null) {
-  switch (w) {
-    case Weather.Clear: return Sun
-    case Weather.Sunny: return CloudSun
-    case Weather.Cloudy: return Cloud
-    case Weather.RainClouds: return Cloud
-    case Weather.Rain: return CloudRain
-    case Weather.HeavyRain: return CloudDrizzle
-    default: return Sun
-  }
+	switch (w) {
+		case Weather.Clear:
+			return Sun;
+		case Weather.Sunny:
+			return CloudSun;
+		case Weather.Cloudy:
+			return Cloud;
+		case Weather.RainClouds:
+			return Cloud;
+		case Weather.Rain:
+			return CloudRain;
+		case Weather.HeavyRain:
+			return CloudDrizzle;
+		default:
+			return Sun;
+	}
 }
 
 function weatherLabel(w: Weather | null): string {
-  switch (w) {
-    case Weather.Clear: return 'Clear'
-    case Weather.Sunny: return 'Sunny'
-    case Weather.Cloudy: return 'Cloudy'
-    case Weather.RainClouds: return 'Overcast'
-    case Weather.Rain: return 'Rain'
-    case Weather.HeavyRain: return 'Heavy rain'
-    default: return '—'
-  }
+	switch (w) {
+		case Weather.Clear:
+			return "Clear";
+		case Weather.Sunny:
+			return "Sunny";
+		case Weather.Cloudy:
+			return "Cloudy";
+		case Weather.RainClouds:
+			return "Overcast";
+		case Weather.Rain:
+			return "Rain";
+		case Weather.HeavyRain:
+			return "Heavy rain";
+		default:
+			return "—";
+	}
 }
 
 function weatherClass(w: Weather): string {
-  if (w === Weather.Rain || w === Weather.HeavyRain) return 'rain'
-  if (w === Weather.RainClouds || w === Weather.Cloudy) return 'cloud'
-  return 'fine'
+	if (w === Weather.Rain || w === Weather.HeavyRain) return "rain";
+	if (w === Weather.RainClouds || w === Weather.Cloudy) return "cloud";
+	return "fine";
 }
 
 function patternLabel(p: Pattern): string {
-  return Pattern[p].replace(/\d+$/, '')
+	return Pattern[p].replace(/\d+$/, "");
 }
 
 /** Pick a single representative icon for an entire day based on its pattern
  *  kind. Used in the multi-day strip cells. */
 function dayIcon(kind: PatternKind) {
-  switch (kind) {
-    case PatternKind.Fine: return Sun
-    case PatternKind.FineCloud:
-    case PatternKind.CloudFine: return CloudSun
-    case PatternKind.Cloud: return Cloud
-    case PatternKind.FineRain:
-    case PatternKind.RainCloud: return CloudRain
-    case PatternKind.Rain:
-    case PatternKind.CloudRain: return CloudDrizzle
-    case PatternKind.EventDay: return Sun
-    default: return Cloud
-  }
+	switch (kind) {
+		case PatternKind.Fine:
+			return Sun;
+		case PatternKind.FineCloud:
+		case PatternKind.CloudFine:
+			return CloudSun;
+		case PatternKind.Cloud:
+			return Cloud;
+		case PatternKind.FineRain:
+		case PatternKind.RainCloud:
+			return CloudRain;
+		case PatternKind.Rain:
+		case PatternKind.CloudRain:
+			return CloudDrizzle;
+		case PatternKind.EventDay:
+			return Sun;
+		default:
+			return Cloud;
+	}
 }
 
 function dayClass(kind: PatternKind): string {
-  if (kind === PatternKind.Rain || kind === PatternKind.CloudRain) return 'rain'
-  if (kind === PatternKind.Cloud) return 'cloud'
-  return 'fine'
+	if (kind === PatternKind.Rain || kind === PatternKind.CloudRain) return "rain";
+	if (kind === PatternKind.Cloud) return "cloud";
+	return "fine";
 }
 
 function formatDayLabel(d: DayForecast, index: number): string {
-  if (index === 0) return 'Today'
-  const date = new Date(d.year, d.month - 1, d.day)
-  return date.toLocaleDateString(undefined, { weekday: 'short' })
+	if (index === 0) return "Today";
+	const date = new Date(d.year, d.month - 1, d.day);
+	return date.toLocaleDateString(undefined, { weekday: "short" });
 }
 
 /** Collapse a sorted array of hours into contiguous ranges. */
 function hourRanges(hours: number[]): { start: number; end: number }[] {
-  if (hours.length === 0) return []
-  const sorted = [...hours].sort((a, b) => a - b)
-  const ranges: { start: number; end: number }[] = []
-  let start = sorted[0]
-  let prev = sorted[0]
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] === prev + 1) {
-      prev = sorted[i]
-    } else {
-      ranges.push({ start, end: prev })
-      start = sorted[i]
-      prev = sorted[i]
-    }
-  }
-  ranges.push({ start, end: prev })
-  return ranges
+	if (hours.length === 0) return [];
+	const sorted = [...hours].sort((a, b) => a - b);
+	const ranges: { start: number; end: number }[] = [];
+	let start = sorted[0];
+	let prev = sorted[0];
+	for (let i = 1; i < sorted.length; i++) {
+		if (sorted[i] === prev + 1) {
+			prev = sorted[i];
+		} else {
+			ranges.push({ start, end: prev });
+			start = sorted[i];
+			prev = sorted[i];
+		}
+	}
+	ranges.push({ start, end: prev });
+	return ranges;
 }
 
 function formatRange(r: { start: number; end: number }): string {
-  if (r.start === r.end) return formatHourRange(r.start, r.start + 1)
-  return formatHourRange(r.start, r.end + 1)
+	if (r.start === r.end) return formatHourRange(r.start, r.start + 1);
+	return formatHourRange(r.start, r.end + 1);
 }
 
 const rainRanges = computed(() => {
-  const f = forecast.value
-  if (!f || !f.hasRain) return []
-  return hourRanges(f.rainHours)
-})
+	const f = forecast.value;
+	if (!f?.hasRain) return [];
+	return hourRanges(f.rainHours);
+});
 
-const totalMeteors = computed(() => meteors.value.reduce((sum, m) => sum + m.starCount, 0))
+const totalMeteors = computed(() => meteors.value.reduce((sum, m) => sum + m.starCount, 0));
 
 const firstMeteorText = computed(() => {
-  const first = meteors.value[0]
-  if (!first) return null
-  return formatTime(first.hour, first.minute)
-})
+	const first = meteors.value[0];
+	if (!first) return null;
+	return formatTime(first.hour, first.minute);
+});
 
 function dayKey(d: { year: number; month: number; day: number }) {
-  return `${d.year}-${d.month}-${d.day}`
+	return `${d.year}-${d.month}-${d.day}`;
 }
 </script>
 

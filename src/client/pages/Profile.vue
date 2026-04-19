@@ -1,107 +1,109 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { authClient, signOut } from '@/lib/auth'
-import { profile as profileApi } from '@/lib/api'
-import { ProfilePrivacy } from '@shared/types'
-import type { UserProfile } from '@shared/types'
-import { Save, Trash2, AlertTriangle, Eye, Shield } from 'lucide-vue-next'
+import type { UserProfile } from "@shared/types";
+import { AlertTriangle, Eye, Save, Shield, Trash2 } from "lucide-vue-next";
+import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { profile as profileApi } from "@/lib/api";
+import { getCachedSession, signOut, updateCachedProfile } from "@/lib/auth";
 
-const router = useRouter()
+const router = useRouter();
 
-const loading = ref(true)
-const saving = ref(false)
-const error = ref<string | null>(null)
-const success = ref<string | null>(null)
-const profileData = ref<UserProfile | null>(null)
+const loading = ref(true);
+const saving = ref(false);
+const error = ref<string | null>(null);
+const success = ref<string | null>(null);
+const profileData = ref<UserProfile | null>(null);
 
 // Form state
-const displayName = ref('')
-const username = ref('')
-const privacy = ref(0)
+const displayName = ref("");
+const username = ref("");
+const privacy = ref(0);
 
 // Delete account state
-const showDeleteConfirm = ref(false)
-const deleteCountdown = ref(5)
-const deleteReady = ref(false)
-const deleting = ref(false)
-let deleteTimer: ReturnType<typeof setInterval> | null = null
+const showDeleteConfirm = ref(false);
+const deleteCountdown = ref(5);
+const deleteReady = ref(false);
+const deleting = ref(false);
+let deleteTimer: ReturnType<typeof setInterval> | null = null;
 
 onMounted(async () => {
-  try {
-    const session = await authClient.getSession()
-    if (!session.data) {
-      router.replace('/login')
-      return
-    }
+	try {
+		const session = await getCachedSession();
+		if (!session.data) {
+			router.replace("/login");
+			return;
+		}
 
-    const data = await profileApi.get()
-    profileData.value = data
-    displayName.value = data.displayName ?? ''
-    username.value = data.shareSlug ?? ''
-    privacy.value = data.privacy ?? 0
-  } catch {
-    error.value = 'Failed to load profile'
-  } finally {
-    loading.value = false
-  }
-})
+		// Profile comes from the bootstrap cache — no separate fetch.
+		const data = session.data.profile;
+		profileData.value = data;
+		displayName.value = data.displayName ?? "";
+		username.value = data.shareSlug ?? "";
+		privacy.value = data.privacy ?? 0;
+	} catch {
+		error.value = "Failed to load profile";
+	} finally {
+		loading.value = false;
+	}
+});
 
 async function saveProfile() {
-  saving.value = true
-  error.value = null
-  success.value = null
+	saving.value = true;
+	error.value = null;
+	success.value = null;
 
-  try {
-    const updated = await profileApi.update({
-      displayName: displayName.value || undefined,
-      shareSlug: username.value || null,
-      privacy: privacy.value,
-    })
-    profileData.value = updated
-    success.value = 'Profile updated'
-    setTimeout(() => success.value = null, 3000)
-  } catch (err: any) {
-    error.value = err.message ?? 'Failed to update profile'
-  } finally {
-    saving.value = false
-  }
+	try {
+		const updated = await profileApi.update({
+			displayName: displayName.value || undefined,
+			shareSlug: username.value || null,
+			privacy: privacy.value,
+		});
+		profileData.value = updated;
+		// Keep the bootstrap cache in sync so Dashboard and subsequent page
+		// loads see the new display name / slug / privacy without refetching.
+		updateCachedProfile(updated);
+		success.value = "Profile updated";
+		setTimeout(() => (success.value = null), 3000);
+	} catch (err: any) {
+		error.value = err.message ?? "Failed to update profile";
+	} finally {
+		saving.value = false;
+	}
 }
 
 function startDeleteConfirm() {
-  showDeleteConfirm.value = true
-  deleteCountdown.value = 5
-  deleteReady.value = false
+	showDeleteConfirm.value = true;
+	deleteCountdown.value = 5;
+	deleteReady.value = false;
 
-  deleteTimer = setInterval(() => {
-    deleteCountdown.value--
-    if (deleteCountdown.value <= 0) {
-      deleteReady.value = true
-      if (deleteTimer) clearInterval(deleteTimer)
-    }
-  }, 1000)
+	deleteTimer = setInterval(() => {
+		deleteCountdown.value--;
+		if (deleteCountdown.value <= 0) {
+			deleteReady.value = true;
+			if (deleteTimer) clearInterval(deleteTimer);
+		}
+	}, 1000);
 }
 
 function cancelDelete() {
-  showDeleteConfirm.value = false
-  deleteReady.value = false
-  if (deleteTimer) clearInterval(deleteTimer)
+	showDeleteConfirm.value = false;
+	deleteReady.value = false;
+	if (deleteTimer) clearInterval(deleteTimer);
 }
 
 async function confirmDelete() {
-  if (!deleteReady.value) return
-  deleting.value = true
+	if (!deleteReady.value) return;
+	deleting.value = true;
 
-  try {
-    await profileApi.deleteAccount()
-    await signOut()
-    window.location.href = '/'
-  } catch (err: any) {
-    error.value = 'Failed to delete account: ' + (err.message ?? '')
-    deleting.value = false
-  }
+	try {
+		await profileApi.deleteAccount();
+		await signOut();
+		window.location.href = "/";
+	} catch (err: any) {
+		error.value = `Failed to delete account: ${err.message ?? ""}`;
+		deleting.value = false;
+	}
 }
-
 </script>
 
 <template>

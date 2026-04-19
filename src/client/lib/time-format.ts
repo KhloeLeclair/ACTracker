@@ -10,7 +10,7 @@
  */
 
 // Shared base date for formatting — only the time fields matter.
-const BASE = new Date(2000, 0, 1)
+const BASE = new Date(2000, 0, 1);
 
 /** Format an hour of the day without minutes. Examples:
  *  - en-US: `formatHour(14)` → "2 PM"
@@ -20,23 +20,26 @@ const BASE = new Date(2000, 0, 1)
  *  callers that need an unambiguous readout on 24h locales should prefer
  *  `formatTime` with minute=0 instead — it produces "14:00". */
 export function formatHour(hour: number): string {
-  const d = new Date(BASE)
-  d.setHours(hour, 0, 0, 0)
-  return d.toLocaleTimeString(undefined, { hour: 'numeric' })
+	const d = new Date(BASE);
+	d.setHours(hour, 0, 0, 0);
+	return d.toLocaleTimeString(undefined, { hour: "numeric" });
 }
 
 /** Format an (hour, minute) pair with both fields always shown. Examples:
  *  - en-US: `formatTime(19, 9)` → "7:09 PM"
  *  - de-DE: `formatTime(19, 9)` → "19:09" */
 export function formatTime(hour: number, minute: number): string {
-  const d = new Date(BASE)
-  d.setHours(hour, minute, 0, 0)
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+	const d = new Date(BASE);
+	d.setHours(hour, minute, 0, 0);
+	return d.toLocaleTimeString(undefined, {
+		hour: "numeric",
+		minute: "2-digit",
+	});
 }
 
 /** Format an (hour, minute) pair as a duration-style clock — useful for
  *  "Rain 11:00–13:00" range labels where we want consistent width on
  *  both sides regardless of locale. */
 export function formatRange(startHour: number, endHour: number): string {
-  return `${formatTime(startHour, 0)}–${formatTime(endHour, 0)}`
+	return `${formatTime(startHour, 0)}–${formatTime(endHour, 0)}`;
 }

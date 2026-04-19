@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
-import { deserializePattern, patternToDataUrl } from '@/lib/pattern-renderer'
+import { onMounted, ref, watch } from "vue";
+import { deserializePattern, patternToDataUrl } from "@/lib/pattern-renderer";
 
 const props = defineProps<{
-  pattern: string // serialized PatternData JSON
-  size?: number   // CSS size in rem (default 4)
-}>()
+	pattern: string; // serialized PatternData JSON
+	size?: number; // CSS size in rem (default 4)
+}>();
 
-const dataUrl = ref<string | null>(null)
+const dataUrl = ref<string | null>(null);
 
 function render() {
-  try {
-    const patternData = deserializePattern(props.pattern)
-    dataUrl.value = patternToDataUrl(patternData)
-  } catch {
-    dataUrl.value = null
-  }
+	try {
+		const patternData = deserializePattern(props.pattern);
+		dataUrl.value = patternToDataUrl(patternData);
+	} catch {
+		dataUrl.value = null;
+	}
 }
 
-watch(() => props.pattern, render)
-onMounted(render)
+watch(() => props.pattern, render);
+onMounted(render);
 </script>
 
 <template>

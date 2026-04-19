@@ -1,65 +1,73 @@
 <script setup lang="ts" generic="T">
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useWindowVirtualizer } from '@tanstack/vue-virtual'
+import { useWindowVirtualizer } from "@tanstack/vue-virtual";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
-const props = withDefaults(defineProps<{
-  items: T[]
-  itemHeight: number
-  minItemWidth: number
-  maxColumns?: number
-}>(), {
-  maxColumns: 0,
-})
+const props = withDefaults(
+	defineProps<{
+		items: T[];
+		itemHeight: number;
+		minItemWidth: number;
+		maxColumns?: number;
+	}>(),
+	{
+		maxColumns: 0,
+	},
+);
 
-const containerRef = ref<HTMLElement | null>(null)
-const containerWidth = ref(0)
+const containerRef = ref<HTMLElement | null>(null);
+const containerWidth = ref(0);
 
 const columns = computed(() => {
-  if (containerWidth.value === 0) return 1
-  const cols = Math.max(1, Math.floor(containerWidth.value / props.minItemWidth))
-  return props.maxColumns > 0 ? Math.min(cols, props.maxColumns) : cols
-})
+	if (containerWidth.value === 0) return 1;
+	const cols = Math.max(1, Math.floor(containerWidth.value / props.minItemWidth));
+	return props.maxColumns > 0 ? Math.min(cols, props.maxColumns) : cols;
+});
 
-const rowCount = computed(() => Math.ceil(props.items.length / columns.value))
+const rowCount = computed(() => Math.ceil(props.items.length / columns.value));
 
-const GAP = 10 // px gap between rows (matches 0.6rem ≈ 10px)
+const GAP = 10; // px gap between rows (matches 0.6rem ≈ 10px)
 
-const virtualizer = useWindowVirtualizer(computed(() => ({
-  count: rowCount.value,
-  estimateSize: () => props.itemHeight + GAP,
-  overscan: 5,
-})))
+const virtualizer = useWindowVirtualizer(
+	computed(() => ({
+		count: rowCount.value,
+		estimateSize: () => props.itemHeight + GAP,
+		overscan: 5,
+	})),
+);
 
-const virtualRows = computed(() => virtualizer.value.getVirtualItems())
-const totalHeight = computed(() => virtualizer.value.getTotalSize())
+const virtualRows = computed(() => virtualizer.value.getVirtualItems());
+const totalHeight = computed(() => virtualizer.value.getTotalSize());
 
 function getRowItems(rowIndex: number) {
-  const start = rowIndex * columns.value
-  const end = Math.min(start + columns.value, props.items.length)
-  return props.items.slice(start, end)
+	const start = rowIndex * columns.value;
+	const end = Math.min(start + columns.value, props.items.length);
+	return props.items.slice(start, end);
 }
 
 function updateWidth() {
-  if (containerRef.value) {
-    containerWidth.value = containerRef.value.clientWidth
-  }
+	if (containerRef.value) {
+		containerWidth.value = containerRef.value.clientWidth;
+	}
 }
 
-let resizeObserver: ResizeObserver | null = null
+let resizeObserver: ResizeObserver | null = null;
 
 onMounted(() => {
-  updateWidth()
-  resizeObserver = new ResizeObserver(updateWidth)
-  if (containerRef.value) resizeObserver.observe(containerRef.value)
-})
+	updateWidth();
+	resizeObserver = new ResizeObserver(updateWidth);
+	if (containerRef.value) resizeObserver.observe(containerRef.value);
+});
 
 onUnmounted(() => {
-  resizeObserver?.disconnect()
-})
+	resizeObserver?.disconnect();
+});
 
-watch(() => props.items.length, () => {
-  nextTick(updateWidth)
-})
+watch(
+	() => props.items.length,
+	() => {
+		nextTick(updateWidth);
+	},
+);
 </script>
 
 <template>

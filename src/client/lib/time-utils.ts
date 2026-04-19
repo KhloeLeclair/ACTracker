@@ -1,69 +1,47 @@
-/** Parse a time string like "8 AM – 5 PM" or "4 PM – 9 AM" into hour ranges (0-23) */
-export function parseTimeRange(timeStr: string): { start: number; end: number }[] | null {
-  if (!timeStr || timeStr === 'NA') return null
-  if (timeStr === 'All day') return [{ start: 0, end: 24 }]
-
-  const ranges: { start: number; end: number }[] = []
-
-  // Some entries have multiple ranges separated by "&" or ";"
-  const parts = timeStr.split(/\s*[;&]\s*/)
-
-  for (const part of parts) {
-    const match = part.match(/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i)
-    if (!match) continue
-
-    let startHour = parseInt(match[1], 10)
-    const startPeriod = match[2].toUpperCase()
-    let endHour = parseInt(match[3], 10)
-    const endPeriod = match[4].toUpperCase()
-
-    // Convert to 24h
-    if (startPeriod === 'AM' && startHour === 12) startHour = 0
-    else if (startPeriod === 'PM' && startHour !== 12) startHour += 12
-
-    if (endPeriod === 'AM' && endHour === 12) endHour = 0
-    else if (endPeriod === 'PM' && endHour !== 12) endHour += 12
-
-    ranges.push({ start: startHour, end: endHour })
-  }
-
-  return ranges.length > 0 ? ranges : null
+/** Structured time window for a critter's current-month availability.
+ *  Hours are 0-23 in 24-hour form; `startHour === 0 && endHour === 24`
+ *  represents "All day". Windows can wrap past midnight (e.g. 17→8 is
+ *  "5 PM – 8 AM"). */
+export interface TimeRange {
+	startHour: number;
+	endHour: number;
 }
 
-/** Check if the current time falls within any of the given ranges */
-export function isAvailableAtHour(ranges: { start: number; end: number }[] | null, hour: number): boolean {
-  if (!ranges) return false
-  for (const { start, end } of ranges) {
-    if (start <= end) {
-      // Normal range (e.g. 8-17)
-      if (hour >= start && hour < end) return true
-    } else {
-      // Wrapping range (e.g. 16-9 means 4PM to 9AM)
-      if (hour >= start || hour < end) return true
-    }
-  }
-  return false
+/** Does the range cover the given real-world hour? Handles both normal
+ *  and wrapping ranges. */
+export function isAvailableAtHour(range: TimeRange | null | undefined, hour: number): boolean {
+	if (!range) return false;
+	const { startHour, endHour } = range;
+	if (startHour === endHour) return false;
+	if (startHour <= endHour) return hour >= startHour && hour < endHour;
+	return hour >= startHour || hour < endHour;
 }
 
-/** Check if available right now */
-export function isAvailableNow(ranges: { start: number; end: number }[] | null): boolean {
-  if (!ranges) return false
-  return isAvailableAtHour(ranges, new Date().getHours())
+/** Convenience wrapper around isAvailableAtHour pinned to now. */
+export function isAvailableNow(range: TimeRange | null | undefined): boolean {
+	return isAvailableAtHour(range, new Date().getHours());
 }
 
-/** Format a time range for display as a short label */
-export function formatTimeShort(timeStr: string): string {
-  if (timeStr === 'All day') return 'All day'
-  // Already in a readable format, just return it
-  return timeStr
+/** 24-element boolean array marking which hours a TimelineBar should
+ *  highlight as active. */
+export function getTimelineSlots(range: TimeRange | null | undefined): boolean[] {
+	const slots = new Array(24).fill(false);
+	for (let h = 0; h < 24; h++) slots[h] = isAvailableAtHour(range, h);
+	return slots;
 }
 
-/** Generate the 24 hour slots for a timeline bar */
-export function getTimelineSlots(ranges: { start: number; end: number }[] | null): boolean[] {
-  const slots = new Array(24).fill(false)
-  if (!ranges) return slots
-  for (let h = 0; h < 24; h++) {
-    slots[h] = isAvailableAtHour(ranges, h)
-  }
-  return slots
+function formatHour(hour: number): string {
+	if (hour === 0 || hour === 24) return "12 AM";
+	if (hour === 12) return "12 PM";
+	if (hour < 12) return `${hour} AM`;
+	return `${hour - 12} PM`;
+}
+
+/** Render "8 AM – 5 PM" / "All day" from a structured range. Returns
+ *  null for null/undefined so callers can `v-if` on the result. */
+export function formatTimeRange(range: TimeRange | null | undefined): string | null {
+	if (!range) return null;
+	const { startHour, endHour } = range;
+	if (startHour === 0 && endHour === 24) return "All day";
+	return `${formatHour(startHour)} – ${formatHour(endHour)}`;
 }

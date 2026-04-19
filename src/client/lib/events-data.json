@@ -252,7 +252,10 @@
     "sortDate": "Feb 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Spring (shopping)"
+    ]
   },
   {
     "name": "Spring (shopping)",
@@ -507,7 +510,10 @@
     "sortDate": "Mar 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Spring (shopping)"
+    ]
   },
   {
     "name": "Summer",
@@ -762,7 +768,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Summer (shopping)"
+    ]
   },
   {
     "name": "Summer (shopping)",
@@ -1017,7 +1026,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Summer (shopping)"
+    ]
   },
   {
     "name": "Fall",
@@ -1272,7 +1284,10 @@
     "sortDate": "Sep 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Fall (shopping)"
+    ]
   },
   {
     "name": "Fall (shopping)",
@@ -1527,7 +1542,10 @@
     "sortDate": "Sep 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Fall (shopping)"
+    ]
   },
   {
     "name": "Winter",
@@ -1782,7 +1800,10 @@
     "sortDate": "Nov 26",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Winter (shopping)"
+    ]
   },
   {
     "name": "Winter (shopping)",
@@ -2037,7 +2058,10 @@
     "sortDate": "Dec 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Winter (shopping)"
+    ]
   },
   {
     "name": "young spring bamboo",
@@ -2292,7 +2316,10 @@
     "sortDate": "Feb 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "young spring bamboo"
+    ]
   },
   {
     "name": "cherry-blossom petals",
@@ -2547,7 +2574,10 @@
     "sortDate": "Apr 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "cherry-blossom petals"
+    ]
   },
   {
     "name": "summer shells",
@@ -2802,7 +2832,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "summer shells"
+    ]
   },
   {
     "name": "acorns and pine cones",
@@ -3057,7 +3090,10 @@
     "sortDate": "Sep 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "acorns and pine cones"
+    ]
   },
   {
     "name": "mushrooms",
@@ -3312,7 +3348,10 @@
     "sortDate": "Nov 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "mushrooms"
+    ]
   },
   {
     "name": "maple leaves",
@@ -3567,7 +3606,10 @@
     "sortDate": "Nov 16",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "maple leaves"
+    ]
   },
   {
     "name": "snowflakes",
@@ -3822,7 +3864,10 @@
     "sortDate": "Dec 11",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "snowflakes"
+    ]
   },
   {
     "name": "ornaments",
@@ -4077,7 +4122,10 @@
     "sortDate": "Dec 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "ornaments"
+    ]
   },
   {
     "name": "camellia",
@@ -4332,7 +4380,10 @@
     "sortDate": "Jan 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "camellia"
+    ]
   },
   {
     "name": "azalea",
@@ -4587,7 +4638,10 @@
     "sortDate": "Apr 11",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "azalea"
+    ]
   },
   {
     "name": "hydrangea",
@@ -4842,7 +4896,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "hydrangea"
+    ]
   },
   {
     "name": "plumeria",
@@ -5097,7 +5154,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "plumeria"
+    ]
   },
   {
     "name": "hibiscus",
@@ -5352,7 +5412,10 @@
     "sortDate": "Jul 21",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "hibiscus"
+    ]
   },
   {
     "name": "tea olive",
@@ -5607,7 +5670,10 @@
     "sortDate": "Sep 21",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "tea olive"
+    ]
   },
   {
     "name": "holly",
@@ -5862,7 +5928,10 @@
     "sortDate": "Nov 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "holly"
+    ]
   },
   {
     "name": "Pisces",
@@ -6117,7 +6186,10 @@
     "sortDate": "Feb 19",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Pisces"
+    ]
   },
   {
     "name": "Aries",
@@ -6372,7 +6444,10 @@
     "sortDate": "Mar 21",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Aries"
+    ]
   },
   {
     "name": "Taurus",
@@ -6627,7 +6702,10 @@
     "sortDate": "Apr 20",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Taurus"
+    ]
   },
   {
     "name": "Gemini",
@@ -6882,7 +6960,10 @@
     "sortDate": "May 21",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Gemini"
+    ]
   },
   {
     "name": "Cancer",
@@ -7137,7 +7218,10 @@
     "sortDate": "Jun 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Cancer"
+    ]
   },
   {
     "name": "Leo",
@@ -7392,7 +7476,10 @@
     "sortDate": "Jul 23",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Leo"
+    ]
   },
   {
     "name": "Virgo",
@@ -7647,7 +7734,10 @@
     "sortDate": "Aug 23",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Virgo"
+    ]
   },
   {
     "name": "Libra",
@@ -7902,7 +7992,10 @@
     "sortDate": "Sep 23",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Libra"
+    ]
   },
   {
     "name": "Scorpio",
@@ -8157,7 +8250,10 @@
     "sortDate": "Oct 24",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Scorpio"
+    ]
   },
   {
     "name": "Sagittarius",
@@ -8412,7 +8508,10 @@
     "sortDate": "Nov 23",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Sagittarius"
+    ]
   },
   {
     "name": "Capricorn",
@@ -8667,7 +8766,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Capricorn"
+    ]
   },
   {
     "name": "Aquarius",
@@ -8922,7 +9024,10 @@
     "sortDate": "Jan 20",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Aquarius"
+    ]
   },
   {
     "name": "Birthday",
@@ -9177,7 +9282,10 @@
     "sortDate": "Mar 20",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": [
+      "Birthday"
+    ]
   },
   {
     "name": "Fishing Tourney (Spring)",
@@ -9432,7 +9540,8 @@
     "sortDate": "Apr 8",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Fishing Tourney (Summer)",
@@ -9687,7 +9796,8 @@
     "sortDate": "Jul 8",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Fishing Tourney (Fall)",
@@ -9942,7 +10052,8 @@
     "sortDate": "Oct 8",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Fishing Tourney (Winter)",
@@ -10197,7 +10308,8 @@
     "sortDate": "Jan 8",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Bug-Off (1)",
@@ -10452,7 +10564,8 @@
     "sortDate": "Jun 22",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Bug-Off (2)",
@@ -10707,7 +10820,8 @@
     "sortDate": "Jul 22",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Bug-Off (3)",
@@ -10962,7 +11076,8 @@
     "sortDate": "Aug 22",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Bug-Off (4)",
@@ -11217,7 +11332,8 @@
     "sortDate": "Sep 22",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "6:00 PM"
+    "endTime": "6:00 PM",
+    "tagValues": []
   },
   {
     "name": "Countdown",
@@ -11472,7 +11588,10 @@
     "sortDate": "Dec 31",
     "dateVariesByYear": false,
     "startTime": "11:00 PM",
-    "endTime": "2:00 AM"
+    "endTime": "2:00 AM",
+    "tagValues": [
+      "Countdown"
+    ]
   },
   {
     "name": "New Year's Day",
@@ -11727,7 +11846,23 @@
     "sortDate": "Jan 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day",
+      "New Year's Day (Nook Shopping)",
+      "New Year's Day (Year of the Dog)",
+      "New Year's Day (Year of the Dragon)",
+      "New Year's Day (Year of the Horse)",
+      "New Year's Day (Year of the Monkey)",
+      "New Year's Day (Year of the Ox)",
+      "New Year's Day (Year of the Pig)",
+      "New Year's Day (Year of the Rabbit)",
+      "New Year's Day (Year of the Rat)",
+      "New Year's Day (Year of the Rooster)",
+      "New Year's Day (Year of the Sheep)",
+      "New Year's Day (Year of the Snake)",
+      "New Year's Day (Year of the Tiger)"
+    ]
   },
   {
     "name": "Lunar New Year",
@@ -11982,7 +12117,10 @@
     "sortDate": "Jan 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Lunar New Year (Nook Shopping)"
+    ]
   },
   {
     "name": "Bunny Day (days before)",
@@ -12237,7 +12375,10 @@
     "sortDate": "Mar 16",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Bunny Day (days before)"
+    ]
   },
   {
     "name": "Bunny Day",
@@ -12492,7 +12633,11 @@
     "sortDate": "Mar 16",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Bunny Day",
+      "Bunny Day (days before)"
+    ]
   },
   {
     "name": "May Day",
@@ -12747,7 +12892,10 @@
     "sortDate": "Apr 29",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "May Day"
+    ]
   },
   {
     "name": "International Museum Day",
@@ -13002,7 +13150,10 @@
     "sortDate": "May 18",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "International Museum Day"
+    ]
   },
   {
     "name": "Wedding Season",
@@ -13257,7 +13408,11 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Wedding Season",
+      "Wedding Season (Nook Shopping)"
+    ]
   },
   {
     "name": "Fireworks Show (1)",
@@ -13512,7 +13667,8 @@
     "sortDate": "Aug 1",
     "dateVariesByYear": true,
     "startTime": "7:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": []
   },
   {
     "name": "Fireworks Show (2)",
@@ -13767,7 +13923,8 @@
     "sortDate": "Aug 8",
     "dateVariesByYear": true,
     "startTime": "7:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": []
   },
   {
     "name": "Fireworks Show (3)",
@@ -14022,7 +14179,8 @@
     "sortDate": "Aug 15",
     "dateVariesByYear": true,
     "startTime": "7:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": []
   },
   {
     "name": "Fireworks Show (4)",
@@ -14277,7 +14435,8 @@
     "sortDate": "Aug 22",
     "dateVariesByYear": true,
     "startTime": "7:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": []
   },
   {
     "name": "Fireworks Show (5)",
@@ -14532,7 +14691,8 @@
     "sortDate": "Aug 29",
     "dateVariesByYear": true,
     "startTime": "7:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": []
   },
   {
     "name": "Halloween (days before)",
@@ -14787,7 +14947,10 @@
     "sortDate": "Oct 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 PM"
+    "endTime": "5:00 PM",
+    "tagValues": [
+      "Halloween (days before)"
+    ]
   },
   {
     "name": "Halloween",
@@ -15042,7 +15205,11 @@
     "sortDate": "Oct 1",
     "dateVariesByYear": false,
     "startTime": "5:00 PM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": [
+      "Halloween",
+      "Halloween (days before)"
+    ]
   },
   {
     "name": "Turkey Day",
@@ -15297,7 +15464,11 @@
     "sortDate": "Nov 22",
     "dateVariesByYear": true,
     "startTime": "9:00 AM",
-    "endTime": "12:00 AM"
+    "endTime": "12:00 AM",
+    "tagValues": [
+      "Turkey Day",
+      "Turkey Day (days after)"
+    ]
   },
   {
     "name": "Turkey Day (days after)",
@@ -15552,7 +15723,10 @@
     "sortDate": "Nov 22",
     "dateVariesByYear": true,
     "startTime": "12:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Turkey Day (days after)"
+    ]
   },
   {
     "name": "Nook Friday",
@@ -15807,7 +15981,8 @@
     "sortDate": "Nov 23",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": []
   },
   {
     "name": "Toy Day (weeks before)",
@@ -16062,7 +16237,10 @@
     "sortDate": "Dec 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Toy Day (weeks before)"
+    ]
   },
   {
     "name": "Toy Day (days before)",
@@ -16317,7 +16495,10 @@
     "sortDate": "Dec 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Toy Day (days before)"
+    ]
   },
   {
     "name": "Toy Day",
@@ -16572,7 +16753,13 @@
     "sortDate": "Dec 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Toy Day",
+      "Toy Day (day after)",
+      "Toy Day (days before)",
+      "Toy Day (weeks before)"
+    ]
   },
   {
     "name": "Toy Day (day after)",
@@ -16827,7 +17014,10 @@
     "sortDate": "Dec 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Toy Day (day after)"
+    ]
   },
   {
     "name": "Festivale (days before)",
@@ -17082,7 +17272,10 @@
     "sortDate": "Feb 1",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Festivale (days before)"
+    ]
   },
   {
     "name": "Festivale",
@@ -17337,7 +17530,11 @@
     "sortDate": "Feb 1",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Festivale",
+      "Festivale (days before)"
+    ]
   },
   {
     "name": "Valentine's Day",
@@ -17592,7 +17789,10 @@
     "sortDate": "Feb 14",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Valentine's Day (Nook Shopping)"
+    ]
   },
   {
     "name": "April Fools' Day",
@@ -17847,7 +18047,10 @@
     "sortDate": "Mar 26",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "April Fools' Day"
+    ]
   },
   {
     "name": "Singmogil",
@@ -18102,7 +18305,10 @@
     "sortDate": "Apr 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Singmogil"
+    ]
   },
   {
     "name": "Prom",
@@ -18357,7 +18563,10 @@
     "sortDate": "Apr 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Prom"
+    ]
   },
   {
     "name": "Nature Day",
@@ -18612,7 +18821,10 @@
     "sortDate": "Apr 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Nature Day"
+    ]
   },
   {
     "name": "Children's Day",
@@ -18867,7 +19079,10 @@
     "sortDate": "Apr 26",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Children's Day"
+    ]
   },
   {
     "name": "Mother's Day",
@@ -19122,7 +19337,10 @@
     "sortDate": "May 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Mother's Day"
+    ]
   },
   {
     "name": "Cheese Rolling",
@@ -19377,7 +19595,10 @@
     "sortDate": "May 16",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Cheese Rolling"
+    ]
   },
   {
     "name": "Dano Festival",
@@ -19632,7 +19853,10 @@
     "sortDate": "May 18",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Dano Festival"
+    ]
   },
   {
     "name": "Dragon Boat Festival",
@@ -19887,7 +20111,10 @@
     "sortDate": "May 18",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Dragon Boat Festival"
+    ]
   },
   {
     "name": "International Children's Day",
@@ -20142,7 +20369,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "International Children's Day"
+    ]
   },
   {
     "name": "Wedding Season (Nook Shopping)",
@@ -20397,7 +20627,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Wedding Season (Nook Shopping)"
+    ]
   },
   {
     "name": "Father's Day",
@@ -20652,7 +20885,10 @@
     "sortDate": "Jun 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Father's Day"
+    ]
   },
   {
     "name": "Summer Solstice",
@@ -20907,7 +21143,10 @@
     "sortDate": "Jun 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Summer Solstice"
+    ]
   },
   {
     "name": "Tanabata",
@@ -21162,7 +21401,10 @@
     "sortDate": "Jul 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Tanabata"
+    ]
   },
   {
     "name": "Marine Day",
@@ -21417,7 +21659,10 @@
     "sortDate": "Jul 6",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Marine Day"
+    ]
   },
   {
     "name": "Le 14 juillet",
@@ -21672,7 +21917,10 @@
     "sortDate": "Jul 10",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Le 14 juillet"
+    ]
   },
   {
     "name": "Cowboy Festival",
@@ -21927,7 +22175,10 @@
     "sortDate": "Jul 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Cowboy Festival"
+    ]
   },
   {
     "name": "Cowherd & Weaver Girl Day",
@@ -22182,7 +22433,10 @@
     "sortDate": "Jul 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Cowherd & Weaver Girl Day"
+    ]
   },
   {
     "name": "Obon",
@@ -22437,7 +22691,10 @@
     "sortDate": "Aug 10",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Obon"
+    ]
   },
   {
     "name": "Tomato Festival",
@@ -22692,7 +22949,10 @@
     "sortDate": "Aug 20",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Tomato Festival"
+    ]
   },
   {
     "name": "Moon-Viewing Day",
@@ -22947,7 +23207,10 @@
     "sortDate": "Aug 29",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Moon-Viewing Day"
+    ]
   },
   {
     "name": "Chuseok",
@@ -23202,7 +23465,10 @@
     "sortDate": "Aug 29",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Chuseok"
+    ]
   },
   {
     "name": "Grape Harvest Festival",
@@ -23457,7 +23723,10 @@
     "sortDate": "Sep 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Grape Harvest Festival"
+    ]
   },
   {
     "name": "Day of the Dead",
@@ -23712,7 +23981,10 @@
     "sortDate": "Oct 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Day of the Dead"
+    ]
   },
   {
     "name": "Lantern Festival",
@@ -23967,7 +24239,10 @@
     "sortDate": "Nov 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Lantern Festival"
+    ]
   },
   {
     "name": "Shichi-Go-San",
@@ -24222,7 +24497,10 @@
     "sortDate": "Nov 11",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Shichi-Go-San"
+    ]
   },
   {
     "name": "Winter Solstice",
@@ -24477,7 +24755,10 @@
     "sortDate": "Dec 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Winter Solstice"
+    ]
   },
   {
     "name": "New Year's Eve",
@@ -24732,7 +25013,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Eve"
+    ]
   },
   {
     "name": "Ōmisoka",
@@ -24987,7 +25271,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Ōmisoka"
+    ]
   },
   {
     "name": "Silvester",
@@ -25242,7 +25529,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Silvester"
+    ]
   },
   {
     "name": "Nochevieja",
@@ -25497,7 +25787,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Nochevieja"
+    ]
   },
   {
     "name": "New Year's Day (Nook Shopping)",
@@ -25752,7 +26045,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Nook Shopping)"
+    ]
   },
   {
     "name": "New Year's Day (2021)",
@@ -26007,7 +26303,8 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": []
   },
   {
     "name": "New Year's Day (2022)",
@@ -26262,7 +26559,8 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": []
   },
   {
     "name": "New Year's Day (Year of the Ox)",
@@ -26517,7 +26815,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Ox)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Tiger)",
@@ -26772,7 +27073,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Tiger)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Rabbit)",
@@ -27027,7 +27331,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Rabbit)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Dragon)",
@@ -27282,7 +27589,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Dragon)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Snake)",
@@ -27537,7 +27847,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Snake)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Horse)",
@@ -27792,7 +28105,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Horse)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Sheep)",
@@ -28047,7 +28363,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Sheep)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Monkey)",
@@ -28302,7 +28621,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Monkey)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Rooster)",
@@ -28557,7 +28879,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Rooster)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Dog)",
@@ -28812,7 +29137,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Dog)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Pig)",
@@ -29067,7 +29395,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Pig)"
+    ]
   },
   {
     "name": "New Year's Day (Year of the Rat)",
@@ -29322,7 +29653,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "New Year's Day (Year of the Rat)"
+    ]
   },
   {
     "name": "Shōgatsu",
@@ -29577,7 +29911,10 @@
     "sortDate": "Dec 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Shōgatsu"
+    ]
   },
   {
     "name": "Nanakusa Gayu",
@@ -29832,7 +30169,10 @@
     "sortDate": "Jan 5",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Nanakusa Gayu"
+    ]
   },
   {
     "name": "Carnival of Venice",
@@ -30087,7 +30427,10 @@
     "sortDate": "Jan 14",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Carnival of Venice"
+    ]
   },
   {
     "name": "Big Game Celebration",
@@ -30342,7 +30685,10 @@
     "sortDate": "Jan 15",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Big Game Celebration"
+    ]
   },
   {
     "name": "Lunar New Year (Nook Shopping)",
@@ -30597,7 +30943,10 @@
     "sortDate": "Jan 20",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Lunar New Year (Nook Shopping)"
+    ]
   },
   {
     "name": "Seollal",
@@ -30852,7 +31201,10 @@
     "sortDate": "Jan 20",
     "dateVariesByYear": true,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Seollal"
+    ]
   },
   {
     "name": "Groundhog Day",
@@ -31107,7 +31459,10 @@
     "sortDate": "Jan 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Groundhog Day"
+    ]
   },
   {
     "name": "Setsubun",
@@ -31362,7 +31717,11 @@
     "sortDate": "Jan 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Setsubun",
+      "Setsubun (Able Sisters)"
+    ]
   },
   {
     "name": "Setsubun (Able Sisters)",
@@ -31617,7 +31976,10 @@
     "sortDate": "Jan 25",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Setsubun (Able Sisters)"
+    ]
   },
   {
     "name": "Valentine's Day (Nook Shopping)",
@@ -31872,7 +32234,10 @@
     "sortDate": "Feb 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Valentine's Day (Nook Shopping)"
+    ]
   },
   {
     "name": "Hinamatsuri",
@@ -32127,7 +32492,10 @@
     "sortDate": "Feb 22",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Hinamatsuri"
+    ]
   },
   {
     "name": "π Day",
@@ -32382,7 +32750,10 @@
     "sortDate": "Mar 1",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "π Day"
+    ]
   },
   {
     "name": "Shamrock Day",
@@ -32637,6 +33008,9 @@
     "sortDate": "Mar 10",
     "dateVariesByYear": false,
     "startTime": "5:00 AM",
-    "endTime": "5:00 AM"
+    "endTime": "5:00 AM",
+    "tagValues": [
+      "Shamrock Day"
+    ]
   }
 ]

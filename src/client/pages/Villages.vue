@@ -1,105 +1,135 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useVillageStore } from '@/stores/village'
-import { useItemStore } from '@/stores/items'
-import { useCollectionStore } from '@/stores/collection'
-import { CATEGORY_GROUPS } from '@shared/constants'
-import type { Hemisphere, NativeFruit, Village, ItemCategory } from '@shared/types'
-import { MapPin, Plus } from 'lucide-vue-next'
-import PatternFlag from '@/components/ui/PatternFlag.vue'
-import VillageForm from '@/components/forms/VillageForm.vue'
+import { getExcludedCategories } from "@shared/constants";
+import type { Hemisphere, ItemCategory, NativeFruit, Village } from "@shared/types";
+import { MapPin, Plus } from "lucide-vue-next";
+import { computed, ref, watch } from "vue";
+import VillageForm from "@/components/forms/VillageForm.vue";
+import PatternFlag from "@/components/ui/PatternFlag.vue";
+import { getCollectionGroups } from "@/lib/collection-tree";
+import { useCollectionStore } from "@/stores/collection";
+import { useItemStore } from "@/stores/items";
+import { useVillageStore } from "@/stores/village";
 
-const store = useVillageStore()
-const itemStore = useItemStore()
-const collectionStore = useCollectionStore()
+const store = useVillageStore();
+const itemStore = useItemStore();
+const collectionStore = useCollectionStore();
 
 // ── Collection progress data (backed by shared store) ──
 
 interface VillageCollectionData {
-  village: Village
-  collectedByCategory: Map<string, Set<string>>
+	village: Village;
+	collectedByCategory: Map<string, Set<string>>;
 }
 
 async function loadAll() {
-  if (!store.villages.length) return
-  await Promise.all([
-    itemStore.fetchCategorySummary(),
-    collectionStore.fetchForVillages(store.villages.map(v => v.id)),
-  ])
+	if (!store.villages.length) return;
+	await Promise.all([
+		itemStore.fetchCategorySummary(),
+		collectionStore.fetchForVillages(store.villages.map((v) => v.id)),
+	]);
 }
 
-watch(() => store.loaded, (loaded) => {
-  if (loaded) loadAll()
-}, { immediate: true })
+watch(
+	() => store.loaded,
+	(loaded) => {
+		if (loaded) loadAll();
+	},
+	{ immediate: true },
+);
 
 const villageData = computed<VillageCollectionData[]>(() =>
-  store.villages.map(village => ({
-    village,
-    collectedByCategory: collectionStore.collectedByCategory(village.id),
-  })),
-)
+	store.villages.map((village) => ({
+		village,
+		collectedByCategory: collectionStore.collectedByCategory(village.id),
+	})),
+);
+
+const collectionGroups = computed(() => getCollectionGroups());
 
 function totalCount(category: ItemCategory): number {
-  return itemStore.getCategoryCount(category)
+	return itemStore.getCategoryCount(category);
 }
 
-function groupProgress(vd: VillageCollectionData, categories: ItemCategory[]): { collected: number; total: number } {
-  let collected = 0
-  let total = 0
-  for (const cat of categories) {
-    collected += vd.collectedByCategory.get(cat)?.size ?? 0
-    total += totalCount(cat)
-  }
-  return { collected, total }
+function groupProgress(
+	vd: VillageCollectionData,
+	categories: ItemCategory[],
+): { collected: number; total: number } {
+	const excluded = getExcludedCategories(vd.village);
+	let collected = 0;
+	let total = 0;
+	for (const cat of categories) {
+		if (excluded.has(cat)) continue;
+		collected += vd.collectedByCategory.get(cat)?.size ?? 0;
+		total += totalCount(cat);
+	}
+	return { collected, total };
 }
 
-function overallProgress(vd: VillageCollectionData): { collected: number; total: number } {
-  let collected = 0
-  let total = 0
-  for (const group of CATEGORY_GROUPS) {
-    const p = groupProgress(vd, group.categories)
-    collected += p.collected
-    total += p.total
-  }
-  return { collected, total }
+function categoriesForGroup(
+	group: ReturnType<typeof getCollectionGroups>[number],
+): ItemCategory[] {
+	const set = new Set<ItemCategory>();
+	for (const child of group.children) {
+		for (const cat of child.itemCategories) set.add(cat);
+	}
+	return [...set];
+}
+
+function overallProgress(vd: VillageCollectionData): {
+	collected: number;
+	total: number;
+} {
+	let collected = 0;
+	let total = 0;
+	for (const group of collectionGroups.value) {
+		const p = groupProgress(vd, categoriesForGroup(group));
+		collected += p.collected;
+		total += p.total;
+	}
+	return { collected, total };
 }
 
 function percentage(collected: number, total: number): number {
-  if (total === 0) return 0
-  return Math.round((collected / total) * 100)
+	if (total === 0) return 0;
+	return Math.round((collected / total) * 100);
 }
 
 // ── Create form ──
 
-const formVisible = ref(false)
-const formBusy = ref(false)
+const formVisible = ref(false);
+const formBusy = ref(false);
 
-const existingNames = computed(() => store.villages.map(v => v.name))
+const existingNames = computed(() => store.villages.map((v) => v.name));
 
 function openCreate() {
-  formVisible.value = true
+	formVisible.value = true;
 }
 
 function closeForm() {
-  formVisible.value = false
+	formVisible.value = false;
 }
 
-async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nativeFruit: NativeFruit | ''; weatherSeed: string }) {
-  formBusy.value = true
-  try {
-    const seed = payload.weatherSeed ? parseInt(payload.weatherSeed, 10) : undefined
-    const parsedSeed = seed && !isNaN(seed) ? seed : undefined
-    await store.createVillage({
-      name: payload.name,
-      hemisphere: payload.hemisphere,
-      nativeFruit: payload.nativeFruit || undefined,
-      weatherSeed: parsedSeed,
-    })
-    closeForm()
-    await loadAll()
-  } finally {
-    formBusy.value = false
-  }
+async function handleSubmit(payload: {
+	name: string;
+	hemisphere: Hemisphere;
+	nativeFruit: NativeFruit | "";
+	weatherSeed: string;
+}) {
+	formBusy.value = true;
+	try {
+		const seed = payload.weatherSeed ? parseInt(payload.weatherSeed, 10) : undefined;
+		const parsedSeed = seed && !Number.isNaN(seed) ? seed : undefined;
+		await store.createVillage({
+			name: payload.name,
+			hemisphere: payload.hemisphere,
+			nativeFruit: payload.nativeFruit || undefined,
+			weatherSeed: parsedSeed,
+		});
+		closeForm();
+		await loadAll();
+	} finally {
+		formBusy.value = false;
+	}
 }
 </script>
 
@@ -172,16 +202,16 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
 
           <!-- Group breakdown -->
           <div class="group-rows">
-            <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="group-row">
-              <span class="group-label">{{ group.label }}</span>
+            <div v-for="group in collectionGroups" :key="group.node.id" class="group-row">
+              <span class="group-label">{{ group.node.label }}</span>
               <div class="group-bar">
                 <div
                   class="group-bar-fill"
-                  :style="{ width: percentage(groupProgress(vd, group.categories).collected, groupProgress(vd, group.categories).total) + '%' }"
+                  :style="{ width: percentage(groupProgress(vd, categoriesForGroup(group)).collected, groupProgress(vd, categoriesForGroup(group)).total) + '%' }"
                 />
               </div>
               <span class="group-count">
-                {{ groupProgress(vd, group.categories).collected }}/{{ groupProgress(vd, group.categories).total }}
+                {{ groupProgress(vd, categoriesForGroup(group)).collected }}/{{ groupProgress(vd, categoriesForGroup(group)).total }}
               </span>
             </div>
           </div>
@@ -190,7 +220,7 @@ async function handleSubmit(payload: { name: string; hemisphere: Hemisphere; nat
     </div>
 
     <!-- Empty state -->
-    <div v-else-if="store.loaded && !loadingCollections" class="placeholder">
+    <div v-else-if="store.loaded" class="placeholder">
       <p>Create your first village to start tracking your collection.</p>
       <div class="placeholder-actions">
         <button v-if="!formVisible" class="ac-btn ac-btn--primary" @click="openCreate">

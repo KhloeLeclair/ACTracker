@@ -1,182 +1,287 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
-import draggable from 'vuedraggable'
-import { checklistApi, collections as collectionsApi, type ChecklistItem } from '@/lib/api'
-import { useItemStore } from '@/stores/items'
-import { useChecklistStore } from '@/stores/checklist'
-import type { Village } from '@shared/types'
-import { itemImageUrl } from '@shared/item-image'
+import { itemImageUrl } from "@shared/item-image";
+import type { Village } from "@shared/types";
+import { useLocalStorage } from "@vueuse/core";
 import {
-  Check, Circle, Plus, X, ChevronDown, ChevronRight,
-  Pencil, GripVertical, Trash2, Image as ImageIcon,
-} from 'lucide-vue-next'
-import IconPickerModal from './IconPickerModal.vue'
+	Check,
+	ChevronDown,
+	ChevronRight,
+	Circle,
+	GripVertical,
+	Image as ImageIcon,
+	Pencil,
+	Plus,
+	Trash2,
+	X,
+} from "lucide-vue-next";
+import { computed, onMounted, ref, watch } from "vue";
+import draggable from "vuedraggable";
+import { type ChecklistItem, checklistApi } from "@/lib/api";
+import { useChecklistStore } from "@/stores/checklist";
+import { useCollectionStore } from "@/stores/collection";
+import { useItemStore } from "@/stores/items";
+import IconPickerModal from "./IconPickerModal.vue";
 
 const props = defineProps<{
-  village: Village
-}>()
+	village: Village;
+}>();
 
-const itemStore = useItemStore()
-const checklistStore = useChecklistStore()
+const itemStore = useItemStore();
+const checklistStore = useChecklistStore();
+const collectionStore = useCollectionStore();
 
-const loading = ref(true)
-const currentVillagers = ref<Array<{ id: string; name: string; imageUrl: string | null }>>([])
-const collapsed = useLocalStorage<boolean>(`actracker-checklist-collapsed-${props.village.id}`, false)
+const loading = ref(true);
+const currentVillagers = ref<Array<{ id: string; name: string; imageUrl: string | null }>>([]);
+const collapsed = useLocalStorage<boolean>(
+	`actracker-checklist-collapsed-${props.village.id}`,
+	false,
+);
 
 // ── Edit mode ──
-const editing = ref(false)
-const newTaskLabel = ref('')
-const newTaskCategory = ref<'daily' | 'weekly' | 'ongoing'>('daily')
+const editing = ref(false);
+const newTaskLabel = ref("");
+const newTaskCategory = ref<"daily" | "weekly" | "ongoing">("daily");
 
 // ── Icon picker ──
-const iconPickerOpen = ref(false)
-const iconPickerTarget = ref<ChecklistItem | null>(null)
+const iconPickerOpen = ref(false);
+const iconPickerTarget = ref<ChecklistItem | null>(null);
 
 function openIconPicker(task: ChecklistItem) {
-  iconPickerTarget.value = task
-  iconPickerOpen.value = true
+	iconPickerTarget.value = task;
+	iconPickerOpen.value = true;
 }
 
 async function handleIconSelected(itemId: string) {
-  const task = iconPickerTarget.value
-  if (!task) return
-  // Make sure the item store has this item so the icon renders immediately
-  await itemStore.fetchItemsByIds([itemId]).catch(() => { /* ignore */ })
-  try {
-    await checklistApi.update(props.village.id, task.id, { icon: itemId })
-    checklistStore.applyUpdate(props.village.id, task.id, { icon: itemId })
-  } catch { /* ignore */ }
-  iconPickerTarget.value = null
+	const task = iconPickerTarget.value;
+	if (!task) return;
+	// Make sure the item store has this item so the icon renders immediately
+	await itemStore.fetchItemsByIds([itemId]).catch(() => {
+		/* ignore */
+	});
+	try {
+		await checklistApi.update(props.village.id, task.id, { icon: itemId });
+		checklistStore.applyUpdate(props.village.id, task.id, { icon: itemId });
+	} catch {
+		/* ignore */
+	}
+	iconPickerTarget.value = null;
 }
 
 async function clearIcon(task: ChecklistItem) {
-  try {
-    await checklistApi.update(props.village.id, task.id, { icon: null })
-    checklistStore.applyUpdate(props.village.id, task.id, { icon: null })
-  } catch { /* ignore */ }
+	try {
+		await checklistApi.update(props.village.id, task.id, { icon: null });
+		checklistStore.applyUpdate(props.village.id, task.id, { icon: null });
+	} catch {
+		/* ignore */
+	}
 }
 
 // ── Icon resolution ──
 // Built-in tasks look up their icon from the hardcoded map below (keyed by
 // label). Custom tasks use their `icon` field, which stores an items-table
 // ID — resolved via the item store.
-const TASK_ICONS: Record<string, { type: 'url' | 'emoji'; value: string }> = {
-  "Check Nook's Cranny":             { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/rcm.png' },
-  "Use Nook Stop":                   { type: 'url', value: 'https://acnhcdn.com/latest/FtrIcon/MilePlaneTicket.png' },
-  "Check Able Sisters":              { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/hgh.png' },
-  "Talk to Sabel":                   { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/hgs.png' },
-  "Talk to Katrina":                 { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/bpt.png' },
-  "Get coffee":                      { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/pge.png' },
-  "Boat tour with Kapp'n":           { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/kpp.png' },
-  "Fossil 1":                        { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/Fossil.png' },
-  "Fossil 2":                        { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/Fossil.png' },
-  "Fossil 3":                        { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/Fossil.png' },
-  "Fossil 4":                        { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/Fossil.png' },
-  "Hit rocks":                       { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/OreStone.png' },
-  "Find message bottle":             { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/BottleRecipe.png' },
-  "Shake trees":                     { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/PltOak.png' },
-  "Money tree spot":                 { type: 'url', value: 'https://acnhcdn.com/latest/MenuIcon/PltMoney.png' },
-  "Water Produce":                   { type: 'url', value: 'https://acnhcdn.com/latest/FtrIcon/ToolWatering_Remake_6_0.png' },
-  "Collect Scallop and talk to Pascal": { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/seo.png' },
-  "Buy turnips":                     { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/boc.png' },
-  "Visit Harv's island":             { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/spn.png' },
-  "Attend K.K. concert":             { type: 'url', value: 'https://acnhcdn.com/latest/NpcIcon/tkkA.png' },
-}
+const TASK_ICONS: Record<string, { type: "url" | "emoji"; value: string }> = {
+	"Check Nook's Cranny": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/rcm.png",
+	},
+	"Use Nook Stop": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/FtrIcon/MilePlaneTicket.png",
+	},
+	"Check Able Sisters": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/hgh.png",
+	},
+	"Talk to Sabel": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/hgs.png",
+	},
+	"Talk to Katrina": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/bpt.png",
+	},
+	"Get coffee": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/pge.png",
+	},
+	"Boat tour with Kapp'n": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/kpp.png",
+	},
+	"Fossil 1": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/Fossil.png",
+	},
+	"Fossil 2": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/Fossil.png",
+	},
+	"Fossil 3": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/Fossil.png",
+	},
+	"Fossil 4": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/Fossil.png",
+	},
+	"Hit rocks": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/OreStone.png",
+	},
+	"Find message bottle": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/BottleRecipe.png",
+	},
+	"Shake trees": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/PltOak.png",
+	},
+	"Money tree spot": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/MenuIcon/PltMoney.png",
+	},
+	"Water Produce": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/FtrIcon/ToolWatering_Remake_6_0.png",
+	},
+	"Collect Scallop and talk to Pascal": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/seo.png",
+	},
+	"Buy turnips": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/boc.png",
+	},
+	"Visit Harv's island": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/spn.png",
+	},
+	"Attend K.K. concert": {
+		type: "url",
+		value: "https://cdn.actracker.khloeleclair.dev/NpcIcon/tkkA.png",
+	},
+};
 
 /** Resolve a task's icon URL. Returns null if no icon is available. */
 function taskIconUrl(task: ChecklistItem): string | null {
-  if (task.icon) {
-    const item = itemStore.getItem(task.icon)
-    return item ? itemImageUrl(item) : null
-  }
-  const builtin = TASK_ICONS[task.label]
-  return builtin?.type === 'url' ? builtin.value : null
+	if (task.icon) {
+		const item = itemStore.getItem(task.icon);
+		return item ? itemImageUrl(item) : null;
+	}
+	const builtin = TASK_ICONS[task.label];
+	return builtin?.type === "url" ? builtin.value : null;
 }
 
 function hasIcon(task: ChecklistItem): boolean {
-  return !!taskIconUrl(task)
+	return !!taskIconUrl(task);
 }
 
 // ── Data load ──
 async function fetchData() {
-  loading.value = true
-  try {
-    const [data, villagerEntries] = await Promise.all([
-      checklistStore.fetch(props.village.id, true),
-      collectionsApi.list(props.village.id, 'villager'),
-    ])
+	loading.value = true;
+	try {
+		// Fetch checklist + collection data via the shared stores. Both stores
+		// dedupe in-flight + cache-hit cases, so if Dashboard already kicked
+		// off the batch fetches we just await the existing promises.
+		const [data] = await Promise.all([
+			checklistStore.fetch(props.village.id),
+			collectionStore.fetchForVillage(props.village.id),
+		]);
 
-    // Preload items referenced by custom task icons so the icon renders
-    // without a flash of nothing on first paint.
-    const iconIds = (data?.checklists ?? [])
-      .map(c => c.icon)
-      .filter((id): id is string => !!id)
-    if (iconIds.length > 0) {
-      await itemStore.fetchItemsByIds(iconIds).catch(() => { /* ignore */ })
-    }
+		// Preload items referenced by custom task icons so the icon renders
+		// without a flash of nothing on first paint.
+		const iconIds = (data?.checklists ?? [])
+			.map((c) => c.icon)
+			.filter((id): id is string => !!id);
+		if (iconIds.length > 0) {
+			await itemStore.fetchItemsByIds(iconIds).catch(() => {
+				/* ignore */
+			});
+		}
 
-    // Resolve current villagers for the Social section
-    const currentEntries = villagerEntries.filter(e => e.status === 'current')
-    if (currentEntries.length > 0) {
-      const villagerItems = await itemStore.fetchItemsByIds(currentEntries.map(e => e.itemId))
-      const itemMap = new Map(villagerItems.map(i => [i.id, i]))
-      currentVillagers.value = currentEntries.map(e => {
-        const item = itemMap.get(e.itemId)
-        return {
-          id: e.itemId,
-          name: item?.name ?? e.itemId,
-          imageUrl: item ? itemImageUrl(item) : null,
-        }
-      }).sort((a, b) => a.name.localeCompare(b.name))
-    } else {
-      currentVillagers.value = []
-    }
-  } catch { /* ignore */ } finally {
-    loading.value = false
-  }
+		// Resolve current villagers for the Social section. Villagers are a
+		// fixed single category, so trigger/await the shared category fetch
+		// (Dashboard's birthdays widget uses the same call) instead of firing
+		// a per-id lookup. The items store dedupes against any in-flight
+		// fetch, so multiple DailyChecklist instances + Dashboard share one
+		// request for the whole villager catalog.
+		const currentEntries = collectionStore
+			.getEntries(props.village.id)
+			.filter((e) => e.category === "villager" && e.status === "current");
+		if (currentEntries.length > 0) {
+			await itemStore.fetchCategory("villager");
+			currentVillagers.value = currentEntries
+				.map((e) => {
+					const item = itemStore.getItem(e.itemId);
+					return {
+						id: e.itemId,
+						name: item?.name ?? e.itemId,
+						imageUrl: item ? itemImageUrl(item) : null,
+					};
+				})
+				.sort((a, b) => a.name.localeCompare(b.name));
+		} else {
+			currentVillagers.value = [];
+		}
+	} catch {
+		/* ignore */
+	} finally {
+		loading.value = false;
+	}
 }
 
-onMounted(fetchData)
+onMounted(fetchData);
 
 // ── Store-backed reactive data ──
-const data = computed(() => checklistStore.getData(props.village.id))
-const completedKeys = computed(() => new Set(data.value?.completedKeys ?? []))
+const data = computed(() => checklistStore.getData(props.village.id));
+const completedKeys = computed(() => new Set(data.value?.completedKeys ?? []));
 
-const allChecklists = computed(() => data.value?.checklists ?? [])
+const allChecklists = computed(() => data.value?.checklists ?? []);
 
 function isCompleted(checklistId: string, subItemId?: string): boolean {
-  return completedKeys.value.has(`${checklistId}:${subItemId ?? ''}`)
+	return completedKeys.value.has(`${checklistId}:${subItemId ?? ""}`);
 }
 
 // ── Toggle ──
 async function toggle(checklistId: string, subItemId?: string) {
-  try {
-    const result = await checklistApi.toggle(props.village.id, checklistId, subItemId)
-    checklistStore.applyToggle(props.village.id, checklistId, subItemId ?? null, result.completed)
-  } catch { /* ignore */ }
+	try {
+		const result = await checklistApi.toggle(props.village.id, checklistId, subItemId);
+		checklistStore.applyToggle(
+			props.village.id,
+			checklistId,
+			subItemId ?? null,
+			result.completed,
+		);
+	} catch {
+		/* ignore */
+	}
 }
 
 // ── Add / remove tasks ──
 async function addTask() {
-  const label = newTaskLabel.value.trim()
-  if (!label) return
-  try {
-    const item = await checklistApi.add(props.village.id, {
-      label,
-      category: newTaskCategory.value,
-    })
-    checklistStore.applyAdd(props.village.id, item)
-    newTaskLabel.value = ''
-  } catch { /* ignore */ }
+	const label = newTaskLabel.value.trim();
+	if (!label) return;
+	try {
+		const item = await checklistApi.add(props.village.id, {
+			label,
+			category: newTaskCategory.value,
+		});
+		checklistStore.applyAdd(props.village.id, item);
+		newTaskLabel.value = "";
+	} catch {
+		/* ignore */
+	}
 }
 
 async function removeTask(task: ChecklistItem) {
-  if (task.taskType !== 'custom') return // guard: built-ins are non-deletable
-  try {
-    await checklistApi.remove(props.village.id, task.id)
-    checklistStore.applyDelete(props.village.id, task.id)
-  } catch { /* ignore */ }
+	if (task.taskType !== "custom") return; // guard: built-ins are non-deletable
+	try {
+		await checklistApi.remove(props.village.id, task.id);
+		checklistStore.applyDelete(props.village.id, task.id);
+	} catch {
+		/* ignore */
+	}
 }
 
 // ── Editable groups (used only in edit mode; syncs from the store) ──
@@ -184,146 +289,142 @@ async function removeTask(task: ChecklistItem) {
 // store via a watcher, but only when we're NOT mid-drag so the drop target
 // doesn't snap back as the store refreshes.
 
-const dailyItems = ref<ChecklistItem[]>([])
-const weeklyItems = ref<ChecklistItem[]>([])
-const ongoingItems = ref<ChecklistItem[]>([])
-const disabledItems = ref<ChecklistItem[]>([])
-const isDragging = ref(false)
+const dailyItems = ref<ChecklistItem[]>([]);
+const weeklyItems = ref<ChecklistItem[]>([]);
+const ongoingItems = ref<ChecklistItem[]>([]);
+const disabledItems = ref<ChecklistItem[]>([]);
+const isDragging = ref(false);
 
 function syncFromStore() {
-  if (isDragging.value) return
-  const all = allChecklists.value
-  // The villager_talk task is excluded from editable groups entirely — it's
-  // auto-driven by the villager roster and has no user-editable state.
-  const editable = all.filter(c => c.taskType !== 'villager_talk')
-  const sortByOrder = (a: ChecklistItem, b: ChecklistItem) => a.sortOrder - b.sortOrder
-  dailyItems.value = editable.filter(c => c.active && c.category === 'daily').sort(sortByOrder)
-  weeklyItems.value = editable.filter(c => c.active && c.category === 'weekly').sort(sortByOrder)
-  ongoingItems.value = editable.filter(c => c.active && c.category === 'ongoing').sort(sortByOrder)
-  disabledItems.value = editable.filter(c => !c.active).sort(sortByOrder)
+	if (isDragging.value) return;
+	const all = allChecklists.value;
+	// The villager_talk task is excluded from editable groups entirely — it's
+	// auto-driven by the villager roster and has no user-editable state.
+	const editable = all.filter((c) => c.taskType !== "villager_talk");
+	const sortByOrder = (a: ChecklistItem, b: ChecklistItem) => a.sortOrder - b.sortOrder;
+	dailyItems.value = editable.filter((c) => c.active && c.category === "daily").sort(sortByOrder);
+	weeklyItems.value = editable
+		.filter((c) => c.active && c.category === "weekly")
+		.sort(sortByOrder);
+	ongoingItems.value = editable
+		.filter((c) => c.active && c.category === "ongoing")
+		.sort(sortByOrder);
+	disabledItems.value = editable.filter((c) => !c.active).sort(sortByOrder);
 }
 
-watch(allChecklists, syncFromStore, { immediate: true })
+watch(allChecklists, syncFromStore, { immediate: true });
 
 // ── Drag handler ──
-// vuedraggable's @change fires with { added, removed, moved } — we treat
-// "added" as the truth source since it represents the destination state
-// after the drop, and skip "removed" (it fires on the source list but the
-// "added" on the destination already covers it). "moved" is an in-list
-// reorder.
+// Position-based protocol: the client tells the server "put this item at
+// index N in category X, active/disabled" and the server renumbers sortOrders
+// authoritatively. No more client-side bisection, no fractional sortOrders,
+// no snap-backs. The server's response is the new canonical list — we hand
+// it straight to the store via `hydrate`.
 async function onDragChange(
-  evt: { added?: { element: ChecklistItem; newIndex: number }; moved?: { element: ChecklistItem; newIndex: number } },
-  targetCategory: 'daily' | 'weekly' | 'ongoing' | 'disabled',
+	evt: {
+		added?: { element: ChecklistItem; newIndex: number };
+		moved?: { element: ChecklistItem; newIndex: number };
+	},
+	targetCategory: "daily" | "weekly" | "ongoing" | "disabled",
 ) {
-  const info = evt.added ?? evt.moved
-  if (!info) return
+	const info = evt.added ?? evt.moved;
+	if (!info) return;
 
-  const task = info.element
-  const newIndex = info.newIndex
+	const task = info.element;
+	const newIndex = info.newIndex;
 
-  // Determine the updated category and active state
-  const isDisabledTarget = targetCategory === 'disabled'
-  const nextCategory = isDisabledTarget ? task.category : targetCategory
-  const nextActive = !isDisabledTarget
+	// "disabled" is the on-wire name of a pseudo-group — the real column
+	// state is `active: false` with the item keeping its prior category.
+	const isDisabledTarget = targetCategory === "disabled";
+	const category = isDisabledTarget ? task.category : targetCategory;
+	const active = !isDisabledTarget;
 
-  // The list the item lives in now (post-drop)
-  const targetList = listForTarget(targetCategory)
-  // Build a new sortOrder that slots this item between neighbors. Using the
-  // average of the neighbor sortOrders (or ±1 at the ends) avoids rewriting
-  // every other row.
-  const prev = targetList[newIndex - 1]
-  const next = targetList[newIndex + 1]
-  let nextSortOrder: number
-  if (prev && next) {
-    nextSortOrder = (prev.sortOrder + next.sortOrder) / 2
-  } else if (prev) {
-    nextSortOrder = prev.sortOrder + 1
-  } else if (next) {
-    nextSortOrder = next.sortOrder - 1
-  } else {
-    nextSortOrder = task.sortOrder
-  }
-
-  // Optimistic store update so the UI stays in sync while the request flies
-  const patch: Partial<ChecklistItem> = {
-    sortOrder: nextSortOrder,
-    category: nextCategory,
-    active: nextActive,
-  }
-  checklistStore.applyUpdate(props.village.id, task.id, patch)
-
-  try {
-    await checklistApi.update(props.village.id, task.id, {
-      sortOrder: nextSortOrder,
-      category: nextCategory,
-      active: nextActive,
-    })
-  } catch {
-    // On failure, reload from server to recover
-    await checklistStore.fetch(props.village.id, true)
-  }
+	try {
+		const data = await checklistApi.reorder(props.village.id, task.id, {
+			category,
+			active,
+			index: newIndex,
+		});
+		checklistStore.hydrate(props.village.id, data);
+	} catch {
+		// On failure, reload from server to recover. The local draggable
+		// refs resync via the watcher on allChecklists once fetch completes.
+		await checklistStore.fetch(props.village.id, true);
+	}
 }
 
-function listForTarget(target: 'daily' | 'weekly' | 'ongoing' | 'disabled'): ChecklistItem[] {
-  switch (target) {
-    case 'daily': return dailyItems.value
-    case 'weekly': return weeklyItems.value
-    case 'ongoing': return ongoingItems.value
-    case 'disabled': return disabledItems.value
-  }
+function listForTarget(target: "daily" | "weekly" | "ongoing" | "disabled"): ChecklistItem[] {
+	switch (target) {
+		case "daily":
+			return dailyItems.value;
+		case "weekly":
+			return weeklyItems.value;
+		case "ongoing":
+			return ongoingItems.value;
+		case "disabled":
+			return disabledItems.value;
+	}
 }
 
-function onDragStart() { isDragging.value = true }
+function onDragStart() {
+	isDragging.value = true;
+}
 function onDragEnd() {
-  isDragging.value = false
-  // One final sync to pick up any store updates queued while dragging
-  syncFromStore()
+	isDragging.value = false;
+	// One final sync to pick up any store updates queued while dragging
+	syncFromStore();
 }
 
 // ── Normal-mode active tasks (derived from the store directly) ──
 // Using active-only computeds separately so normal mode doesn't accidentally
 // show disabled items if the local draggable refs fall out of sync.
-const activeChecklists = computed(() => allChecklists.value.filter(c => c.active))
+const activeChecklists = computed(() => allChecklists.value.filter((c) => c.active));
 
-const villagerTalkTask = computed(() => activeChecklists.value.find(c => c.taskType === 'villager_talk'))
+const villagerTalkTask = computed(() =>
+	activeChecklists.value.find((c) => c.taskType === "villager_talk"),
+);
 
 const dailyActive = computed(() =>
-  activeChecklists.value
-    .filter(c => c.category === 'daily' && c.taskType !== 'villager_talk')
-    .sort((a, b) => a.sortOrder - b.sortOrder),
-)
+	activeChecklists.value
+		.filter((c) => c.category === "daily" && c.taskType !== "villager_talk")
+		.sort((a, b) => a.sortOrder - b.sortOrder),
+);
 const weeklyActive = computed(() =>
-  activeChecklists.value.filter(c => c.category === 'weekly').sort((a, b) => a.sortOrder - b.sortOrder),
-)
+	activeChecklists.value
+		.filter((c) => c.category === "weekly")
+		.sort((a, b) => a.sortOrder - b.sortOrder),
+);
 const ongoingActive = computed(() =>
-  activeChecklists.value.filter(c => c.category === 'ongoing').sort((a, b) => a.sortOrder - b.sortOrder),
-)
+	activeChecklists.value
+		.filter((c) => c.category === "ongoing")
+		.sort((a, b) => a.sortOrder - b.sortOrder),
+);
 
 // ── Counts (only active tasks count toward progress; disabled is invisible) ──
 const totalItems = computed(() => {
-  let count = 0
-  for (const task of activeChecklists.value) {
-    if (task.taskType === 'villager_talk') count += currentVillagers.value.length
-    else count++
-  }
-  return count
-})
+	let count = 0;
+	for (const task of activeChecklists.value) {
+		if (task.taskType === "villager_talk") count += currentVillagers.value.length;
+		else count++;
+	}
+	return count;
+});
 
 const completedCount = computed(() => {
-  let count = 0
-  for (const task of activeChecklists.value) {
-    if (task.taskType === 'villager_talk') {
-      for (const v of currentVillagers.value) {
-        if (isCompleted(task.id, v.id)) count++
-      }
-    } else {
-      if (isCompleted(task.id)) count++
-    }
-  }
-  return count
-})
+	let count = 0;
+	for (const task of activeChecklists.value) {
+		if (task.taskType === "villager_talk") {
+			for (const v of currentVillagers.value) {
+				if (isCompleted(task.id, v.id)) count++;
+			}
+		} else {
+			if (isCompleted(task.id)) count++;
+		}
+	}
+	return count;
+});
 
-const allDone = computed(() => totalItems.value > 0 && completedCount.value >= totalItems.value)
+const allDone = computed(() => totalItems.value > 0 && completedCount.value >= totalItems.value);
 </script>
 
 <template>

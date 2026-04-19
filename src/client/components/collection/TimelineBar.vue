@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { parseTimeRange, getTimelineSlots } from '@/lib/time-utils'
+import { computed } from "vue";
+import { getTimelineSlots, type TimeRange } from "@/lib/time-utils";
 
 const props = defineProps<{
-  timeString: string
-  showNowMarker?: boolean
-  compact?: boolean
-}>()
+	range: TimeRange | null;
+	showNowMarker?: boolean;
+	compact?: boolean;
+}>();
 
-const ranges = computed(() => parseTimeRange(props.timeString))
-const slots = computed(() => getTimelineSlots(ranges.value))
-const nowHour = new Date().getHours()
+const slots = computed(() => getTimelineSlots(props.range));
+const nowHour = new Date().getHours();
 const nowPercent = computed(() => {
-  const now = new Date()
-  return ((now.getHours() + now.getMinutes() / 60) / 24) * 100
-})
+	const now = new Date();
+	return ((now.getHours() + now.getMinutes() / 60) / 24) * 100;
+});
 </script>
 
 <template>
@@ -24,6 +23,7 @@ const nowPercent = computed(() => {
       <span>6 AM</span>
       <span>12 PM</span>
       <span>6 PM</span>
+      <span>12 AM</span>
     </div>
     <div class="timeline-bar">
       <div

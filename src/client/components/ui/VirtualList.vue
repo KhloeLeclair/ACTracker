@@ -1,25 +1,30 @@
 <script setup lang="ts" generic="T">
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useWindowVirtualizer } from '@tanstack/vue-virtual'
+import { useWindowVirtualizer } from "@tanstack/vue-virtual";
+import { computed, ref } from "vue";
 
-const props = withDefaults(defineProps<{
-  items: T[]
-  itemHeight: number
-  gap?: number
-}>(), {
-  gap: 4,
-})
+const props = withDefaults(
+	defineProps<{
+		items: T[];
+		itemHeight: number;
+		gap?: number;
+	}>(),
+	{
+		gap: 4,
+	},
+);
 
-const containerRef = ref<HTMLElement | null>(null)
+const containerRef = ref<HTMLElement | null>(null);
 
-const virtualizer = useWindowVirtualizer(computed(() => ({
-  count: props.items.length,
-  estimateSize: () => props.itemHeight + props.gap,
-  overscan: 15,
-})))
+const virtualizer = useWindowVirtualizer(
+	computed(() => ({
+		count: props.items.length,
+		estimateSize: () => props.itemHeight + props.gap,
+		overscan: 15,
+	})),
+);
 
-const virtualRows = computed(() => virtualizer.value.getVirtualItems())
-const totalHeight = computed(() => virtualizer.value.getTotalSize())
+const virtualRows = computed(() => virtualizer.value.getVirtualItems());
+const totalHeight = computed(() => virtualizer.value.getTotalSize());
 </script>
 
 <template>

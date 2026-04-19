@@ -1,11 +1,21 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
-import { Weather, PatternKind } from '@shared/weather'
-import type { Village } from '@shared/types'
-import { Sun, Cloud, CloudSun, CloudRain, CloudDrizzle, Sparkles, Rainbow as RainbowIcon, ChevronRight, ChevronDown } from 'lucide-vue-next'
-import { useVillageWeather } from '@/composables/useVillageWeather'
-import { formatTime, formatRange as formatHourRange } from '@/lib/time-format'
-import { useLocalStorage } from '@vueuse/core'
+import type { Village } from "@shared/types";
+import { Weather } from "@shared/weather";
+import { useLocalStorage } from "@vueuse/core";
+import {
+	ChevronDown,
+	ChevronRight,
+	Cloud,
+	CloudDrizzle,
+	CloudRain,
+	CloudSun,
+	RainbowIcon,
+	Sparkles,
+	Sun,
+} from "lucide-vue-next";
+import { computed, toRef } from "vue";
+import { useVillageWeather } from "@/composables/useVillageWeather";
+import { formatRange as formatHourRange, formatTime } from "@/lib/time-format";
 
 /**
  * Compact per-village weather row for the dashboard. One per village;
@@ -18,79 +28,95 @@ import { useLocalStorage } from '@vueuse/core'
  * dashboard when multiple villages are tracked.
  */
 const props = defineProps<{
-  village: Village
-}>()
+	village: Village;
+}>();
 
-const villageRef = toRef(() => props.village)
-const {
-  hasSeed, todayForecast, todayMeteors, currentHour, currentWeather, countdownText,
-} = useVillageWeather(() => villageRef.value)
+const villageRef = toRef(() => props.village);
+const { hasSeed, todayForecast, todayMeteors, currentHour, currentWeather, countdownText } =
+	useVillageWeather(() => villageRef.value);
 
-const collapsed = useLocalStorage<boolean>(`actracker-weather-collapsed-${props.village.id}`, false)
+const collapsed = useLocalStorage<boolean>(
+	`actracker-weather-collapsed-${props.village.id}`,
+	false,
+);
 
 // ── Helpers ──
 
 function weatherIcon(w: Weather | null) {
-  switch (w) {
-    case Weather.Clear: return Sun
-    case Weather.Sunny: return CloudSun
-    case Weather.Cloudy: return Cloud
-    case Weather.RainClouds: return Cloud
-    case Weather.Rain: return CloudRain
-    case Weather.HeavyRain: return CloudDrizzle
-    default: return Sun
-  }
+	switch (w) {
+		case Weather.Clear:
+			return Sun;
+		case Weather.Sunny:
+			return CloudSun;
+		case Weather.Cloudy:
+			return Cloud;
+		case Weather.RainClouds:
+			return Cloud;
+		case Weather.Rain:
+			return CloudRain;
+		case Weather.HeavyRain:
+			return CloudDrizzle;
+		default:
+			return Sun;
+	}
 }
 
 function weatherLabel(w: Weather | null): string {
-  switch (w) {
-    case Weather.Clear: return 'Clear'
-    case Weather.Sunny: return 'Sunny'
-    case Weather.Cloudy: return 'Cloudy'
-    case Weather.RainClouds: return 'Overcast'
-    case Weather.Rain: return 'Rain'
-    case Weather.HeavyRain: return 'Heavy rain'
-    default: return '—'
-  }
+	switch (w) {
+		case Weather.Clear:
+			return "Clear";
+		case Weather.Sunny:
+			return "Sunny";
+		case Weather.Cloudy:
+			return "Cloudy";
+		case Weather.RainClouds:
+			return "Overcast";
+		case Weather.Rain:
+			return "Rain";
+		case Weather.HeavyRain:
+			return "Heavy rain";
+		default:
+			return "—";
+	}
 }
 
 function weatherClass(w: Weather): string {
-  if (w === Weather.Rain || w === Weather.HeavyRain) return 'rain'
-  if (w === Weather.RainClouds || w === Weather.Cloudy) return 'cloud'
-  return 'fine'
+	if (w === Weather.Rain || w === Weather.HeavyRain) return "rain";
+	if (w === Weather.RainClouds || w === Weather.Cloudy) return "cloud";
+	return "fine";
 }
 
 function hourRanges(hours: number[]): { start: number; end: number }[] {
-  if (hours.length === 0) return []
-  const sorted = [...hours].sort((a, b) => a - b)
-  const ranges: { start: number; end: number }[] = []
-  let start = sorted[0]
-  let prev = sorted[0]
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] === prev + 1) {
-      prev = sorted[i]
-    } else {
-      ranges.push({ start, end: prev })
-      start = sorted[i]
-      prev = sorted[i]
-    }
-  }
-  ranges.push({ start, end: prev })
-  return ranges
+	if (hours.length === 0) return [];
+	const sorted = [...hours].sort((a, b) => a - b);
+	const ranges: { start: number; end: number }[] = [];
+	let start = sorted[0];
+	let prev = sorted[0];
+	for (let i = 1; i < sorted.length; i++) {
+		if (sorted[i] === prev + 1) {
+			prev = sorted[i];
+		} else {
+			ranges.push({ start, end: prev });
+			start = sorted[i];
+			prev = sorted[i];
+		}
+	}
+	ranges.push({ start, end: prev });
+	return ranges;
 }
 
 function formatRange(r: { start: number; end: number }): string {
-  if (r.start === r.end) return formatHourRange(r.start, r.start + 1)
-  return formatHourRange(r.start, r.end + 1)
+	if (r.start === r.end) return formatHourRange(r.start, r.start + 1);
+	return formatHourRange(r.start, r.end + 1);
 }
 
 const rainRanges = computed(() => {
-  const f = todayForecast.value
-  if (!f || !f.hasRain) return []
-  return hourRanges(f.rainHours)
-})
+	const f = todayForecast.value;
+	if (!f?.hasRain) return [];
+	return hourRanges(f.rainHours);
+});
 
-const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + m.starCount, 0))
+const totalMeteors = computed(() => todayMeteors.value.reduce((sum, m) => sum + m.starCount, 0));
 </script>
 
 <template>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useDebounceFn } from '@vueuse/core'
-import { search as searchApi } from '@/lib/api'
-import type { GameItem, ItemCategory } from '@shared/types'
-import { itemImageUrl } from '@shared/item-image'
-import { CATEGORY_LABELS } from '@shared/constants'
-import { Modal } from '@/components/ui/modal'
-import SearchInput from '@/components/ui/SearchInput.vue'
+import { CATEGORY_LABELS } from "@shared/constants";
+import { itemImageUrl } from "@shared/item-image";
+import type { GameItem, ItemCategory } from "@shared/types";
+import { useDebounceFn } from "@vueuse/core";
+import { computed, ref, watch } from "vue";
+import { Modal } from "@/components/ui/modal";
+import SearchInput from "@/components/ui/SearchInput.vue";
+import { search as searchApi } from "@/lib/api";
 
 /**
  * Icon picker modal — search the items database and pick an ACNH item as
@@ -18,98 +18,101 @@ import SearchInput from '@/components/ui/SearchInput.vue'
  * keystroke.
  */
 const props = defineProps<{
-  open: boolean
-  /** Item ID currently assigned — shown highlighted in results if visible. */
-  currentId?: string | null
-}>()
+	open: boolean;
+	/** Item ID currently assigned — shown highlighted in results if visible. */
+	currentId?: string | null;
+}>();
 
 const emit = defineEmits<{
-  close: []
-  select: [itemId: string]
-}>()
+	close: [];
+	select: [itemId: string];
+}>();
 
 // Categories the picker searches. Skipping categories that don't have visual
-// icons (achievements, reactions) or that aren't useful as task icons (flowers
+// icons (achievements, reactions) or that aren't useful as task icons (plants
 // without good variety, wallpaper/flooring/rug which are all wall-of-sameness).
 const PICKABLE_CATEGORIES: ItemCategory[] = [
-  'villager',
-  'furniture',
-  'tool',
-  'clothing',
-  'bug',
-  'fish',
-  'sea_creature',
-  'fossil',
-  'art',
-  'recipe',
-  'song',
-  'gyroid',
-  'photo',
-  'poster',
-]
+	"villager",
+	"furniture",
+	"tool",
+	"clothing",
+	"bug",
+	"fish",
+	"sea_creature",
+	"fossil",
+	"art",
+	"recipe",
+	"song",
+	"gyroid",
+	"photo",
+	"poster",
+];
 
-const query = ref('')
-const selectedCategory = ref<ItemCategory | 'all'>('all')
-const results = ref<GameItem[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
+const query = ref("");
+const selectedCategory = ref<ItemCategory | "all">("all");
+const results = ref<GameItem[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
 
 // Debounced fetcher — 250ms. Replaces the previous 14-way fan-out with a
 // single /search call. In-flight requests are aborted when a new search
 // starts so stale results never race into view.
-let activeAbort: AbortController | null = null
+let activeAbort: AbortController | null = null;
 const doSearch = useDebounceFn(async () => {
-  const q = query.value.trim()
-  if (q.length < 2) {
-    results.value = []
-    return
-  }
-  activeAbort?.abort()
-  const controller = new AbortController()
-  activeAbort = controller
+	const q = query.value.trim();
+	if (q.length < 2) {
+		results.value = [];
+		return;
+	}
+	activeAbort?.abort();
+	const controller = new AbortController();
+	activeAbort = controller;
 
-  loading.value = true
-  error.value = null
-  try {
-    const categories =
-      selectedCategory.value === 'all' ? PICKABLE_CATEGORIES : [selectedCategory.value]
-    const res = await searchApi.query(q, {
-      include: ['items'],
-      categories,
-      itemLimit: 60,
-      signal: controller.signal,
-    })
-    if (controller.signal.aborted) return
-    results.value = res.items ?? []
-  } catch (err: any) {
-    if (err?.name === 'AbortError') return
-    error.value = err.message ?? 'Search failed'
-    results.value = []
-  } finally {
-    if (activeAbort === controller) activeAbort = null
-    loading.value = false
-  }
-}, 250)
+	loading.value = true;
+	error.value = null;
+	try {
+		const categories =
+			selectedCategory.value === "all" ? PICKABLE_CATEGORIES : [selectedCategory.value];
+		const res = await searchApi.query(q, {
+			include: ["items"],
+			categories,
+			itemLimit: 60,
+			signal: controller.signal,
+		});
+		if (controller.signal.aborted) return;
+		results.value = res.items ?? [];
+	} catch (err: any) {
+		if (err?.name === "AbortError") return;
+		error.value = err.message ?? "Search failed";
+		results.value = [];
+	} finally {
+		if (activeAbort === controller) activeAbort = null;
+		loading.value = false;
+	}
+}, 250);
 
 watch([query, selectedCategory], () => {
-  if (props.open) doSearch()
-})
+	if (props.open) doSearch();
+});
 
 // Reset when the modal opens
-watch(() => props.open, (open) => {
-  if (open) {
-    query.value = ''
-    selectedCategory.value = 'all'
-    results.value = []
-  }
-})
+watch(
+	() => props.open,
+	(open) => {
+		if (open) {
+			query.value = "";
+			selectedCategory.value = "all";
+			results.value = [];
+		}
+	},
+);
 
 function pick(item: GameItem) {
-  emit('select', item.id)
-  emit('close')
+	emit("select", item.id);
+	emit("close");
 }
 
-const hasResults = computed(() => results.value.length > 0)
+const hasResults = computed(() => results.value.length > 0);
 </script>
 
 <template>

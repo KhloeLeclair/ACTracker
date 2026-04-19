@@ -1,18 +1,28 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { authClient } from '@/lib/auth'
-import { CATEGORY_GROUPS, CATEGORY_LABELS } from '@shared/constants'
+import { computed, onMounted, ref } from "vue";
+import { getCachedSession } from "@/lib/auth";
+import { type CategoryNode, getCollectionGroups, pathForNode } from "@/lib/collection-tree";
 
-const loggedIn = ref<boolean | null>(null)
+const loggedIn = ref<boolean | null>(null);
 
 onMounted(async () => {
-  try {
-    const res = await authClient.getSession()
-    loggedIn.value = !!res.data
-  } catch {
-    loggedIn.value = false
-  }
-})
+	try {
+		const res = await getCachedSession();
+		loggedIn.value = !!res.data;
+	} catch {
+		loggedIn.value = false;
+	}
+});
+
+const collectionGroups = computed(() => getCollectionGroups());
+
+function routeForNode(node: CategoryNode) {
+	const segs = pathForNode(node);
+	return {
+		name: "collection-shortcut" as const,
+		params: { top: segs[0] ?? "", mid: segs[1] ?? "", leaf: segs[2] ?? "" },
+	};
+}
 </script>
 
 <template>
@@ -29,18 +39,25 @@ onMounted(async () => {
     <section class="categories-overview">
       <h2 class="section-title">Track Everything</h2>
       <div class="category-groups">
-        <div v-for="group in CATEGORY_GROUPS" :key="group.label" class="category-group">
-          <h3>{{ group.label }}</h3>
+        <div v-for="group in collectionGroups" :key="group.node.id" class="category-group">
+          <RouterLink :to="routeForNode(group.node)"><h3>{{ group.node.label }}</h3></RouterLink>
           <ul>
-            <li v-for="cat in group.categories" :key="cat">
-              <RouterLink :to="`/collection/${cat}`">
-                {{ CATEGORY_LABELS[cat] }}
+            <li v-for="child in group.children" :key="child.node.id">
+              <RouterLink :to="routeForNode(child.node)">
+                {{ child.node.label }}
               </RouterLink>
             </li>
           </ul>
         </div>
       </div>
     </section>
+
+    <footer class="home-footer">
+      <p>
+        Not affiliated with Nintendo. Built on community work and research.
+        <RouterLink to="/credits">Credits</RouterLink>.
+      </p>
+    </footer>
   </div>
 </template>
 
@@ -144,5 +161,23 @@ onMounted(async () => {
 
 .category-group a:hover {
   background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.home-footer {
+  text-align: center;
+  padding: var(--space-9) var(--space-6) var(--space-8);
+  color: var(--accent-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+}
+
+.home-footer a {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: var(--weight-medium);
+}
+
+.home-footer a:hover {
+  text-decoration: underline;
 }
 </style>

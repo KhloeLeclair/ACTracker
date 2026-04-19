@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { authClient } from '@/lib/auth'
+import { authClient } from "@/lib/auth";
 </script>
 
 <template>

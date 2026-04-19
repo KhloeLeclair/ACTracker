@@ -1,104 +1,106 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { share as shareApi, friends as friendsApi } from '@/lib/api'
-import { authClient } from '@/lib/auth'
-import { useVillageStore } from '@/stores/village'
-import { CATEGORY_GROUPS, CATEGORY_LABELS } from '@shared/constants'
-import type { ItemCategory } from '@shared/types'
-import PatternFlag from '@/components/ui/PatternFlag.vue'
-import { usePageTitle } from '@/composables/usePageTitle'
-import { MapPin, UserPlus, Check, Clock } from 'lucide-vue-next'
+import type { ItemCategory } from "@shared/types";
+import { Check, Clock, MapPin, UserPlus } from "lucide-vue-next";
+import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
+import PatternFlag from "@/components/ui/PatternFlag.vue";
+import { usePageTitle } from "@/composables/usePageTitle";
+import { friends as friendsApi, share as shareApi } from "@/lib/api";
+import { getCachedSession } from "@/lib/auth";
+import { useVillageStore } from "@/stores/village";
 
-const route = useRoute()
-const villageStore = useVillageStore()
-const slug = computed(() => route.params.slug as string)
+const route = useRoute();
+const villageStore = useVillageStore();
+const slug = computed(() => route.params.slug as string);
 
-const loading = ref(true)
-const error = ref<string | null>(null)
-const profile = ref<any>(null)
+const loading = ref(true);
+const error = ref<string | null>(null);
+const profile = ref<any>(null);
 
-usePageTitle(() => profile.value?.displayName ?? null)
-const profileVillages = ref<any[]>([])
-const progress = ref<any[]>([])
+usePageTitle(() => profile.value?.displayName ?? null);
+const profileVillages = ref<any[]>([]);
+const progress = ref<any[]>([]);
 
 // Auth state
-const currentUserId = ref<string | null>(null)
-const isOwnProfile = computed(() => currentUserId.value && profile.value?.id === currentUserId.value)
+const currentUserId = ref<string | null>(null);
+const isOwnProfile = computed(
+	() => currentUserId.value && profile.value?.id === currentUserId.value,
+);
 
 // Friend request state
-const friendStatus = ref<'none' | 'pending-sent' | 'pending-received' | 'accepted'>('none')
-const friendRequestLoading = ref(false)
+const friendStatus = ref<"none" | "pending-sent" | "pending-received" | "accepted">("none");
+const friendRequestLoading = ref(false);
 
 onMounted(async () => {
-  // Check auth
-  try {
-    const session = await authClient.getSession()
-    currentUserId.value = (session.data as any)?.user?.id ?? null
-  } catch {
-    currentUserId.value = null
-  }
+	// Check auth
+	try {
+		const session = await getCachedSession();
+		currentUserId.value = (session.data as any)?.user?.id ?? null;
+	} catch {
+		currentUserId.value = null;
+	}
 
-  // Load profile
-  try {
-    const data = await shareApi.get(slug.value)
-    profile.value = data.profile
-    profileVillages.value = data.villages
-    progress.value = data.progress
+	// Load profile
+	try {
+		const data = await shareApi.get(slug.value);
+		profile.value = data.profile;
+		profileVillages.value = data.villages;
+		progress.value = data.progress;
 
-    // Check friend status if logged in
-    if (currentUserId.value && !isOwnProfile.value) {
-      try {
-        const friendsData = await friendsApi.list()
-        for (const f of friendsData.friends) {
-          if (f.user?.id === profile.value.id) {
-            friendStatus.value = 'accepted'
-            break
-          }
-        }
-        if (friendStatus.value !== 'accepted') {
-          for (const p of friendsData.pending) {
-            if (p.user?.id === profile.value.id) {
-              friendStatus.value = p.direction === 'outgoing' ? 'pending-sent' : 'pending-received'
-              break
-            }
-          }
-        }
-      } catch {
-        // Friends API failed — probably not logged in properly
-      }
-    }
-  } catch (err: any) {
-    if (err.status === 403) {
-      error.value = 'This profile is private.'
-    } else if (err.status === 404) {
-      error.value = 'User not found.'
-    } else {
-      error.value = 'Failed to load profile.'
-    }
-  } finally {
-    loading.value = false
-  }
-})
+		// Check friend status if logged in
+		if (currentUserId.value && !isOwnProfile.value) {
+			try {
+				const friendsData = await friendsApi.list();
+				for (const f of friendsData.friends) {
+					if (f.user?.id === profile.value.id) {
+						friendStatus.value = "accepted";
+						break;
+					}
+				}
+				if (friendStatus.value !== "accepted") {
+					for (const p of friendsData.pending) {
+						if (p.user?.id === profile.value.id) {
+							friendStatus.value =
+								p.direction === "outgoing" ? "pending-sent" : "pending-received";
+							break;
+						}
+					}
+				}
+			} catch {
+				// Friends API failed — probably not logged in properly
+			}
+		}
+	} catch (err: any) {
+		if (err.status === 403) {
+			error.value = "This profile is private.";
+		} else if (err.status === 404) {
+			error.value = "User not found.";
+		} else {
+			error.value = "Failed to load profile.";
+		}
+	} finally {
+		loading.value = false;
+	}
+});
 
 async function sendFriendRequest() {
-  if (!slug.value) return
-  friendRequestLoading.value = true
-  try {
-    await friendsApi.request(slug.value)
-    friendStatus.value = 'pending-sent'
-  } catch (err: any) {
-    error.value = err.message ?? 'Failed to send friend request'
-  } finally {
-    friendRequestLoading.value = false
-  }
+	if (!slug.value) return;
+	friendRequestLoading.value = true;
+	try {
+		await friendsApi.request(slug.value);
+		friendStatus.value = "pending-sent";
+	} catch (err: any) {
+		error.value = err.message ?? "Failed to send friend request";
+	} finally {
+		friendRequestLoading.value = false;
+	}
 }
 
 function villageProgress(villageId: string, category: ItemCategory): number {
-  const entry = progress.value.find(
-    (p: any) => p.villageId === villageId && p.category === category
-  )
-  return entry?.count ?? 0
+	const entry = progress.value.find(
+		(p: any) => p.villageId === villageId && p.category === category,
+	);
+	return entry?.count ?? 0;
 }
 </script>
 
