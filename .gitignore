@@ -2,6 +2,7 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+*.tsbuildinfo
 
 # Generated seed SQL — produced by `pnpm db:seed`; regenerated on demand.
 src/server/db/seed.sql
